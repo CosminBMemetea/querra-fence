@@ -214,7 +214,7 @@ The close-up check in part 2 is not reliable yet; see its results below.
   - PX4 passes `ROS_DOMAIN_ID` to the agent, and `start.sh` exports 42, the Jetson's domain.
   - Nothing in the PX4 tree is changed.
   - **Over a slow link (Tailscale), no time sync.** PX4 drops every uXRCE-DDS time-sync sample with a round trip over
-    10 ms, so with the Jetson in another city its client waited for the sync forever ("Running, disconnected", no
+    10 ms, so with the Jetson reached over the internet (42 ms) its client waited for the sync forever ("Running, disconnected", no
     `/fmu/out/*`). `start.sh` sets `UXRCE_DDS_SYNCT=0` (`PX4_PARAM_UXRCE_DDS_SYNCT`). Nothing here needs synced
     stamps: PX4 clamps incoming stamps to its own clock, and `px4_pose` stamps with ROS time.
 
@@ -300,8 +300,8 @@ post look different.
 
 **Result (2026-11-29, refined alert positions, over Tailscale, model-v0.5).** One flight, 4 min 29 s, 833 m:
 3 alerts, all 3 real faults, no false alert. The re-fly verified all three from 6 m: the branch in 76 of 76 hover
-frames, the fallen post in 75 of 75, the broken wire in 75 of 75. The 21 November flight with the same model and the old fixed positions saw the
-branch in 0 of 71 frames: its alert now sits where the branch is, so the drone stops in the right place.
+frames, the fallen post in 75 of 75, the broken wire in 75 of 75. The 21 November flights with the same model and the old fixed positions saw the
+branch in 0 of 71 (classic) and 0 of 74 (rich) frames: its alert now sits where the branch is, so the drone stops in the right place.
 
 **Real flight controller:** run the agent on the TELEM serial port instead of UDP:
 `micro_ros_agent serial --dev /dev/ttyTHS1 -b 921600`, with `UXRCE_DDS_CFG` set to that port on PX4. Test OFFBOARD

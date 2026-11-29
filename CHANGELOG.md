@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.15.0 · 2026-11-29 · alerts land on the fault: the re-fly verifies all three, and the drone answers questions
 
 - **Talk to the drone** ([robot_chat](ros2/src/querra_fence_ros/querra_fence_ros/robot_chat.py), [docs](docs/ros2.md)):
   ask in plain words what it sees, what it has found, where a fault is, what it is doing, how the close-up checks
@@ -10,13 +10,13 @@
 - **PX4 over a slow link:** PX4 drops every uXRCE-DDS time-sync sample with a round trip over 10 ms, so with the
   Jetson reached over Tailscale it never connected. `start.sh` now sets `UXRCE_DDS_SYNCT=0`; nothing needs synced
   stamps. First flight that way (model-v0.5, refined alert positions): 3 alerts, all real, and the re-fly verified
-  all 3 up close, including the branch it missed on 21 November (0 of 71 frames, same model).
+  all 3 up close, including the branch it missed in both looks on 21 November (0 of 71 and 0 of 74 frames, same model).
 - **Alerts land on the fault** ([tools/confirm.py](tools/confirm.py), [benchmark](ml/benchmark/mission_replay.json)):
   an alert's position was the mean of the 5 sightings that confirmed it, often seen from far ahead, where a box lands
   ±3–5 m off. It is now the mean of every sighting matched to it. On the recorded mission model-v0.5's alerts moved
   from 2.3–5.8 m to 0.4–1.4 m from their fault, the two duplicate alerts (fallen post, branch) merged, and no model
   gained a false alert (model-v0.4 lost one). The re-fly reads the refined positions from `/fence/alerts/updates`, so
-  it should now find the branch it missed; not yet flown.
+  it now finds the branch it missed (flown twice on 29 November, above).
 - **A threshold per fault class for the drone's alerts:** `AlertConfirmer(class_conf=…)`, `./ros.sh … class_conf:=wire_break=0.75`
   (empty by default: every fault from 0.7, as before), `tools/confirm.py --class-conf`. `tools/eval_mission.py
   --class-conf … --reuse` replays a setting on the recorded mission from saved detections, without the model, and

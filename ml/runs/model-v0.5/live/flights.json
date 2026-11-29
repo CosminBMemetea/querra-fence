@@ -6,7 +6,7 @@
    "world": "rich",
    "model": "model-v0.5",
    "date": "2026-11-29",
-   "link": "Tailscale, Mac and Jetson in different cities (about 42 ms direct); PX4 uXRCE-DDS time sync off (UXRCE_DDS_SYNCT=0)",
+   "link": "Tailscale over the internet (about 42 ms direct); PX4 uXRCE-DDS time sync off (UXRCE_DDS_SYNCT=0)",
    "alert_positions": "refined: the mean of every sighting matched to the alert (tools/confirm.py since e51b664); distance_m is from the position at confirmation, the re-fly flew to the refined one",
    "summary": {
     "inspection_alerts": 3,
@@ -76,7 +76,7 @@
     ]
    },
    "flight": "4 min 29 s, 833 m; landed and disarmed normally",
-   "note": "The 2026-11-21 flight with the same model and fixed alert positions saw the branch in 0 of 71 hover frames"
+   "note": "The 2026-11-21 flights with the same model and fixed alert positions saw the branch in 0 of 71 (classic) and 0 of 74 (rich) hover frames"
   },
   {
    "world": "classic",
