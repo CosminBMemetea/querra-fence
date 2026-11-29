@@ -19,13 +19,15 @@ PAGE = """<!doctype html>
             --you:#1f3329; --bot:#222927; --chip:#232b29; }
   }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  header { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--line); }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; }
+  header { flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--line); }
   h1 { font-size:18px; margin:0 12px 0 0; font-weight:650; }
   .chip { background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-size:13px; color:var(--muted); }
   .chip b { color:var(--ink); font-weight:600; }
-  main { display:grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap:16px; padding:16px 18px; height: calc(100vh - 62px); }
-  .cam { background:#000; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; min-height:240px; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap:16px; padding:16px 18px; }
+  .cam { background:#000; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; min-height:0; }
   .cam img { width:100%; height:100%; object-fit:contain; }
   .chat { background:var(--panel); border:1px solid var(--line); border-radius:12px; display:flex; flex-direction:column; min-height:0; }
   #log { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
@@ -40,7 +42,19 @@ PAGE = """<!doctype html>
   .btn { font:inherit; border:0; border-radius:10px; padding:9px 14px; background:var(--accent); color:#fff; cursor:pointer; }
   .icon { font:inherit; border:1px solid var(--line); border-radius:10px; padding:9px 11px; background:var(--chip); color:var(--ink); cursor:pointer; }
   .icon.on { outline:2px solid var(--accent); }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; height:auto; } .chat { min-height:60vh; } }
+  /* Half a screen or less: camera on top, chat below, both always visible; only the chat log scrolls. */
+  @media (max-width: 980px) {
+    header { flex-wrap:nowrap; overflow-x:auto; gap:8px; padding:9px 12px; }
+    h1 { font-size:16px; margin-right:4px; white-space:nowrap; }
+    .chip { white-space:nowrap; font-size:12px; padding:2px 9px; }
+    main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(140px, 45%) minmax(0, 1fr); gap:10px; padding:10px 12px; }
+    .cam, .chat, .sugg { min-width:0; }
+    .sugg { flex-wrap:nowrap; overflow-x:auto; padding:0 12px 8px; }
+    .sugg button { white-space:nowrap; }
+    #log { padding:10px 12px; }
+    form { padding:9px 12px; }
+  }
+  @media (max-width: 980px) and (max-height: 640px) { main { grid-template-rows: minmax(120px, 38%) minmax(0, 1fr); } }
 </style>
 </head>
 <body>
