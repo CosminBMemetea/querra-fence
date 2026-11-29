@@ -176,6 +176,11 @@ latched alerts with their refined positions, the PX4 or simulator position, the 
 detector latency), so it never invents a number; a question it does not understand gets the list of what it can
 answer. The node only reads: it cannot command the drone.
 
+For a screen share, import [`ros2/foxglove/querra-demo-layout.json`](../ros2/foxglove/querra-demo-layout.json) in
+Foxglove: the annotated camera, the map, latency and alert count, the last alert, a Service Call panel for
+`/robot/ask` and the drone's last answer. It leaves out the bench cameras and the radar, which show the room the
+Jetson is in.
+
 ## Phase 3: PX4 over uXRCE-DDS
 
 Both parts work in simulation:

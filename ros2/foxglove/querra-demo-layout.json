@@ -1,0 +1,98 @@
+{
+ "configById": {
+  "Image!det": {
+   "imageMode": {
+    "imageTopic": "/detections/image",
+    "calibrationTopic": null
+   },
+   "cameraState": {},
+   "foxglovePanelTitle": "Drone camera + detector (TensorRT on the Jetson)"
+  },
+  "Map!map": {
+   "layer": "map",
+   "topicColors": {
+    "/fence/alerts/fix": "#ff4d4d",
+    "/sim/gps/fix": "#4da3ff"
+   },
+   "disabledTopics": [
+    "/gps/fix"
+   ],
+   "followTopic": "/sim/gps/fix",
+   "zoomLevel": 17,
+   "foxglovePanelTitle": "Map: drone track and confirmed alerts"
+  },
+  "Plot!lat": {
+   "paths": [
+    {
+     "value": "/detections/latency_ms.data",
+     "enabled": true,
+     "timestampMethod": "receiveTime",
+     "label": "detector latency (ms)"
+    },
+    {
+     "value": "/fence/alerts/count.data",
+     "enabled": true,
+     "timestampMethod": "receiveTime",
+     "label": "confirmed alerts"
+    }
+   ],
+   "showLegend": true,
+   "isSynced": true,
+   "xAxisVal": "timestamp",
+   "followingViewWidth": 60,
+   "foxglovePanelTitle": "Detector latency and alert count"
+  },
+  "RawMessages!alerts": {
+   "topicPath": "/fence/alerts",
+   "diffEnabled": false,
+   "expansion": "all",
+   "foxglovePanelTitle": "Last confirmed alert (/fence/alerts, latched)"
+  },
+  "CallService!ask": {
+   "serviceName": "/robot/ask",
+   "requestPayload": "{\n  \"question\": \"What have you found?\"\n}",
+   "layout": "vertical",
+   "timeoutSeconds": 10,
+   "buttonText": "Ask the drone",
+   "buttonTooltip": "Calls the ROS 2 service /robot/ask",
+   "foxglovePanelTitle": "Ask the drone (service /robot/ask)"
+  },
+  "RawMessages!chat": {
+   "topicPath": "/robot/chat/answer",
+   "diffEnabled": false,
+   "expansion": "all",
+   "foxglovePanelTitle": "Drone's last answer (/robot/chat/answer)"
+  }
+ },
+ "globalVariables": {},
+ "userNodes": {},
+ "playbackConfig": {
+  "speed": 1
+ },
+ "layout": {
+  "direction": "row",
+  "splitPercentage": 58,
+  "first": {
+   "direction": "column",
+   "splitPercentage": 64,
+   "first": "Image!det",
+   "second": {
+    "direction": "row",
+    "splitPercentage": 50,
+    "first": "Plot!lat",
+    "second": "RawMessages!alerts"
+   }
+  },
+  "second": {
+   "direction": "column",
+   "splitPercentage": 52,
+   "first": "Map!map",
+   "second": {
+    "direction": "column",
+    "splitPercentage": 50,
+    "first": "CallService!ask",
+    "second": "RawMessages!chat"
+   }
+  }
+ }
+}
