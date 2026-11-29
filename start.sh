@@ -99,7 +99,8 @@ info "world 'pasture' is running" "lumea 'pasture' rulează"
 
 if [ "$MODE" != headless ] && [ -z "${GARDIAN_NO_GUI:-}" ]; then
   step "Opening the Gazebo window" "Deschid fereastra Gazebo"
-  gz sim -g --gui-config "$ROOT/config/gui.config" > "$RUN/gz_gui.log" 2>&1 &
+  # GARDIAN_GUI_CONFIG: another window layout, e.g. config/gui-recording.config for a screen recording
+  gz sim -g --gui-config "${GARDIAN_GUI_CONFIG:-$ROOT/config/gui.config}" > "$RUN/gz_gui.log" 2>&1 &
   echo $! > "$RUN/gz_gui.pid"; disown
 fi
 

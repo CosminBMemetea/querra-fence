@@ -193,6 +193,11 @@ Foxglove: the annotated camera, the map, latency and alert count, the last alert
 `/robot/ask` and the drone's last answer. It leaves out the bench cameras and the radar, which show the room the
 Jetson is in.
 
+For a screen recording of a live flight, `tools/live_demo.sh` sets everything up (Foxglove with
+`querra-recording-layout.json` on the left half, the chat page with `?compact` at the top right, Gazebo at the bottom
+right), waits for Enter, flies, and puts the Jetson back on the replay; the Jetson's address goes in
+`~/.config/querra/jetson_ssh_config`, outside git (see the top of the script).
+
 ## Phase 3: PX4 over uXRCE-DDS
 
 Both parts work in simulation:

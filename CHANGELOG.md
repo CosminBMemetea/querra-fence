@@ -5,6 +5,13 @@
 - **For a recording or a screen share:** the chat page has a compact mode (`http://localhost:8091/?compact`: the
   conversation only, no camera), and `ros2/foxglove/querra-recording-layout.json` shows just the camera with its boxes
   and the map, for Foxglove in a quarter of the screen next to Gazebo.
+- **One live demo flight for a recording** (`tools/live_demo.sh`): checks the Jetson and the link, opens the SSH
+  tunnel if needed, puts the Jetson in live mode, starts the PX4 relay and places Foxglove (left half) and the compact
+  chat (top right) as Chrome app windows; after Enter it hides itself and flies, with Gazebo at the bottom right
+  (`GARDIAN_GUI_CONFIG=config/gui-recording.config`, a new `start.sh` option). On landing or Ctrl+C it stops the
+  simulation and puts the Jetson back on the replay. The Jetson's address lives in an SSH config outside git
+  (`~/.config/querra/jetson_ssh_config`); `--check` only checks.
+- **Foxglove layouts:** the map panel's type is `map` (lowercase); the current Foxglove did not recognise `Map`.
 
 ## v0.15.1 · 2026-11-29 · locked down: Foxglove and the chat page only through an SSH tunnel
 

@@ -8,19 +8,6 @@
    "cameraState": {},
    "foxglovePanelTitle": "Drone camera + detector (TensorRT on the Jetson)"
   },
-  "Map!map": {
-   "layer": "map",
-   "topicColors": {
-    "/fence/alerts/fix": "#ff4d4d",
-    "/sim/gps/fix": "#4da3ff"
-   },
-   "disabledTopics": [
-    "/gps/fix"
-   ],
-   "followTopic": "/sim/gps/fix",
-   "zoomLevel": 17,
-   "foxglovePanelTitle": "Map: drone track and confirmed alerts"
-  },
   "Plot!lat": {
    "paths": [
     {
@@ -62,6 +49,19 @@
    "diffEnabled": false,
    "expansion": "all",
    "foxglovePanelTitle": "Drone's last answer (/robot/chat/answer)"
+  },
+  "map!map": {
+   "layer": "map",
+   "topicColors": {
+    "/fence/alerts/fix": "#ff4d4d",
+    "/sim/gps/fix": "#4da3ff"
+   },
+   "disabledTopics": [
+    "/gps/fix"
+   ],
+   "followTopic": "/sim/gps/fix",
+   "zoomLevel": 17,
+   "foxglovePanelTitle": "Map: drone track and confirmed alerts"
   }
  },
  "globalVariables": {},
@@ -86,7 +86,7 @@
   "second": {
    "direction": "column",
    "splitPercentage": 52,
-   "first": "Map!map",
+   "first": "map!map",
    "second": {
     "direction": "column",
     "splitPercentage": 50,

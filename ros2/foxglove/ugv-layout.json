@@ -178,14 +178,6 @@
    "xAxisVal": "timestamp",
    "followingViewWidth": 300
   },
-  "Map!map": {
-   "layer": "map",
-   "topicColors": {
-    "/ugv/gps/fix": "#ff9f1a"
-   },
-   "followTopic": "/ugv/gps/fix",
-   "zoomLevel": 18
-  },
   "RawMessages!status": {
    "topicPath": "/ugv/patrol/status.data",
    "diffEnabled": false,
@@ -195,6 +187,14 @@
    "topicPath": "/ugv/gps/info",
    "diffEnabled": false,
    "expansion": "all"
+  },
+  "map!map": {
+   "layer": "map",
+   "topicColors": {
+    "/ugv/gps/fix": "#ff9f1a"
+   },
+   "followTopic": "/ugv/gps/fix",
+   "zoomLevel": 18
   }
  },
  "globalVariables": {},
@@ -218,7 +218,7 @@
    "second": {
     "direction": "row",
     "splitPercentage": 55,
-    "first": "Map!map",
+    "first": "map!map",
     "second": {
      "direction": "column",
      "first": "RawMessages!status",

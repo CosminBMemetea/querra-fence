@@ -8,7 +8,7 @@
    "cameraState": {},
    "foxglovePanelTitle": "Drone camera + detector (TensorRT on the Jetson)"
   },
-  "Map!map": {
+  "map!map": {
    "layer": "map",
    "topicColors": {
     "/fence/alerts/fix": "#ff4d4d",
@@ -31,6 +31,6 @@
   "direction": "column",
   "splitPercentage": 58,
   "first": "Image!det",
-  "second": "Map!map"
+  "second": "map!map"
  }
 }

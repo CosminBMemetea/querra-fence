@@ -13,18 +13,6 @@
    },
    "cameraState": {}
   },
-  "Map!map": {
-   "layer": "map",
-   "topicColors": {
-    "/fence/alerts/fix": "#ff4d4d",
-    "/sim/gps/fix": "#4da3ff"
-   },
-   "disabledTopics": [
-    "/gps/fix"
-   ],
-   "followTopic": "/sim/gps/fix",
-   "zoomLevel": 17
-  },
   "RawMessages!alerts": {
    "topicPath": "/fence/alerts",
    "diffEnabled": false,
@@ -120,6 +108,18 @@
     "imageTopic": "/camera/csi/image_raw/compressed"
    },
    "cameraState": {}
+  },
+  "map!map": {
+   "layer": "map",
+   "topicColors": {
+    "/fence/alerts/fix": "#ff4d4d",
+    "/sim/gps/fix": "#4da3ff"
+   },
+   "disabledTopics": [
+    "/gps/fix"
+   ],
+   "followTopic": "/sim/gps/fix",
+   "zoomLevel": 17
   }
  },
  "globalVariables": {},
@@ -144,7 +144,7 @@
   "second": {
    "direction": "column",
    "splitPercentage": 50,
-   "first": "Map!map",
+   "first": "map!map",
    "second": {
     "first": "3D!radar",
     "second": {
