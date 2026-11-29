@@ -1,0 +1,4 @@
+# A plain-language question to the drone (robot_chat). The answer is built only from live ROS 2 facts.
+string question
+---
+string answer

@@ -225,6 +225,11 @@ is real when its class matches a fault within 15 m ([live/flights.json](live/fli
     the branch, so it was at the edge of the hover view. v0.4's branch alerts were 1.4 m away and were verified.
   - In the rich look, while hovering over the fallen post, it raised one broken-wire alert 1.7 m from the post. The
     wires hang loose there. It came after the inspection, so it is not counted above.
+- **Re-fly to the refined positions (2026-11-29, rich look):** a third flight, with the Jetson reached over
+  Tailscale and each alert placed at the mean of all its sightings (tools/confirm.py since e51b664). Three alerts,
+  one per fault (1.4, 2.4 and 5.3 m from the truth when confirmed), no false alert. The re-fly verified all three:
+  the branch in 76 of 76 hover frames, the fallen post in 75 of 75, the broken wire in 75 of 75. The branch alert's
+  refined position put it in the middle of the hover view.
 - **Speed:** the engine runs at 3.65 ms per frame (`trtexec`: 292 inferences/s, [trtexec.txt](trtexec.txt)), the same
   as v0.4.
 

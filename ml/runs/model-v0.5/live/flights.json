@@ -3,6 +3,82 @@
  "rule": "an alert is a real fault when its class matches a fault within 15 m (as tools/eval_mission.py); faults F1 wire_break, F2 post_down, F3 branch_short",
  "flights": [
   {
+   "world": "rich",
+   "model": "model-v0.5",
+   "date": "2026-11-29",
+   "link": "Tailscale, Mac and Jetson in different cities (about 42 ms direct); PX4 uXRCE-DDS time sync off (UXRCE_DDS_SYNCT=0)",
+   "alert_positions": "refined: the mean of every sighting matched to the alert (tools/confirm.py since e51b664); distance_m is from the position at confirmation, the re-fly flew to the refined one",
+   "summary": {
+    "inspection_alerts": 3,
+    "faults_found": "3 of 3",
+    "false_alerts": 0,
+    "re_fly_alerts": 0,
+    "re_fly_verified": "3 of 3"
+   },
+   "alerts": [
+    {
+     "id": 1,
+     "class": "wire_break",
+     "conf": 0.76,
+     "phase": "inspection",
+     "nearest_fault": "F1",
+     "distance_m": 1.4,
+     "verdict": "real fault"
+    },
+    {
+     "id": 2,
+     "class": "fallen_post",
+     "conf": 0.91,
+     "phase": "inspection",
+     "nearest_fault": "F2",
+     "distance_m": 2.4,
+     "verdict": "real fault"
+    },
+    {
+     "id": 3,
+     "class": "branch",
+     "conf": 0.81,
+     "phase": "inspection",
+     "nearest_fault": "F3",
+     "distance_m": 5.3,
+     "verdict": "real fault"
+    }
+   ],
+   "re_fly": {
+    "altitude_m": 6.0,
+    "standoff_m": 4.2,
+    "hover_s": 5.0,
+    "results": [
+     {
+      "id": 3,
+      "class": "branch",
+      "verdict": "verified",
+      "frames": 76,
+      "hits": 76,
+      "best_conf": 0.93
+     },
+     {
+      "id": 2,
+      "class": "fallen_post",
+      "verdict": "verified",
+      "frames": 75,
+      "hits": 75,
+      "best_conf": 0.91
+     },
+     {
+      "id": 1,
+      "class": "wire_break",
+      "verdict": "verified",
+      "frames": 75,
+      "hits": 75,
+      "best_conf": 0.89
+     }
+    ]
+   },
+   "flight": "4 min 29 s, 833 m; landed and disarmed normally",
+   "note": "The 2026-11-21 flight with the same model and fixed alert positions saw the branch in 0 of 71 hover frames"
+  },
+  {
    "world": "classic",
    "model": "model-v0.5",
    "date": "2026-11-21",

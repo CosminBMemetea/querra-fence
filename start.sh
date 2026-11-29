@@ -111,6 +111,10 @@ export PX4_SYS_AUTOSTART=4014 PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=pasture PX4_GZ_MO
 # PX4's uXRCE-DDS client takes its DDS domain from ROS_DOMAIN_ID (px4-rc.uxrce_dds): use the Jetson's ROS 2 domain,
 # so /fmu/out/* reaches its nodes through tools/uxrce_relay.py (phase 3). Harmless when no agent listens.
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-42}"
+# No uXRCE-DDS time sync: PX4 drops every sync sample with a round trip over 10 ms, so over Tailscale (or any slow
+# link) the client would wait for the sync forever and no /fmu/out topic would reach the Jetson. Nothing here needs
+# synced stamps: PX4 clamps incoming stamps to its own clock and px4_pose stamps with ROS time.
+export PX4_PARAM_UXRCE_DDS_SYNCT="${PX4_PARAM_UXRCE_DDS_SYNCT:-0}"
 
 if [ "$MODE" = manual ]; then
   step "Starting PX4 (the pxh> console stays here)" "Pornesc PX4 (consola pxh> rămâne aici)"

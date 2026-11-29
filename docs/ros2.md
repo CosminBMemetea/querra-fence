@@ -159,6 +159,23 @@ and alerts, detector latency and alert count, the alert messages, the radar in 3
 
 Next: field mode (`field.sh`) becomes a launch file plus `ros2 bag record`, and the panel's Start and Stop call it.
 
+## Talk to the drone (`robot_chat`)
+
+Ask the drone in plain words what it sees, what it has found, where a fault is and what it is doing. `robot_chat`
+starts with `detector:=sim` (`chat:=false` turns it off) and answers in three ways:
+
+- **Service `/robot/ask`** (`querra_fence_msgs/srv/Ask`): `ros2 service call /robot/ask querra_fence_msgs/srv/Ask
+  "{question: What have you found}"`.
+- **Topics `/robot/chat/question` and `/robot/chat/answer`:** every exchange, so it shows in Foxglove and in bags.
+- **A page on port 8091:** the annotated camera, the live state and the chat, with spoken answers (the browser's voice).
+  For the microphone, open it as `http://localhost:8091` through an SSH tunnel; Chrome allows speech input only on
+  secure pages.
+
+There is no language model. `querra_fence_ros/chat.py` builds every answer from the live topics (detections, the
+latched alerts with their refined positions, the PX4 or simulator position, the re-fly status and report, the
+detector latency), so it never invents a number; a question it does not understand gets the list of what it can
+answer. The node only reads: it cannot command the drone.
+
 ## Phase 3: PX4 over uXRCE-DDS
 
 Both parts work in simulation:
@@ -191,6 +208,10 @@ The close-up check in part 2 is not reliable yet; see its results below.
     `tools/uxrce_relay.py <jetson>` forwards those datagrams to the Jetson and the agent's replies back.
   - PX4 passes `ROS_DOMAIN_ID` to the agent, and `start.sh` exports 42, the Jetson's domain.
   - Nothing in the PX4 tree is changed.
+  - **Over a slow link (Tailscale), no time sync.** PX4 drops every uXRCE-DDS time-sync sample with a round trip over
+    10 ms, so with the Jetson in another city its client waited for the sync forever ("Running, disconnected", no
+    `/fmu/out/*`). `start.sh` sets `UXRCE_DDS_SYNCT=0` (`PX4_PARAM_UXRCE_DDS_SYNCT`). Nothing here needs synced
+    stamps: PX4 clamps incoming stamps to its own clock, and `px4_pose` stamps with ROS time.
 
 ```bash
 # Mac (three terminals, or one script)
@@ -271,6 +292,11 @@ post look different.
 1. Add low-altitude, close-up frames to the synthetic dataset and retrain.
 2. Fly several missions to choose the verdict rule on data it was not tuned on.
 3. Merge alerts for the same fault before re-flying (#3 and #4 are both F2).
+
+**Result (2026-11-29, refined alert positions, over Tailscale, model-v0.5).** One flight, 4 min 29 s, 833 m:
+3 alerts, all 3 real faults, no false alert. The re-fly verified all three from 6 m: the branch in 76 of 76 hover
+frames, the fallen post in 75 of 75, the broken wire in 75 of 75. The 21 November flight with the same model and the old fixed positions saw the
+branch in 0 of 71 frames: its alert now sits where the branch is, so the drone stops in the right place.
 
 **Real flight controller:** run the agent on the TELEM serial port instead of UDP:
 `micro_ros_agent serial --dev /dev/ttyTHS1 -b 921600`, with `UXRCE_DDS_CFG` set to that port on PX4. Test OFFBOARD

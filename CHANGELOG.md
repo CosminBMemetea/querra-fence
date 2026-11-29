@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Talk to the drone** ([robot_chat](ros2/src/querra_fence_ros/querra_fence_ros/robot_chat.py), [docs](docs/ros2.md)):
+  ask in plain words what it sees, what it has found, where a fault is, what it is doing, how the close-up checks
+  went. Answers come from the live topics only, no language model, so no number is invented. Three ways in: the
+  service `/robot/ask` (`querra_fence_msgs/srv/Ask`), the topics `/robot/chat/question` and `/robot/chat/answer`, and
+  a page on port 8091 with the annotated camera and spoken answers. It only reads; it cannot command the drone.
+- **PX4 over a slow link:** PX4 drops every uXRCE-DDS time-sync sample with a round trip over 10 ms, so with the
+  Jetson reached over Tailscale it never connected. `start.sh` now sets `UXRCE_DDS_SYNCT=0`; nothing needs synced
+  stamps. First flight that way (model-v0.5, refined alert positions): 3 alerts, all real, and the re-fly verified
+  all 3 up close, including the branch it missed on 21 November (0 of 71 frames, same model).
 - **Alerts land on the fault** ([tools/confirm.py](tools/confirm.py), [benchmark](ml/benchmark/mission_replay.json)):
   an alert's position was the mean of the 5 sightings that confirmed it, often seen from far ahead, where a box lands
   ±3–5 m off. It is now the mean of every sighting matched to it. On the recorded mission model-v0.5's alerts moved

@@ -11,6 +11,8 @@ Phase 3 (px4:=true): the micro-ROS agent on UDP 8888 bridges PX4's uXRCE-DDS cli
   instead of the simulator's telemetry.
 notify:=true (with detector:=sim): each new alert to the phone, with its photo (phone_alerts; tools/notify.py sets it
   up, docs/phone-alerts.md).
+chat:=true (default, with detector:=sim): robot_chat answers plain questions from the live topics, as the service
+  /robot/ask and as a page on chat_port (8091); it only reads, it cannot command the drone.
 """
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -48,6 +50,8 @@ def generate_launch_description():
         DeclareLaunchArgument("class_conf", default_value="",
                               description="per-class alert thresholds, e.g. wire_break=0.75 (empty: every fault from 0.7)"),
         DeclareLaunchArgument("notify", default_value="false", description="each new alert to the phone (phone_alerts)"),
+        DeclareLaunchArgument("chat", default_value="true", description="robot_chat: /robot/ask and the page on chat_port"),
+        DeclareLaunchArgument("chat_port", default_value="8091"),
         DeclareLaunchArgument("sim_source", default_value="/sim/m1", description="recording dir or tcp://host:port"),
         DeclareLaunchArgument("px4", default_value="false", description="true: PX4 over uXRCE-DDS (agent on UDP px4_port)"),
         DeclareLaunchArgument("px4_port", default_value="8888"),
@@ -76,6 +80,10 @@ def generate_launch_description():
              condition=IfCondition(PythonExpression(["'", det, "' == 'sim' and '", LaunchConfiguration("notify"),
                                                      "'.lower() in ('true', '1')"])),
              parameters=[{"source": "drone", "image": "/sim/camera/image_raw/compressed"}], output="screen"),
+        Node(package="querra_fence_ros", executable="robot_chat", name="robot_chat",
+             condition=IfCondition(PythonExpression(["'", det, "' == 'sim' and '", LaunchConfiguration("chat"),
+                                                     "'.lower() in ('true', '1')"])),
+             parameters=[{"port": ParameterValue(LaunchConfiguration("chat_port"), value_type=int)}], output="screen"),
         # ---- phase 3: PX4 over uXRCE-DDS (SITL on the Mac through tools/uxrce_relay.py, or the flight controller) ----
         Node(package="micro_ros_agent", executable="micro_ros_agent", name="xrce_agent", condition=is_px4,
              arguments=["udp4", "-p", LaunchConfiguration("px4_port")], output="log"),
