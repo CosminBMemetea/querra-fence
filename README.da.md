@@ -14,6 +14,34 @@ hvert fund.
 
 Den detaljerede dokumentation i `docs/` er på engelsk.
 
+[![Live-demo, 2 min 42 s: Foxglove med Jetsonens detektioner til venstre, chatten øverst til højre, dronen i Gazebo nederst til højre](docs/media/live-demo-poster.jpg)](https://cosminbmemetea.github.io/querra-fence/media/live-demo.mp4)
+
+**Live-demo, 2 min 42 s, med lyd, på engelsk** (klik på billedet). Dronen flyver over en simuleret gård på en Mac. En
+rigtig NVIDIA Jetson, nået over internettet, kører detektoren, bekræfter fejlene, overtager styringen af dronen for at
+tjekke hver enkelt tæt på og svarer på spørgsmål i en chat ud fra de levende ROS 2-topics. Stemmen, der læser chattens
+svar op, er lagt på i redigeringen, ord for ord.
+
+## På 60 sekunder: hvad er ægte, hvad er simuleret
+
+| Status | Hvad det dækker |
+|---|---|
+| **Ægte** | PX4-flykoden: inspektionsmissionen og genflyvningen tæt på, som Jetsonen flyver i OFFBOARD-tilstand. NVIDIA Jetson Orin Nano Super og alt, der kører på den: ROS 2 Humble, YOLO11n-detektoren som TensorRT FP16-motor (omkring 15 billeder i sekundet), bekræftelsen af alarmer og chatten. Forbindelsen mellem Mac'en og Jetsonen, over internettet (Tailscale). Sensorerne på arbejdsbordet (to kameraer, GPS, en LD2450-radar) som ROS 2-topics. |
+| **Simuleret** | Dronen, gården, hegnet med dets fejl og kamerabillederne: Gazebo Harmonic med PX4 SITL. Detektorens træningsdata: kun syntetiske gårde. Spændingen i hegnet. |
+| **Påstås ikke** | Ingen fysisk drone har fløjet endnu. Ingen validering i marken. Ingen detektion af rovdyr. Alle detektionsscorer (præcision, recall) er fra simulering; de eneste ægte billeder, der er testet indtil nu, er fotos af elledninger nedenfor, for falske alarmer. |
+
+**Resultater indtil nu**
+
+- **Seks live-flyvninger** den 29. november 2026, med Jetsonen nået over internettet: 3 alarmer hver gang, alle ægte
+  fejl, og alle 3 bekræftet tæt på hver gang ([flyvelog](ml/runs/model-v0.5/live/flights.json)).
+- **Ét billede er aldrig en alarm:** 5 af de seneste 8 billeder skal placere den samme fejl inden for 5 m på jorden.
+- **Ægte fotos, falske alarmer:** på 1242 dronefotos af elledninger, uden noget gårdhegn i dem, havde 2 billeder en
+  falsk fejlboks med konfidens 0,7 eller mere ([model-v0.5](ml/runs/model-v0.5/README.md#real-photos-power-lines-ttpla)).
+- **Kendte huller:** på tynd ægte tråd (2,5 mm stål, 3 mm polytråd) set fra 12 m finder modellen ingen brudt tråd.
+  Dyreklasserne virker ikke på ægte billeder (en falsk ko på 25% af de fotos); ingen alarm bruger dem. Næste bevis:
+  ægte optagelser af hegn, som ingen model er trænet på.
+
+Detaljer: [Simuleret kontra virkelig](#simuleret-kontra-virkelig) og [ml/README.md](ml/README.md) (på engelsk).
+
 ![Marken efter en inspektionsflyvning: gul rute, orange stråler ved fejl, røde ved undslupne dyr](docs/media/result-overview.jpg)
 
 <p>

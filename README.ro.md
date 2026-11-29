@@ -14,6 +14,35 @@ cu coordonatele GPS ale fiecărei constatări.
 
 Documentația detaliată din `docs/` este în engleză.
 
+[![Demo live, 2 min 42 s: Foxglove cu detecțiile Jetson-ului în stânga, chatul sus în dreapta, drona în Gazebo jos în dreapta](docs/media/live-demo-poster.jpg)](https://cosminbmemetea.github.io/querra-fence/media/live-demo.mp4)
+
+**Demo live, 2 min 42 s, cu sunet, în engleză** (click pe imagine). Drona zboară deasupra unei ferme simulate pe un Mac.
+Un NVIDIA Jetson real, accesat prin internet, rulează detectorul, confirmă defectele, preia controlul dronei ca să
+verifice fiecare defect de aproape și răspunde la întrebări într-un chat, din topicurile ROS 2 live. Vocea care citește
+răspunsurile din chat a fost adăugată la montaj, cuvânt cu cuvânt.
+
+## În 60 de secunde: ce e real, ce e simulat
+
+| Stadiu | Ce cuprinde |
+|---|---|
+| **Real** | Codul de zbor PX4: misiunea de inspecție și re-zborul de aproape, pe care Jetson-ul îl conduce în modul OFFBOARD. NVIDIA Jetson Orin Nano Super și tot ce rulează pe el: ROS 2 Humble, detectorul YOLO11n ca motor TensorRT FP16 (cam 15 cadre pe secundă), confirmarea alertelor și chatul. Legătura dintre Mac și Jetson, prin internet (Tailscale). Senzorii de pe banc (două camere, GPS, un radar LD2450), ca topicuri ROS 2. |
+| **Simulat** | Drona, ferma, gardul cu defectele lui și imaginile camerei: Gazebo Harmonic cu PX4 SITL. Datele de antrenare ale detectorului: numai ferme sintetice. Tensiunea gardului. |
+| **Nu pretindem** | Nicio dronă fizică n-a zburat. Nicio validare pe teren. Nicio detecție de prădători. Toate scorurile de detecție (precizie, recall) sunt din simulare; singurele imagini reale testate până acum sunt fotografiile cu linii electrice de mai jos, pentru alarme false. |
+
+**Rezultate de până acum**
+
+- **Șase zboruri live** pe 29 noiembrie 2026, cu Jetson-ul accesat prin internet: de fiecare dată 3 alerte, toate
+  defecte reale, și toate 3 verificate de aproape ([înregistrările zborurilor](ml/runs/model-v0.5/live/flights.json)).
+- **Un singur cadru nu e niciodată o alertă:** 5 din ultimele 8 cadre trebuie să plaseze același defect la cel mult 5 m
+  pe sol.
+- **Fotografii reale, alarme false:** pe 1 242 de fotografii din dronă cu linii electrice, fără gard de fermă în ele,
+  2 cadre au avut o casetă falsă de defect cu încredere 0.7 sau mai mare ([model-v0.5](ml/runs/model-v0.5/README.md#real-photos-power-lines-ttpla)).
+- **Lipsuri cunoscute:** pe sârmă reală subțire (oțel de 2.5 mm, polywire de 3 mm) văzută de la 12 m, modelul nu
+  găsește nicio sârmă ruptă. Clasele de animale nu merg pe imagini reale (o vacă falsă în 25% din acele fotografii);
+  nicio alertă nu le folosește. Următoarea dovadă: imagini reale de gard pe care n-a fost antrenat niciun model.
+
+Detalii: [Simulare versus realitate](#simulare-versus-realitate) și [ml/README.md](ml/README.md) (în engleză).
+
 ![Pășunea după un zbor de inspecție: traseul galben, fascicule portocalii pe defecte, roșii pe animalele evadate](docs/media/result-overview.jpg)
 
 <p>

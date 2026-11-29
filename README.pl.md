@@ -14,6 +14,35 @@ raport ze współrzędnymi GPS każdego znaleziska.
 
 Szczegółowa dokumentacja w `docs/` jest po angielsku.
 
+[![Demo na żywo, 2 min 42 s: Foxglove z detekcjami Jetsona po lewej, czat w prawym górnym rogu, dron w Gazebo w prawym dolnym rogu](docs/media/live-demo-poster.jpg)](https://cosminbmemetea.github.io/querra-fence/media/live-demo.mp4)
+
+**Demo na żywo, 2 min 42 s, z dźwiękiem, po angielsku** (kliknij obraz). Dron lata nad symulowaną farmą na Macu.
+Prawdziwy NVIDIA Jetson, połączony przez internet, uruchamia detektor, potwierdza usterki, przejmuje sterowanie dronem,
+by sprawdzić każdą z nich z bliska, i odpowiada na pytania na czacie na podstawie bieżących tematów ROS 2. Głos
+czytający odpowiedzi czatu dodano w montażu, słowo w słowo.
+
+## W 60 sekund: co jest prawdziwe, a co symulowane
+
+| Stan | Co obejmuje |
+|---|---|
+| **Prawdziwe** | Kod lotu PX4: misja inspekcyjna i ponowny przelot z bliska, który Jetson wykonuje w trybie OFFBOARD. NVIDIA Jetson Orin Nano Super i wszystko, co na nim działa: ROS 2 Humble, detektor YOLO11n jako silnik TensorRT FP16 (około 15 klatek na sekundę), potwierdzanie alertów i czat. Połączenie między Makiem a Jetsonem, przez internet (Tailscale). Czujniki na stanowisku testowym (dwie kamery, GPS, radar LD2450) jako tematy ROS 2. |
+| **Symulowane** | Dron, farma, ogrodzenie z usterkami i obrazy z kamery: Gazebo Harmonic z PX4 SITL. Dane treningowe detektora: wyłącznie syntetyczne farmy. Napięcie w ogrodzeniu. |
+| **Nie twierdzimy** | Żaden fizyczny dron jeszcze nie latał. Brak walidacji w terenie. Brak wykrywania drapieżników. Wszystkie wyniki wykrywania (precyzja, czułość) pochodzą z symulacji; jedyne prawdziwe obrazy sprawdzone do tej pory to zdjęcia linii energetycznych poniżej, pod kątem fałszywych alarmów. |
+
+**Wyniki do tej pory**
+
+- **Sześć przelotów na żywo** 29 listopada 2026, z Jetsonem połączonym przez internet: za każdym razem 3 alerty,
+  wszystkie to prawdziwe usterki, i wszystkie 3 sprawdzone z bliska ([zapisy przelotów](ml/runs/model-v0.5/live/flights.json)).
+- **Jedna klatka nigdy nie jest alertem:** 5 z ostatnich 8 klatek musi umieścić tę samą usterkę w promieniu 5 m na
+  ziemi.
+- **Prawdziwe zdjęcia, fałszywe alarmy:** na 1 242 zdjęciach linii energetycznych z drona, bez ogrodzenia farmy,
+  2 klatki miały fałszywą ramkę usterki przy pewności 0.7 lub wyższej ([model-v0.5](ml/runs/model-v0.5/README.md#real-photos-power-lines-ttpla)).
+- **Znane braki:** na cienkim prawdziwym drucie (stalowy 2.5 mm, linka 3 mm) widzianym z 12 m model nie znajduje
+  żadnego zerwanego drutu. Klasy zwierząt nie działają na prawdziwych obrazach (fałszywa krowa na 25% tych zdjęć);
+  żaden alert z nich nie korzysta. Następny dowód: prawdziwe nagrania ogrodzenia, na których nie trenował żaden model.
+
+Szczegóły: [Symulacja a rzeczywistość](#symulacja-a-rzeczywistość) i [ml/README.md](ml/README.md) (po angielsku).
+
 ![Pastwisko po locie inspekcyjnym: żółta trasa, pomarańczowe promienie nad usterkami, czerwone nad zbiegłymi zwierzętami](docs/media/result-overview.jpg)
 
 <p>

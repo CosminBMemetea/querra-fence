@@ -12,6 +12,34 @@ The drone flies the fence line on its own, finds faults (broken wire, fallen pos
 measures where the fence loses voltage, spots animals that got out of the paddock, lands, and writes a report
 with GPS coordinates for every finding.
 
+[![Live demo, 2 min 42 s: Foxglove with the Jetson's detections on the left, the chat at the top right, the drone in Gazebo at the bottom right](docs/media/live-demo-poster.jpg)](https://cosminbmemetea.github.io/querra-fence/media/live-demo.mp4)
+
+**Live demo, 2 min 42 s, with sound** (click the picture). The drone flies over a simulated farm on a Mac. A real
+NVIDIA Jetson, reached over the internet, runs the detector, confirms the faults, takes control of the drone to check
+each one up close, and answers questions in a chat from live ROS 2 topics. The voice reading the chat's answers was
+added in editing, word for word.
+
+## In 60 seconds: what is real, what is simulated
+
+| Status | What it covers |
+|---|---|
+| **Real** | The PX4 flight code: the inspection mission, and the close-up re-fly that the Jetson flies in OFFBOARD mode. The NVIDIA Jetson Orin Nano Super and everything on it: ROS 2 Humble, the YOLO11n detector as a TensorRT FP16 engine (about 15 frames a second), the alert confirmation and the chat. The link between the Mac and the Jetson, over the internet (Tailscale). The bench sensors (two cameras, GPS, an LD2450 radar) as ROS 2 topics. |
+| **Simulated** | The drone, the farm, the fence and its faults, and the camera images: Gazebo Harmonic with PX4 SITL. The detector's training data: synthetic farms only. The fence voltage. |
+| **Not claimed** | No physical drone has flown. No field validation. No predator detection. Every detection score (precision, recall) is from simulation; the only real images tested so far are the power-line photos below, for false alarms. |
+
+**Results so far**
+
+- **Six live flights** on 29 November 2026, with the Jetson reached over the internet: 3 alerts each time, all real
+  faults, and all 3 verified up close every time ([flight records](ml/runs/model-v0.5/live/flights.json)).
+- **One frame is never an alert:** 5 of the last 8 frames must place the same fault within 5 m on the ground.
+- **Real photos, false alarms:** on 1,242 drone photos of power lines, with no farm fence in them, 2 frames had a false
+  fault box at confidence 0.7 or above ([model-v0.5](ml/runs/model-v0.5/README.md#real-photos-power-lines-ttpla)).
+- **Known gaps:** on thin real wire (2.5 mm steel, 3 mm polywire) seen from 12 m, the model finds no broken wire. The
+  animal classes do not work on real images (a false cow in 25% of those photos); no alert uses them. The next proof is
+  real fence footage that no model has trained on.
+
+Details: [Simulated versus real](#simulated-versus-real) and [ml/README.md](ml/README.md).
+
 ![The pasture after an inspection flight: yellow route, orange beams on faults, red beams on escaped animals](docs/media/result-overview.jpg)
 
 <p>

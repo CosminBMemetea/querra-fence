@@ -14,6 +14,35 @@ landet und schreibt einen Bericht mit den GPS-Koordinaten jedes Fundes.
 
 Die ausführliche Dokumentation in `docs/` ist auf Englisch.
 
+[![Live-Demo, 2 Min. 42 s: Foxglove mit den Erkennungen des Jetson links, der Chat oben rechts, die Drohne in Gazebo unten rechts](docs/media/live-demo-poster.jpg)](https://cosminbmemetea.github.io/querra-fence/media/live-demo.mp4)
+
+**Live-Demo, 2 Min. 42 s, mit Ton, auf Englisch** (Bild anklicken). Die Drohne fliegt auf einem Mac über einen
+simulierten Hof. Ein echter NVIDIA Jetson, über das Internet erreicht, führt den Detektor aus, bestätigt die Schäden,
+übernimmt die Steuerung der Drohne, um jeden aus der Nähe zu prüfen, und beantwortet Fragen in einem Chat aus den
+laufenden ROS-2-Topics. Die Stimme, die die Antworten des Chats vorliest, wurde im Schnitt hinzugefügt, Wort für Wort.
+
+## In 60 Sekunden: was echt ist, was simuliert ist
+
+| Stand | Was dazugehört |
+|---|---|
+| **Echt** | Der PX4-Flugcode: die Kontrollmission und der Nahflug, den der Jetson im OFFBOARD-Modus fliegt. Der NVIDIA Jetson Orin Nano Super und alles, was darauf läuft: ROS 2 Humble, der YOLO11n-Detektor als TensorRT-FP16-Engine (etwa 15 Bilder pro Sekunde), die Alarmbestätigung und der Chat. Die Verbindung zwischen Mac und Jetson, über das Internet (Tailscale). Die Sensoren auf dem Prüfstand (zwei Kameras, GPS, ein LD2450-Radar) als ROS-2-Topics. |
+| **Simuliert** | Die Drohne, der Hof, der Zaun mit seinen Schäden und die Kamerabilder: Gazebo Harmonic mit PX4 SITL. Die Trainingsdaten des Detektors: nur synthetische Höfe. Die Zaunspannung. |
+| **Nicht behauptet** | Noch ist keine echte Drohne geflogen. Keine Validierung im Feld. Keine Raubtiererkennung. Alle Erkennungswerte (Präzision, Recall) stammen aus der Simulation; die einzigen bisher getesteten echten Bilder sind die Fotos von Stromleitungen unten, auf Fehlalarme. |
+
+**Bisherige Ergebnisse**
+
+- **Sechs Live-Flüge** am 29. November 2026, mit dem Jetson über das Internet erreicht: jedes Mal 3 Alarme, alle echte
+  Schäden, und alle 3 jedes Mal aus der Nähe bestätigt ([Flugprotokolle](ml/runs/model-v0.5/live/flights.json)).
+- **Ein einzelnes Bild ist nie ein Alarm:** 5 der letzten 8 Bilder müssen denselben Schaden auf 5 m genau am Boden
+  verorten.
+- **Echte Fotos, Fehlalarme:** auf 1242 Drohnenfotos von Stromleitungen, ohne Weidezaun darin, hatten 2 Bilder eine
+  falsche Schadensbox mit Konfidenz 0,7 oder mehr ([model-v0.5](ml/runs/model-v0.5/README.md#real-photos-power-lines-ttpla)).
+- **Bekannte Lücken:** auf dünnem echtem Draht (2,5 mm Stahl, 3 mm Polydraht) aus 12 m Höhe findet das Modell keinen
+  gerissenen Draht. Die Tierklassen funktionieren auf echten Bildern nicht (eine falsche Kuh auf 25% dieser Fotos); kein
+  Alarm nutzt sie. Der nächste Nachweis: echte Zaunaufnahmen, auf denen kein Modell trainiert wurde.
+
+Details: [Simulation und Wirklichkeit](#simulation-und-wirklichkeit) und [ml/README.md](ml/README.md) (auf Englisch).
+
 ![Die Weide nach einem Kontrollflug: gelbe Route, orange Strahlen an Schäden, rote an ausgebrochenen Tieren](docs/media/result-overview.jpg)
 
 <p>

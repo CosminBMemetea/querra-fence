@@ -14,6 +14,34 @@ coordenadas GPS de cada achado.
 
 A documentação detalhada em `docs/` está em inglês.
 
+[![Demonstração ao vivo, 2 min 42 s: o Foxglove com as deteções do Jetson à esquerda, o chat em cima à direita, o drone no Gazebo em baixo à direita](docs/media/live-demo-poster.jpg)](https://cosminbmemetea.github.io/querra-fence/media/live-demo.mp4)
+
+**Demonstração ao vivo, 2 min 42 s, com som, em inglês** (clique na imagem). O drone voa sobre uma quinta simulada num
+Mac. Um NVIDIA Jetson real, acedido pela internet, corre o detetor, confirma as avarias, assume o controlo do drone para
+verificar cada uma de perto e responde a perguntas num chat a partir dos tópicos ROS 2 ao vivo. A voz que lê as
+respostas do chat foi acrescentada na edição, palavra por palavra.
+
+## Em 60 segundos: o que é real, o que é simulado
+
+| Estado | O que abrange |
+|---|---|
+| **Real** | O código de voo PX4: a missão de inspeção e o voo de verificação de perto, que o Jetson pilota em modo OFFBOARD. O NVIDIA Jetson Orin Nano Super e tudo o que corre nele: ROS 2 Humble, o detetor YOLO11n como motor TensorRT FP16 (cerca de 15 imagens por segundo), a confirmação dos alertas e o chat. A ligação entre o Mac e o Jetson, pela internet (Tailscale). Os sensores na bancada (duas câmaras, GPS, um radar LD2450) como tópicos ROS 2. |
+| **Simulado** | O drone, a quinta, a cerca com as suas avarias e as imagens da câmara: Gazebo Harmonic com PX4 SITL. Os dados de treino do detetor: apenas quintas sintéticas. A tensão da cerca. |
+| **Não afirmamos** | Nenhum drone físico voou. Nenhuma validação no terreno. Nenhuma deteção de predadores. Todas as pontuações de deteção (precisão, recall) vêm da simulação; as únicas imagens reais testadas até agora são as fotografias de linhas elétricas abaixo, para alarmes falsos. |
+
+**Resultados até agora**
+
+- **Seis voos ao vivo** a 29 de novembro de 2026, com o Jetson acedido pela internet: 3 alertas de cada vez, todos
+  avarias reais, e os 3 verificados de perto sempre ([registos dos voos](ml/runs/model-v0.5/live/flights.json)).
+- **Uma imagem nunca é um alerta:** 5 das últimas 8 imagens têm de situar a mesma avaria a menos de 5 m no terreno.
+- **Fotografias reais, alarmes falsos:** em 1242 fotografias de linhas elétricas tiradas por drone, sem nenhuma cerca de
+  quinta, 2 imagens tiveram uma caixa falsa de avaria com confiança 0,7 ou mais ([model-v0.5](ml/runs/model-v0.5/README.md#real-photos-power-lines-ttpla)).
+- **Lacunas conhecidas:** em fio real fino (aço de 2,5 mm, polifio de 3 mm) visto a 12 m, o modelo não encontra nenhum
+  fio partido. As classes de animais não funcionam em imagens reais (uma vaca falsa em 25% dessas fotografias); nenhum
+  alerta as usa. A próxima prova: imagens reais de cercas com que nenhum modelo foi treinado.
+
+Detalhes: [Simulado versus real](#simulado-versus-real) e [ml/README.md](ml/README.md) (em inglês).
+
 ![O pasto depois de um voo de inspeção: trajeto amarelo, feixes laranja nas avarias, vermelhos nos animais fugidos](docs/media/result-overview.jpg)
 
 <p>

@@ -18,6 +18,10 @@
   Not claimed, as on the QUERRA site; new cards for the up-close re-fly, the chat and the model registry; phone alerts
   and locked-down remote access in the system diagram; v0.14 to v0.15.1 in the roadmap; a link to QUERRA FenceGuard.
   47 new texts in all nine languages; grid items may shrink, so pictures never widen the page.
+- **The README opens with the demo and a 60-second summary,** in all nine languages: the recorded demo (poster linked to the video on the
+  project page), then what is real (the PX4 flight code, the Jetson and everything on it, the internet link, the bench
+  sensors), what is simulated (the drone, the farm, the camera images, the training data, the fence voltage) and what
+  is not claimed, with the results so far and the known gaps.
 
 ## v0.15.1 · 2026-11-29 · locked down: Foxglove and the chat page only through an SSH tunnel
 

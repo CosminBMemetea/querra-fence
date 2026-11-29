@@ -14,6 +14,35 @@ y escribe un informe con las coordenadas GPS de cada hallazgo.
 
 La documentación detallada de `docs/` está en inglés.
 
+[![Demo en vivo, 2 min 42 s: Foxglove con las detecciones del Jetson a la izquierda, el chat arriba a la derecha, el dron en Gazebo abajo a la derecha](docs/media/live-demo-poster.jpg)](https://cosminbmemetea.github.io/querra-fence/media/live-demo.mp4)
+
+**Demo en vivo, 2 min 42 s, con sonido, en inglés** (haz clic en la imagen). El dron vuela sobre una granja simulada en
+un Mac. Un NVIDIA Jetson real, accesible por internet, ejecuta el detector, confirma las averías, toma el control del
+dron para revisar cada una de cerca y responde preguntas en un chat a partir de los tópicos ROS 2 en vivo. La voz que lee
+las respuestas del chat se añadió en la edición, palabra por palabra.
+
+## En 60 segundos: qué es real, qué es simulado
+
+| Estado | Qué abarca |
+|---|---|
+| **Real** | El código de vuelo PX4: la misión de inspección y el vuelo de revisión de cerca, que el Jetson pilota en modo OFFBOARD. El NVIDIA Jetson Orin Nano Super y todo lo que corre en él: ROS 2 Humble, el detector YOLO11n como motor TensorRT FP16 (unos 15 fotogramas por segundo), la confirmación de alertas y el chat. El enlace entre el Mac y el Jetson, por internet (Tailscale). Los sensores en el banco de pruebas (dos cámaras, GPS, un radar LD2450) como tópicos ROS 2. |
+| **Simulado** | El dron, la granja, la cerca con sus averías y las imágenes de la cámara: Gazebo Harmonic con PX4 SITL. Los datos de entrenamiento del detector: solo granjas sintéticas. La tensión de la cerca. |
+| **No afirmamos** | Ningún dron físico ha volado. Ninguna validación en campo. Ninguna detección de depredadores. Todas las puntuaciones de detección (precisión, recall) vienen de la simulación; las únicas imágenes reales probadas hasta ahora son las fotos de líneas eléctricas de abajo, para falsas alarmas. |
+
+**Resultados hasta ahora**
+
+- **Seis vuelos en vivo** el 29 de noviembre de 2026, con el Jetson accesible por internet: 3 alertas cada vez, todas
+  averías reales, y las 3 verificadas de cerca siempre ([registros de los vuelos](ml/runs/model-v0.5/live/flights.json)).
+- **Un fotograma nunca es una alerta:** 5 de los últimos 8 fotogramas deben situar la misma avería a menos de 5 m en el
+  suelo.
+- **Fotos reales, falsas alarmas:** en 1242 fotos de líneas eléctricas tomadas con dron, sin ninguna cerca de granja,
+  2 fotogramas tuvieron una caja falsa de avería con confianza 0,7 o más ([model-v0.5](ml/runs/model-v0.5/README.md#real-photos-power-lines-ttpla)).
+- **Carencias conocidas:** en hilo real fino (acero de 2,5 mm, polihilo de 3 mm) visto desde 12 m, el modelo no encuentra
+  ningún hilo cortado. Las clases de animales no funcionan en imágenes reales (una vaca falsa en el 25% de esas fotos);
+  ninguna alerta las usa. La próxima prueba: imágenes reales de cercas con las que no se ha entrenado ningún modelo.
+
+Detalles: [Simulado frente a real](#simulado-frente-a-real) y [ml/README.md](ml/README.md) (en inglés).
+
 ![El campo tras un vuelo de inspección: ruta amarilla, haces naranjas en las averías, rojos en los animales escapados](docs/media/result-overview.jpg)
 
 <p>

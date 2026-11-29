@@ -14,6 +14,34 @@ nalaza.
 
 Detaljna dokumentacija u `docs/` je na engleskom.
 
+[![Demo uživo, 2 min 42 s: Foxglove s detekcijama Jetsona lijevo, chat gore desno, dron u Gazebu dolje desno](docs/media/live-demo-poster.jpg)](https://cosminbmemetea.github.io/querra-fence/media/live-demo.mp4)
+
+**Demo uživo, 2 min 42 s, sa zvukom, na engleskom** (kliknite sliku). Dron leti iznad simulirane farme na Macu. Pravi
+NVIDIA Jetson, povezan preko interneta, pokreće detektor, potvrđuje kvarove, preuzima upravljanje dronom da svaki
+provjeri izbliza i odgovara na pitanja u chatu na temelju ROS 2 tema uživo. Glas koji čita odgovore chata dodan je u
+montaži, riječ po riječ.
+
+## U 60 sekundi: što je stvarno, a što simulirano
+
+| Stanje | Što obuhvaća |
+|---|---|
+| **Stvarno** | PX4 kod leta: misija pregleda i ponovni let izbliza, koji Jetson izvodi u načinu OFFBOARD. NVIDIA Jetson Orin Nano Super i sve što radi na njemu: ROS 2 Humble, detektor YOLO11n kao TensorRT FP16 engine (oko 15 slika u sekundi), potvrda upozorenja i chat. Veza između Maca i Jetsona, preko interneta (Tailscale). Senzori na radnom stolu (dvije kamere, GPS, radar LD2450) kao ROS 2 teme. |
+| **Simulirano** | Dron, farma, ograda s kvarovima i slike kamere: Gazebo Harmonic s PX4 SITL. Podaci za treniranje detektora: samo sintetičke farme. Napon ograde. |
+| **Ne tvrdimo** | Nijedan fizički dron još nije letio. Nema validacije na terenu. Nema otkrivanja grabežljivaca. Svi rezultati detekcije (preciznost, odziv) dolaze iz simulacije; jedine dosad testirane stvarne slike su fotografije dalekovoda ispod, na lažne alarme. |
+
+**Dosadašnji rezultati**
+
+- **Šest letova uživo** 29. studenoga 2026., s Jetsonom povezanim preko interneta: svaki put 3 upozorenja, sva za
+  stvarne kvarove, i sva 3 provjerena izbliza svaki put ([zapisi letova](ml/runs/model-v0.5/live/flights.json)).
+- **Jedna slika nikad nije upozorenje:** 5 od zadnjih 8 slika mora smjestiti isti kvar unutar 5 m na tlu.
+- **Stvarne fotografije, lažni alarmi:** na 1242 fotografijama dalekovoda snimljenima dronom, bez ograde farme na njima,
+  2 slike imale su lažni okvir kvara s pouzdanošću 0,7 ili više ([model-v0.5](ml/runs/model-v0.5/README.md#real-photos-power-lines-ttpla)).
+- **Poznati nedostaci:** na tankoj stvarnoj žici (čelik od 2,5 mm, poližica od 3 mm) gledanoj s 12 m model ne pronalazi
+  nijednu prekinutu žicu. Klase životinja ne rade na stvarnim slikama (lažna krava na 25% tih fotografija); nijedno
+  upozorenje ih ne koristi. Sljedeći dokaz: stvarne snimke ograda na kojima nije treniran nijedan model.
+
+Detalji: [Simulacija naspram stvarnosti](#simulacija-naspram-stvarnosti) i [ml/README.md](ml/README.md) (na engleskom).
+
 ![Pašnjak nakon leta pregleda: žuta ruta, narančaste zrake na kvarovima, crvene na odbjeglim životinjama](docs/media/result-overview.jpg)
 
 <p>

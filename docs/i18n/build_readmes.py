@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds README.<lang>.md from docs/i18n/README.<lang>.tpl.md.
+"""Builds README.<lang>.md from docs/i18n/README.<lang>.tpl.md (README.pl.md is kept by hand).
 
 The templates hold the translated prose. The parts that are the same in every language are copied from README.md, so
 they cannot drift: the language bar, the two Mermaid diagrams, the PX4 build and run commands and the fence.json
