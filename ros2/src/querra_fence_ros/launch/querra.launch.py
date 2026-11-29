@@ -13,6 +13,11 @@ notify:=true (with detector:=sim): each new alert to the phone, with its photo (
   up, docs/phone-alerts.md).
 chat:=true (default, with detector:=sim): robot_chat answers plain questions from the live topics, as the service
   /robot/ask and as a page on chat_port (8091); it only reads, it cannot command the drone.
+Access: foxglove_bridge and the chat page have no password, so by default they listen on the Jetson only
+  (foxglove_address:=127.0.0.1, chat_bind:=127.0.0.1) and are reached through an SSH tunnel:
+  ssh -N -L 8765:127.0.0.1:8765 -L 8091:127.0.0.1:8091 <user>@<jetson>, then ws://localhost:8765 and
+  http://localhost:8091. The bridge cannot publish (no clientPublish: no commands to PX4 from Foxglove), cannot read
+  or set parameters, and offers only the /robot/ask service. 0.0.0.0 opens either to every network the Jetson is on.
 """
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -44,6 +49,8 @@ def generate_launch_description():
         DeclareLaunchArgument("panel", default_value="127.0.0.1:8080", description="QUERRA panel host:port (camera hub)"),
         DeclareLaunchArgument("radar", default_value="http://127.0.0.1:8077/events"),
         DeclareLaunchArgument("foxglove", default_value="true"),
+        DeclareLaunchArgument("foxglove_address", default_value="127.0.0.1",
+                              description="127.0.0.1: only through an SSH tunnel; 0.0.0.0: every network (no password)"),
         DeclareLaunchArgument("detector", default_value="none", description="none | sim | usb"),
         DeclareLaunchArgument("engine", default_value="/models/fence-yolo11n-v0.5-fp16.engine",
                               description="TensorRT engine for the detector (container path; /models is the models dir)"),
@@ -52,6 +59,8 @@ def generate_launch_description():
         DeclareLaunchArgument("notify", default_value="false", description="each new alert to the phone (phone_alerts)"),
         DeclareLaunchArgument("chat", default_value="true", description="robot_chat: /robot/ask and the page on chat_port"),
         DeclareLaunchArgument("chat_port", default_value="8091"),
+        DeclareLaunchArgument("chat_bind", default_value="127.0.0.1",
+                              description="127.0.0.1: the chat page only through an SSH tunnel; 0.0.0.0: every network"),
         DeclareLaunchArgument("sim_source", default_value="/sim/m1", description="recording dir or tcp://host:port"),
         DeclareLaunchArgument("px4", default_value="false", description="true: PX4 over uXRCE-DDS (agent on UDP px4_port)"),
         DeclareLaunchArgument("px4_port", default_value="8888"),
@@ -67,7 +76,10 @@ def generate_launch_description():
         tf("radar", ["0.12", "0", "0"], ["0", "0", "0"]),
         tf("gps", ["0", "0", "0.10"], ["0", "0", "0"]),
         Node(package="foxglove_bridge", executable="foxglove_bridge", name="foxglove_bridge", condition=IfCondition(LaunchConfiguration("foxglove")),
-             parameters=[{"port": 8765, "address": "0.0.0.0", "send_buffer_limit": 20000000}], output="log"),
+             parameters=[{"port": 8765, "address": LaunchConfiguration("foxglove_address"), "send_buffer_limit": 20000000,
+                          # read-only: no clientPublish (no commands to PX4), no parameters; one service, the chat
+                          "capabilities": ["connectionGraph", "assets", "services"],
+                          "service_whitelist": ["^/robot/ask$"]}], output="log"),
         # ---- phase 2: simulator camera (recorded or live Gazebo mission) -> detector -> alert confirmation ----
         Node(package="querra_fence_ros", executable="sim_camera", name="sim_camera", namespace="sim", condition=is_sim,
              parameters=[{"source": LaunchConfiguration("sim_source")}], output="screen"),
@@ -83,7 +95,8 @@ def generate_launch_description():
         Node(package="querra_fence_ros", executable="robot_chat", name="robot_chat",
              condition=IfCondition(PythonExpression(["'", det, "' == 'sim' and '", LaunchConfiguration("chat"),
                                                      "'.lower() in ('true', '1')"])),
-             parameters=[{"port": ParameterValue(LaunchConfiguration("chat_port"), value_type=int)}], output="screen"),
+             parameters=[{"port": ParameterValue(LaunchConfiguration("chat_port"), value_type=int),
+                          "bind": LaunchConfiguration("chat_bind")}], output="screen"),
         # ---- phase 3: PX4 over uXRCE-DDS (SITL on the Mac through tools/uxrce_relay.py, or the flight controller) ----
         Node(package="micro_ros_agent", executable="micro_ros_agent", name="xrce_agent", condition=is_px4,
              arguments=["udp4", "-p", LaunchConfiguration("px4_port")], output="log"),

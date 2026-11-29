@@ -43,7 +43,7 @@ Aplicação de ambiente de trabalho: `sudo apt install ./querra-fence-panel_0.6.
 Os sensores do Jetson também são tópicos ROS 2 Humble. Os nós correm em Docker no SSD e são clientes dos serviços que
 são donos do hardware: câmaras a partir do hub do painel, GPS a partir do gpsd, radar a partir do serviço ld2450-radar.
 Publicam imagens `sensor_msgs`, `NavSatFix`, alvos do radar, `PointCloud2` e marcadores. As gravações são ficheiros
-rosbag2 MCAP, e o Foxglove liga-se a `ws://<jetson>:8765`. Use o cartão ROS 2 do painel ou `ros2/ros.sh`. Os detalhes
+rosbag2 MCAP, e o Foxglove liga-se a `ws://localhost:8765` através de um túnel SSH para o Jetson. Use o cartão ROS 2 do painel ou `ros2/ros.sh`. Os detalhes
 estão em [docs/ros2.md](docs/ros2.md).
 
 A fase 2 corre o detetor de cerca em ROS 2: `fence_detector` executa o motor TensorRT FP16 do modelo YOLO11n v0.3 na

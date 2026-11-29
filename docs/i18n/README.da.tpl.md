@@ -43,7 +43,7 @@ Jetsonens dock, der åbner panelet igen (og starter det, hvis det er nødvendigt
 Jetsonens sensorer er også ROS 2 Humble-topics. Noderne kører i Docker på SSD'en og er klienter af de tjenester, der
 ejer hardwaren: kameraer fra panelets hub, GPS fra gpsd, radar fra tjenesten ld2450-radar. De udgiver
 `sensor_msgs`-billeder, `NavSatFix`, radarmål, `PointCloud2` og markører. Optagelser er rosbag2 MCAP-filer, og Foxglove
-forbinder til `ws://<jetson>:8765`. Brug panelets ROS 2-kort eller `ros2/ros.sh`. Detaljerne står i
+forbinder til `ws://localhost:8765` gennem en SSH-tunnel til Jetson. Brug panelets ROS 2-kort eller `ros2/ros.sh`. Detaljerne står i
 [docs/ros2.md](docs/ros2.md).
 
 Fase 2 kører hegnsdetektoren i ROS 2: `fence_detector` kører TensorRT FP16-motoren til modellen YOLO11n v0.3 på

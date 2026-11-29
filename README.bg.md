@@ -43,7 +43,7 @@ GPS координатите в тези записи са размазани.
 Сензорите на Jetson са и теми в ROS 2 Humble. Възлите работят в Docker на SSD и са клиенти на услугите, които
 притежават хардуера: камерите от хъба на таблото, GPS от gpsd, радара от услугата ld2450-radar. Публикуват изображения
 `sensor_msgs`, `NavSatFix`, цели на радара, `PointCloud2` и маркери. Записите са rosbag2 MCAP файлове, а Foxglove се
-свързва към `ws://<jetson>:8765`. Използвайте картата за ROS 2 в таблото или `ros2/ros.sh`. Подробностите са в
+свързва към `ws://localhost:8765` през SSH тунел към Jetson. Използвайте картата за ROS 2 в таблото или `ros2/ros.sh`. Подробностите са в
 [docs/ros2.md](docs/ros2.md).
 
 Фаза 2 пуска детектора на оградата в ROS 2: `fence_detector` изпълнява TensorRT FP16 двигателя на модела YOLO11n v0.3
@@ -120,7 +120,7 @@ flowchart LR
   T6 --> PXP -- "/px4/telemetry" --> CONF
   T5 --> REF -- "OFFBOARD setpoints" --> T6
   T1 & T2 & T3 & TS & T4 & T5 --> BAG["rosbag2 MCAP<br/>/ssd/querra/bags"]
-  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>ws://jetson:8765"]
+  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>127.0.0.1:8765, SSH tunnel"]
   ST -. "stats.json" .-> HUB
 ```
 

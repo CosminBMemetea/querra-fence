@@ -43,7 +43,7 @@ Jetsona. Ikona otwiera panel (i w razie potrzeby go uruchamia). Zobacz [packagin
 Czujniki Jetsona są też tematami ROS 2 Humble. Węzły działają w Dockerze na dysku SSD i są klientami usług, które
 obsługują sprzęt: kamery z huba panelu, GPS z gpsd, radar z usługi ld2450-radar. Publikują obrazy `sensor_msgs`,
 `NavSatFix`, cele radaru, `PointCloud2` i znaczniki. Nagrania to pliki rosbag2 MCAP, a Foxglove łączy się z
-`ws://<jetson>:8765`. Użyj karty ROS 2 w panelu albo `ros2/ros.sh`. Szczegóły i plan fazy 3:
+`ws://localhost:8765` przez tunel SSH do Jetsona. Użyj karty ROS 2 w panelu albo `ros2/ros.sh`. Szczegóły i plan fazy 3:
 [docs/ros2.md](docs/ros2.md).
 
 Faza 2 uruchamia detektor ogrodzenia w ROS 2: `fence_detector` wykonuje silnik TensorRT FP16 modelu YOLO11n v0.3 na GPU
@@ -121,7 +121,7 @@ flowchart LR
   T6 --> PXP -- "/px4/telemetry" --> CONF
   T5 --> REF -- "punkty zadane OFFBOARD" --> T6
   T1 & T2 & T3 & TS & T4 & T5 --> BAG["rosbag2 MCAP<br/>/ssd/querra/bags"]
-  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>ws://jetson:8765"]
+  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>127.0.0.1:8765, SSH tunnel"]
   ST -. "stats.json" .-> HUB
 ```
 

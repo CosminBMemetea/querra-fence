@@ -41,7 +41,7 @@ dock that reopens the panel (and starts it if needed). See [packaging/deb/](pack
 The Jetson's sensors are also ROS 2 Humble topics. The nodes run in Docker on the SSD and are clients of the services
 that own the hardware: cameras from the panel hub, GPS from gpsd, radar from the ld2450-radar service. They publish
 `sensor_msgs` images, `NavSatFix`, radar targets, `PointCloud2` and markers. Recordings are rosbag2 MCAP files, and
-Foxglove connects to `ws://<jetson>:8765`. Use the panel's ROS 2 card or `ros2/ros.sh`. See
+Foxglove connects to `ws://localhost:8765` through an SSH tunnel to the Jetson. Use the panel's ROS 2 card or `ros2/ros.sh`. See
 [docs/ros2.md](docs/ros2.md) for the details and the phase 3 plan.
 
 Phase 2 runs the fence detector on ROS 2: `fence_detector` runs the YOLO11n model-v0.5 TensorRT FP16 engine on the
@@ -117,7 +117,7 @@ flowchart LR
   T6 --> PXP -- "/px4/telemetry" --> CONF
   T5 --> REF -- "OFFBOARD setpoints" --> T6
   T1 & T2 & T3 & TS & T4 & T5 --> BAG["rosbag2 MCAP<br/>/ssd/querra/bags"]
-  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>ws://jetson:8765"]
+  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>127.0.0.1:8765, SSH tunnel"]
   ST -. "stats.json" .-> HUB
 ```
 

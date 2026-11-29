@@ -20,7 +20,9 @@
 ugv_bridge turns the relay's stream into /ugv/* topics (LiDAR point cloud, IMU, odometry, GNSS, camera, route,
 fence, faults, ground truth for scoring) stamped with Gazebo's simulation time, and publishes /clock;
 pointcloud_to_laserscan makes /ugv/scan, a 2D slice 0.33-1.7 m above the
-ground; slam_toolbox maps or localises on it; ugv_patrol follows the route. Foxglove on :8765.
+ground; slam_toolbox maps or localises on it; ugv_patrol follows the route. Foxglove on :8765, on the Jetson only by
+default (foxglove_address:=127.0.0.1): ssh -N -L 8765:127.0.0.1:8765 <user>@<jetson>, then ws://localhost:8765. The
+bridge is read-only: no publishing, no parameters, no services.
 """
 import os
 from ament_index_python.packages import get_package_share_directory
@@ -48,6 +50,8 @@ def generate_launch_description():
         DeclareLaunchArgument("patrol", default_value="true"),
         DeclareLaunchArgument("speed", default_value="0.8"),
         DeclareLaunchArgument("foxglove", default_value="true"),
+        DeclareLaunchArgument("foxglove_address", default_value="127.0.0.1",
+                              description="127.0.0.1: only through an SSH tunnel; 0.0.0.0: every network (no password)"),
         DeclareLaunchArgument("detect", default_value="false", description="fence detector + ugv_alerts on the side camera"),
         DeclareLaunchArgument("engine", default_value="/models/ground-yolo11n-v0.1-fp16.engine",
                               description="the ground-view detector's TensorRT engine (ml/runs/ground-v0.1)"),
@@ -89,5 +93,6 @@ def generate_launch_description():
                                                      LaunchConfiguration("notify"), "'.lower() in ('true', '1')"])),
              parameters=[{"source": "ground robot", "image": "/ugv/camera/image_raw/compressed"}], output="screen"),
         Node(package="foxglove_bridge", executable="foxglove_bridge", name="foxglove_bridge", condition=IfCondition(LaunchConfiguration("foxglove")),
-             parameters=[{"port": 8765, "address": "0.0.0.0", "send_buffer_limit": 20000000}], output="log"),
+             parameters=[{"port": 8765, "address": LaunchConfiguration("foxglove_address"), "send_buffer_limit": 20000000,
+                          "capabilities": ["connectionGraph", "assets"]}], output="log"),   # read-only
     ])

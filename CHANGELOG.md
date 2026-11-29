@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.15.1 · 2026-11-29 · locked down: Foxglove and the chat page only through an SSH tunnel
+
+- **Foxglove and the chat page on the Jetson only** ([docs/ros2.md](docs/ros2.md)): neither has a password, so
+  `foxglove_bridge` and robot_chat now bind to `127.0.0.1` by default (`foxglove_address:=`, `chat_bind:=`; `0.0.0.0`
+  opens them to the network). Reach them with `ssh -N -L 8765:127.0.0.1:8765 -L 8091:127.0.0.1:8091 <user>@<jetson>`,
+  then `ws://localhost:8765` and `http://localhost:8091`; the robot's data never goes to Foxglove's servers. The bridge
+  is read-only: no `clientPublish` (no commands to PX4 from Foxglove), no parameters, and the drone's bridge offers one
+  service, `/robot/ask`. `ros.sh`, the panel's ROS 2 card, the docs and the READMEs point at the tunnel; 4 tests guard
+  the launch defaults.
+- **The chat page fits half a screen:** camera on top, chat below; only the chat log scrolls.
+
 ## v0.15.0 · 2026-11-29 · alerts land on the fault: the re-fly verifies all three, and the drone answers questions
 
 - **Talk to the drone** ([robot_chat](ros2/src/querra_fence_ros/querra_fence_ros/robot_chat.py), [docs](docs/ros2.md)):

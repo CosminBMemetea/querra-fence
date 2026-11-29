@@ -43,7 +43,7 @@ Pokretač na radnoj površini: `sudo apt install ./querra-fence-panel_0.6.0_arm6
 Senzori Jetsona su i ROS 2 Humble topici. Čvorovi rade u Dockeru na SSD-u i klijenti su usluga koje upravljaju
 hardverom: kamere iz huba ploče, GPS iz gpsd-a, radar iz usluge ld2450-radar. Objavljuju slike `sensor_msgs`,
 `NavSatFix`, ciljeve radara, `PointCloud2` i oznake. Snimke su rosbag2 MCAP datoteke, a Foxglove se spaja na
-`ws://<jetson>:8765`. Koristite karticu ROS 2 na ploči ili `ros2/ros.sh`. Detalji su u [docs/ros2.md](docs/ros2.md).
+`ws://localhost:8765` kroz SSH tunel do Jetsona. Koristite karticu ROS 2 na ploči ili `ros2/ros.sh`. Detalji su u [docs/ros2.md](docs/ros2.md).
 
 Faza 2 pokreće detektor ograde u ROS 2: `fence_detector` izvodi TensorRT FP16 mehanizam modela YOLO11n v0.3 na GPU-u
 Jetsona (oko 15 Hz, 20–30 ms po slici od JPEG-a do okvira) i objavljuje `vision_msgs/Detection2DArray` te označenu
@@ -119,7 +119,7 @@ flowchart LR
   T6 --> PXP -- "/px4/telemetry" --> CONF
   T5 --> REF -- "OFFBOARD setpoints" --> T6
   T1 & T2 & T3 & TS & T4 & T5 --> BAG["rosbag2 MCAP<br/>/ssd/querra/bags"]
-  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>ws://jetson:8765"]
+  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>127.0.0.1:8765, SSH tunnel"]
   ST -. "stats.json" .-> HUB
 ```
 

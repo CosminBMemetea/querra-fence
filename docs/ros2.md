@@ -58,7 +58,7 @@ flowchart LR
   PX4["PX4 flight controller<br/>(TELEM / SITL UDP 8888)"] <--> XRCE <--> T6
   T6 --> PXP -- "/px4/telemetry" --> CONF
   T1 & T2 & T3 & TS & T4 & T5 --> BAG["rosbag2 MCAP<br/>/ssd/querra/bags"]
-  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>ws://jetson:8765"]
+  T1 & T2 & T3 & TS & T4 & T5 --> FOX["foxglove_bridge<br/>127.0.0.1:8765, SSH tunnel"]
   ST -. "stats.json" .-> HUB
 ```
 
@@ -102,7 +102,7 @@ subscribes to raw images.
 
 From the panel (`http://mmx-desktop.local:8080`, ROS 2 card): **Start ROS 2** or **Stop**, live node list and topic
 rates, **Record bag** for 10, 30 or 60 s with a list of bags and `.tar` downloads, the Foxglove address
-(`ws://<jetson>:8765`), and **Start ROS 2 at boot** (a user crontab line tagged `# querra-ros`, off by default).
+(`ws://localhost:8765` through an SSH tunnel, see below), and **Start ROS 2 at boot** (a user crontab line tagged `# querra-ros`, off by default).
 
 From a shell on the Jetson, in `/ssd/querra/ros2`:
 
@@ -153,7 +153,19 @@ Measured on the Jetson (25 W) with `./ros.sh demo`, the panel and both live came
 
 A 95 s demo bag with only the simulation topics, detections and alerts is 31 MB (8,485 messages).
 
-Foxglove: open `ws://<jetson>:8765` in the Foxglove app and import
+**Access, locked down.** `foxglove_bridge` and the chat page have no password, so they listen on the Jetson only
+(`foxglove_address:=127.0.0.1`, `chat_bind:=127.0.0.1`, the defaults). From your computer:
+
+```bash
+ssh -N -L 8765:127.0.0.1:8765 -L 8091:127.0.0.1:8091 <user>@<jetson>   # over the LAN or Tailscale
+```
+
+then `ws://localhost:8765` in Foxglove (the app or app.foxglove.dev: the browser connects to your own computer, so
+the robot's data never goes to Foxglove's servers) and `http://localhost:8091` for the chat. The bridge is read-only:
+no publishing (no commands to PX4 from Foxglove), no parameters, and one service, `/robot/ask`.
+`foxglove_address:=0.0.0.0` / `chat_bind:=0.0.0.0` open them to every network the Jetson is on.
+
+Foxglove: connect to `ws://localhost:8765` and import
 [`ros2/foxglove/querra-layout.json`](../ros2/foxglove/querra-layout.json): annotated detections, map with the drone track
 and alerts, detector latency and alert count, the alert messages, the radar in 3D and both live cameras.
 

@@ -23,7 +23,9 @@
 #   ./ros.sh shell                 a sourced shell inside the container (ros2 topic echo /radar/targets ...)
 #   ./ros.sh build                 (re)build the querra-ros:humble image
 #
-# Foxglove Studio: open ws://<jetson>:8765. The nodes never open /dev/video*, the GPS port or /dev/ttyUSB0:
+# Foxglove and the chat page listen on the Jetson only: from your computer, ssh -N -L 8765:127.0.0.1:8765
+# -L 8091:127.0.0.1:8091 <user>@<jetson>, then ws://localhost:8765 and http://localhost:8091 (foxglove_address:=0.0.0.0
+# and chat_bind:=0.0.0.0 open them to the network; neither has a password). The nodes never open /dev/video*, the GPS port or /dev/ttyUSB0:
 # cameras come from the panel hub (:8080), GPS from gpsd (:2947), radar from the ld2450-radar service (:8077).
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -66,7 +68,7 @@ case "${1:-help}" in
     docker run -d --name "$NAME" "${RT[@]}" --network host --ipc host --restart no -v "$WS:/ws" -v "$BAGS:/bags" "${TRT[@]}" "$IMAGE" \
       ros2 launch querra_fence_ros "${LAUNCH:-querra.launch.py}" "$@" >/dev/null
     for _ in $(seq 1 120); do [ -f "$WS/stats.json" ] && break; running || break; sleep 1; done
-    if running; then echo "ROS 2 running (foxglove: ws://$(lan_ip):8765)"; else echo "start failed:"; docker logs --tail 30 "$NAME"; exit 1; fi ;;
+    if running; then echo "ROS 2 running (Foxglove through an SSH tunnel: ssh -N -L 8765:127.0.0.1:8765 $(id -un)@$(lan_ip), then ws://localhost:8765)"; else echo "start failed:"; docker logs --tail 30 "$NAME"; exit 1; fi ;;
   demo)
     src=${2:-/sim/m1}; model=()
     case "$src" in
@@ -79,12 +81,12 @@ case "${1:-help}" in
     echo "model: $(basename "${eng:-$DEFAULT_ENGINE}")"
     case " ${*:3} " in *" px4:=true "*) echo "phase 3: micro-ROS agent on UDP 8888, alerts use /px4/telemetry (PX4's own pose)";; esac
     echo "demo: $src -> /sim/camera -> fence_detector (TensorRT) -> alert_confirm -> /fence/alerts"
-    echo "Foxglove: open ws://$(lan_ip):8765 and import ros2/foxglove/querra-layout.json" ;;
+    echo "Foxglove: ws://localhost:8765 through the SSH tunnel (layout ros2/foxglove/querra-demo-layout.json); chat page: http://localhost:8091 (-L 8091:127.0.0.1:8091)" ;;
   ugv)
     src=${2:-}; case "$src" in tcp://*) ;; *) echo "usage: ./ros.sh ugv tcp://<mac-ip>:5611 [pose:=odom|slam|truth] [slam:=off|mapping|localization] [patrol:=true|false] [speed:=0.8]"; exit 1 ;; esac
     LAUNCH=ugv.launch.py "$0" start source:="$src" "${@:3}"
     echo "ugv: $src -> ugv_bridge -> /ugv/* -> ugv_patrol -> /ugv/cmd_vel"
-    echo "Foxglove: open ws://$(lan_ip):8765 (3D panel, display frame ugv_map)" ;;
+    echo "Foxglove: ws://localhost:8765 through the SSH tunnel (3D panel, display frame ugv_map)" ;;
   stop) docker rm -f "$NAME" >/dev/null 2>&1 && echo "stopped" || echo "not running"; rm -f "$WS/stats.json" ;;
   status)
     running || { echo "stopped"; exit 0; }

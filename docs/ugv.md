@@ -79,7 +79,8 @@ tools/ugv_series.sh 10 mmx@<jetson-ip> detect:=true                # Mac: ten pa
   spot on the fence (fallen posts from conf 0.5, the others from 0.7). Alerts go to `/fence/alerts` and
   `/ugv/alerts/markers` (yellow in the 3D view) and to the relay's log, where `tools/ugv_eval.py` scores them.
 
-- **Foxglove:** connect to `ws://<jetson>:8765`, or `ws://localhost:8765` through an SSH tunnel for the web app, and
+- **Foxglove:** connect to `ws://localhost:8765` through an SSH tunnel (`ssh -N -L 8765:127.0.0.1:8765
+  <user>@<jetson>`; the bridge listens on the Jetson only and is read-only, see [ros2.md](ros2.md)), and
   import `ros2/foxglove/ugv-layout.json`. The layout shows the 3D view (point cloud, route, fence, faults, true
   path in green, odometry path in orange), the camera, a map with the GNSS fix, and a plot of odometry drift and
   GNSS error.
