@@ -12,6 +12,12 @@
   simulation and puts the Jetson back on the replay. The Jetson's address lives in an SSH config outside git
   (`~/.config/querra/jetson_ssh_config`); `--check` only checks.
 - **Foxglove layouts:** the map panel's type is `map` (lowercase); the current Foxglove did not recognise `Map`.
+- **The project page, up to date** ([cosminbmemetea.github.io/querra-fence](https://cosminbmemetea.github.io/querra-fence/)):
+  the hero is now a 2:42 recorded demo (Foxglove with the Jetson's detections, the chat answering out loud, Gazebo with
+  the re-fly; voice added in editing, said in the caption); a status strip, Works today / Being built / Next proof /
+  Not claimed, as on the QUERRA site; new cards for the up-close re-fly, the chat and the model registry; phone alerts
+  and locked-down remote access in the system diagram; v0.14 to v0.15.1 in the roadmap; a link to QUERRA FenceGuard.
+  47 new texts in all nine languages; grid items may shrink, so pictures never widen the page.
 
 ## v0.15.1 · 2026-11-29 · locked down: Foxglove and the chat page only through an SSH tunnel
 

@@ -7,7 +7,7 @@
 <meta name="description" content="Querra Fence: a drone and an edge-AI ground station that keep electric fences working and protect your animals from predators. PX4, Gazebo, ROS 2 and TensorRT on NVIDIA Jetson.">
 <meta property="og:title" content="Querra Fence · Safe Fence">
 <meta property="og:description" content="Protect your animals from predators. A drone and a Jetson that keep the fence working, find escaped animals and raise GPS-tagged alerts.">
-<meta property="og:image" content="https://cosminbmemetea.github.io/querra-fence/media/result-overview.jpg">
+<meta property="og:image" content="https://cosminbmemetea.github.io/querra-fence/media/live-demo-poster.jpg">
 <meta name="theme-color" content="#081419">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -42,6 +42,9 @@ img{max-width:100%;height:auto;display:block;border-radius:12px}
 .card .pic{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center}
 .card .pic.strip{aspect-ratio:auto}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+/* grid items may shrink below their pictures' natural width, so nothing pushes the page wider than a phone */
+.hero .grid>*,.stats>*,.cards>*,.sys>*,.road>*,.limits>*{min-width:0}
+.eyebrow{flex-wrap:wrap}
 section{padding:72px 0}
 h1,h2,h3{line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5.6vw,60px);font-weight:800}
@@ -76,6 +79,16 @@ nav .links a{color:var(--mut)}nav .links a:hover{color:var(--ink);text-decoratio
 .shot{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
 .shot figcaption{position:absolute;left:12px;bottom:12px;right:12px;font-size:13px;color:#fff;background:#000a;padding:6px 10px;border-radius:9px}
 .honest{margin-top:18px;font-size:14px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}
+.shot video{display:block;width:100%;height:auto;background:#000}
+.shot.vid{background:var(--card)}
+.shot.vid figcaption{position:static;background:none;color:var(--mut);padding:10px 14px 12px;border-radius:0}
+
+/* status strip */
+.limits.status{grid-template-columns:repeat(4,1fr);margin-top:14px}
+@media (max-width:980px){.limits.status{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.limits.status{grid-template-columns:1fr}}
+.limits.status div{border-top:3px solid var(--c)}
+.limits.status .s1{--c:var(--live)}.limits.status .s2{--c:var(--gold)}.limits.status .s3{--c:var(--blue)}.limits.status .s4{--c:var(--red)}
 
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
@@ -140,6 +153,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
     <a class="brand" href="#top"><img src="assets/icon.svg" alt="" width="34" height="34"> QUERRA <b>FENCE</b></a>
     <div class="links">
       <a href="#today" data-i18n="nav_today">Today</a><a href="#system" data-i18n="nav_sensors">Sensors</a><a href="#roadmap" data-i18n="nav_roadmap">Roadmap</a>
+      <a href="https://cosminbmemetea.github.io/querra-demo/fence/">QUERRA ↗</a>
       <a class="gh" href="https://github.com/CosminBMemetea/querra-fence">GitHub ↗</a>
       <select class="lang" id="langSel" aria-label="Language"><option value="en">English</option><option value="pl">Polski</option><option value="ro">Română</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="es">Español</option><option value="hr">Hrvatski</option><option value="bg">Български</option><option value="da">Dansk</option></select>
     </div>
@@ -149,7 +163,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
 <header class="hero" id="top">
   <div class="wrap grid">
     <div>
-      <div class="eyebrow" data-i18n="hero_eyebrow">Safe fence · research prototype</div>
+      <div class="eyebrow" data-i18n="hero_eyebrow2">QUERRA FenceGuard · R&amp;D platform · simulation stage</div>
       <h1 data-i18n="hero_h1">Protect your animals from <span>predators</span> and broken fences.</h1>
       <p class="lead" data-i18n="hero_lead">A drone and an edge-AI ground station watch the electric fence for you. They find a broken wire,
         a fallen post or a branch on the wire, spot animals that got out, and send an alert with the GPS position, so
@@ -161,9 +175,13 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
       </div>
       <div class="honest"><span class="chip live" data-i18n="hero_c1">real sensors on a Jetson</span><span class="chip sim" data-i18n="hero_c2">drone flies in simulation</span><span class="chip plan" data-i18n="hero_c3">predator watch planned</span></div>
     </div>
-    <figure class="shot" style="margin:0">
-      <img src="media/result-overview.jpg" width="1231" height="777" data-i18n-alt="alt_hero" alt="Simulated pasture after an inspection flight: the drone's route in yellow, orange beams on fence faults, red beams on escaped animals">
-      <figcaption data-i18n="hero_cap">After one flight: route in yellow, fence faults in orange, escaped animals in red.</figcaption>
+    <figure class="shot vid" style="margin:0">
+      <video controls playsinline preload="none" poster="media/live-demo-poster.jpg" width="1280" height="694"
+             aria-label="Recorded demo: Foxglove with the Jetson's camera and detections, the chat answering, and Gazebo with the drone checking each fault up close">
+        <source src="media/live-demo.mp4" type="video/mp4">
+        <a href="media/live-demo.mp4">Download the demo video (MP4, 8 MB)</a>
+      </video>
+      <figcaption data-i18n="hero_cap2">A live simulated flight, recorded on 29 November 2026 (2:42): the Jetson detects and confirms the faults, flies back to check each one, and answers questions. The voice was added in editing, word for word.</figcaption>
     </figure>
   </div>
 </header>
@@ -172,9 +190,16 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>15 Hz</b><span data-i18n="st1">fence detector on the Jetson GPU (YOLO11n, TensorRT FP16, 20–30 ms per frame)</span></div>
-      <div class="stat"><b>33 → 6</b><span data-i18n="st2">false alerts in the simulated mission once 5 of 8 frames must agree, with all 3 real faults still found</span></div>
+      <div class="stat"><b>3 / 3</b><span data-i18n="st2b">faults found and verified up close by the re-fly, with no false alert, in live simulated flights on the Jetson</span></div>
       <div class="stat"><b>0</b><span data-i18n="st3">hand-drawn labels: thousands of training images rendered in Gazebo and labelled from its ground truth</span></div>
       <div class="stat"><b>4</b><span data-i18n="st4">real sensors on ROS 2: two cameras, GPS and a 24 GHz radar</span></div>
+    </div>
+    <div class="eyebrow" style="margin-top:34px" data-i18n="status_eyebrow">Status · v0.15.1 · 29 November 2026</div>
+    <div class="limits status">
+      <div class="s1"><b data-i18n="s1_h">Works today</b><span data-i18n="s1">The whole chain in simulation: PX4 and Gazebo on the Mac; detection, alerts, the re-fly and the chat on the Jetson, over the LAN or the internet. Real sensors on ROS 2 on the bench.</span></div>
+      <div class="s2"><b data-i18n="s2_h">Being built</b><span data-i18n="s2">A fix for false broken wires on thin wire (model v0.10), live patrols for the ground robot's candidate models, and a test set of real fence footage.</span></div>
+      <div class="s3"><b data-i18n="s3_h">Next proof</b><span data-i18n="s3">Detection on real fence images that no model has trained on, with precision, recall and false alarms reported.</span></div>
+      <div class="s4"><b data-i18n="s4_h">Not claimed</b><span data-i18n="s4">No physical drone has flown. No field validation. No predator detection. Every detection score on this page is from simulation.</span></div>
     </div>
   </div>
 </section>
@@ -205,6 +230,24 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
         </ul>
       </article>
       <article class="card">
+        <div class="top"><h3 data-i18n="c7_h">Every fault checked up close</h3><span class="chip sim" data-i18n="chip_sim_long">simulated</span></div>
+        <img class="pic" src="media/refly-branch.jpg" width="1600" height="954" loading="lazy" data-i18n-alt="alt_c7" alt="The re-fly: the drone hovers over the branch on the fence; its camera, enlarged in the corner, shows the branch on the wires">
+        <ul>
+          <li data-i18n="c7_1">An alert sits at the mean of every sighting, about a metre from the fault, not where the first sightings put it.</li>
+          <li data-i18n="c7_2">After the inspection the Jetson takes control of PX4 (OFFBOARD), flies back to each alert at 6 m and counts the frames that see it.</li>
+          <li data-i18n="c7_3">In six live flights on 29 November, with the Jetson reached over the internet: 3 alerts each time, all real, and all 3 verified up close every time, including the branch it used to miss.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="top"><h3 data-i18n="c6_h">Ask the drone</h3><span class="chip live" data-i18n="chip_onjetson">on the Jetson</span></div>
+        <img class="pic strip" src="media/chat-answer.jpg" width="930" height="330" loading="lazy" data-i18n-alt="alt_c6" alt="The chat page: asked what it has found, the drone lists three confirmed faults with their distance and direction">
+        <ul>
+          <li data-i18n="c6_1">Ask in plain words what it sees, what it has found, where a fault is or what it is doing; it answers in text and out loud.</li>
+          <li data-i18n="c6_2">No language model: every answer is built from the live ROS 2 topics, so it never invents a number.</li>
+          <li data-i18n="c6_3">A ROS 2 service (<code>/robot/ask</code>), topics that record every exchange, and a page. It only reads: it cannot command the drone.</li>
+        </ul>
+      </article>
+      <article class="card">
         <div class="top"><h3 data-i18n="c3_h">Ground station at the gate</h3><span class="chip sim" data-i18n="chip_sim_long">simulated</span></div>
         <img class="pic strip" src="media/ground-cameras.png" width="1349" height="300" loading="lazy" data-i18n-alt="alt_c3a" alt="Simulated ground-station streams: RGB on the mast, thermal on the mast, iToF depth at the gate">
         <img class="pic strip" src="media/faults.jpg" width="1936" height="404" loading="lazy" data-i18n-alt="alt_c3b" alt="The three fence faults: broken top wire, fallen post, branch on the wires">
@@ -230,6 +273,15 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
           <li data-i18n="c5_1">Where the drone cannot see the fence, a small ground robot patrols a 500 m forest fence in Gazebo, with the brain in ROS 2 on the Jetson.</li>
           <li data-i18n="c5_2">LiDAR SLAM, teach and repeat: 10 of 10 loops completed, 0.26 m median from the truth, while GNSS under the trees was 4.3 m off.</li>
           <li data-i18n="c5_3">Faults from the ground: the ground-view detector ground-v0.1 found 50 of 50 faults in 10 live patrols on the Jetson, with no false alert.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="top"><h3 data-i18n="c8_h">Evidence over opinion</h3><span class="chip sim" data-i18n="chip_sim_long">simulated</span></div>
+        <img class="pic strip" src="img/model-evolution.png" width="2515" height="910" loading="lazy" data-i18n-alt="alt_c8" alt="How each fence detector scored, model-v0.1 to model-v0.9: held-out farms, broken wires found, false alerts in the recorded mission and in live flights">
+        <ul>
+          <li data-i18n="c8_1">Nine detector versions, each recorded with its data, code commit, scores on unseen farms, live flights and checksums.</li>
+          <li data-i18n="c8_2">Four candidates in late November were tested and not adopted; a control run showed which training data raised their false broken wires.</li>
+          <li data-i18n="c8_3">A model becomes the default only after it beats the current one on unseen farms, on the recorded mission and in a live flight.</li>
         </ul>
       </article>
     </div>
@@ -264,7 +316,8 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
           <li><div class="h">NVIDIA Jetson Orin Nano Super</div><small data-i18n="br1s">8 GB, JetPack 6.2, runs on site with no cloud</small></li>
           <li><div class="h">ROS 2 Humble</div><small data-i18n="br2s">in Docker on the SSD; services own the hardware (panel hub, gpsd, radar service)</small></li>
           <li><div class="h"><span data-i18n="br3">Fence detector</span></div><small data-i18n="br3s">YOLO11n v0.5, TensorRT FP16, 7 classes: post, wire, broken wire, fallen post, branch, cow, sheep</small></li>
-          <li><div class="h"><span data-i18n="br4">Alert confirmation</span></div><small data-i18n="br4s">each box placed on the ground from GPS, altitude and heading; 5 of 8 frames within 5 m</small></li>
+          <li><div class="h"><span data-i18n="br4">Alert confirmation</span></div><small data-i18n="br4s2">each box placed on the ground from GPS, altitude and heading; 5 of 8 frames within 5 m; the alert sits at the mean of every sighting</small></li>
+          <li><div class="h"><span data-i18n="br6">Ask the drone</span></div><small data-i18n="br6s">plain answers from the live topics: a ROS 2 service, a page, spoken answers</small></li>
           <li><div class="h"><span data-i18n="br5">Ask the ground station</span></div><small data-i18n="br5s">local vision-language model and speech: "Are any animals outside the fence?"</small></li>
         </ul>
       </div>
@@ -278,7 +331,8 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
           <li><div class="h"><span data-i18n="out4">Inspection report</span> <span class="chip sim" data-i18n="chip_sim">sim</span></div><small data-i18n="out4s">HTML and JSON: map, findings with GPS, voltage along the fence</small></li>
           <li><div class="h"><span data-i18n="out5">Drone dispatch</span> <span class="chip sim" data-i18n="chip_sim">sim</span></div><small data-i18n="out5s">the ground station sends the drone when it sees a problem</small></li>
           <li><div class="h"><span data-i18n="out8">Re-fly a confirmed fault</span> <span class="chip sim" data-i18n="chip_sim">sim</span></div><small data-i18n="out8s">the Jetson takes over in OFFBOARD and flies low over each alert</small></li>
-          <li><div class="h"><span data-i18n="out6">Phone alerts + fault map</span> <span class="chip plan" data-i18n="chip_plan">planned</span></div><small data-i18n="out6s">the farmer gets the alert, not a log file</small></li>
+          <li><div class="h"><span data-i18n="out6b">Phone alerts</span> <span class="chip sim" data-i18n="chip_sim">sim</span></div><small data-i18n="out6bs">ntfy or Telegram, with the photo and a map link; tested on simulated video, not yet on a real phone</small></li>
+          <li><div class="h"><span data-i18n="out9">Remote access, locked down</span> <span class="chip live" data-i18n="chip_live">live</span></div><small data-i18n="out9s">Foxglove and the chat reach the Jetson only through an SSH tunnel; the bridge is read-only</small></li>
           <li><div class="h"><span data-i18n="out7">Predator warning at night</span> <span class="chip plan" data-i18n="chip_plan">planned</span></div><small data-i18n="out7s">thermal camera and radar at the gate</small></li>
         </ul>
       </div>
@@ -306,15 +360,19 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
           <li><b data-i18n="d8">Re-fly the confirmed faults (phase 3, part 2)</b><small data-i18n="d8s">v0.8 · after the mission the Jetson flies low over every alert in OFFBOARD and hands back with Return; report, READMEs and this page in nine languages</small></li>
           <li><b data-i18n="d9">Ground robot, phase 0</b><small data-i18n="d9s">v0.12 · a forest patrol in Gazebo: LiDAR SLAM teach and repeat on the Jetson, 10 of 10 loops</small></li>
           <li><b data-i18n="d10">Faults from the ground</b><small data-i18n="d10s">v0.13 · the ground-view detector live on the Jetson: 50 of 50 faults in 10 patrols, 0 false alerts; a tool for real drone video</small></li>
+          <li><b data-i18n="d11">Ready for real footage</b><small data-i18n="d11s">v0.14 · a labelling page with model drafts, the phone walk, tools for real photos; ground models v0.2 and v0.3 as candidates</small></li>
+          <li><b data-i18n="d12">Every fault verified up close</b><small data-i18n="d12s">v0.15 · alerts at the mean of every sighting; the re-fly verified all three in live flights; PX4 over the internet; the drone answers questions</small></li>
+          <li><b data-i18n="d13">Locked down</b><small data-i18n="d13s">v0.15.1 · Foxglove and the chat only through an SSH tunnel, with a read-only bridge</small></li>
         </ul>
       </div>
       <div class="lane next">
         <h3><span data-i18n="rm_next">Next</span> <span class="tag" data-i18n="rm_next_t">NOW</span></h3>
         <ul class="steps">
-          <li><b data-i18n="n1">A close-up check you can trust</b><small data-i18n="n1s">the re-fly works, but the detector was trained at 12 m: retrain it on low-altitude frames so a close look can confirm or reject an alert</small></li>
+          <li><b data-i18n="n1b">Thin wire without false alarms</b><small data-i18n="n1bs">model v0.10: the same thin-wire frames, with the wire boxed where it is visible; adopted only if it beats model-v0.5</small></li>
           <li><b data-i18n="n2">Real fence data</b><small data-i18n="n2s">field collection is ready: real photos, labels and retraining to close the gap between simulation and reality</small></li>
           <li><b data-i18n="n3">Calibrated sensors</b><small data-i18n="n3s">camera calibration and the real mounting offsets of every sensor on the airframe</small></li>
           <li><b data-i18n="n4">A real forest fence</b><small data-i18n="n4s">the first real ground-view images: a walk along a real forest fence with the Jetson and a camera at the robot's height</small></li>
+          <li><b data-i18n="n5">The ground robot's new models, live</b><small data-i18n="n5s">ground-v0.2 and v0.3 on live patrols on the Jetson, before either becomes the default</small></li>
         </ul>
       </div>
       <div class="lane later">
@@ -322,7 +380,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
         <ul class="steps">
           <li><b data-i18n="l1">Predator watch at night</b><small data-i18n="l1s">thermal camera and radar at the gate; warn the farmer before an attack</small></li>
           <li><b data-i18n="l2">Real gate counter</b><small data-i18n="l2s">the LD2450 radar counts animals through the gate in guard mode</small></li>
-          <li><b data-i18n="l3">Phone alerts and a fault map</b><small data-i18n="l3s">open faults on a map, with the photo and the position</small></li>
+          <li><b data-i18n="l3b">A fault map for the farmer</b><small data-i18n="l3bs">open faults on a map with the photo and the position; the phone alerts already work in simulation</small></li>
           <li><b data-i18n="l4">Fence from a GPS walk or KML</b><small data-i18n="l4s">plan the route from the real fence line</small></li>
           <li><b data-i18n="l5">Night inspections and herd counts</b><small data-i18n="l5s">gimbal and thermal camera; a grid flight to count the whole herd</small></li>
           <li><b data-i18n="l6">Hardware</b><small data-i18n="l6s">X500 V2, Pixhawk and a Jetson companion computer, with the same MAVLink mission code</small></li>
@@ -341,7 +399,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Cosmin B. Memetea · Querra Fence</span>
+    <span>© 2026 Cosmin B. Memetea · Querra Fence<br><span data-i18n="ft_family">The R&amp;D platform of <a href="https://cosminbmemetea.github.io/querra-demo/fence/">QUERRA FenceGuard</a>; Gardian X500 is its simulated drone.</span></span>
     <span><a href="https://github.com/CosminBMemetea/querra-fence">GitHub</a> · <a href="https://github.com/CosminBMemetea/querra-fence/releases" data-i18n="ft_rel">Releases</a> · <a href="https://github.com/CosminBMemetea/querra-fence/blob/main/docs/ros2.md" data-i18n="ft_ros">ROS 2 notes</a> · <a href="https://github.com/CosminBMemetea/querra-fence/blob/main/docs/retraining-log.md" data-i18n="ft_log">Retraining log</a> · <a id="readmeLink" href="https://github.com/CosminBMemetea/querra-fence/blob/main/README.md" data-i18n="ft_readme">README</a></span>
   </div>
 </footer>
