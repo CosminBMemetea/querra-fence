@@ -55,6 +55,10 @@ PAGE = """<!doctype html>
     form { padding:9px 12px; }
   }
   @media (max-width: 980px) and (max-height: 640px) { main { grid-template-rows: minmax(120px, 38%) minmax(0, 1fr); } }
+  /* ?compact: the conversation only, for a small window next to Foxglove (which shows the camera). */
+  body.compact .cam { display:none; }
+  body.compact main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  body.compact .msg { font-size:17px; }
 </style>
 </head>
 <body>
@@ -124,11 +128,13 @@ if (SR && window.isSecureContext) {
   $("#mic").onclick = () => { $("#mic").classList.add("on"); rec.start(); };
 } else { $("#mic").style.display = "none"; }
 
+const compact = new URLSearchParams(location.search).has("compact");
+if (compact) document.body.classList.add("compact");
 const cam = $("#cam");
 function nextFrame() { cam.src = "/frame.jpg?t=" + Date.now(); }
 cam.onload = () => setTimeout(nextFrame, 100);
 cam.onerror = () => setTimeout(nextFrame, 1000);
-nextFrame();
+if (!compact) nextFrame();                 // compact: no camera, so no frames to fetch
 
 async function poll() {
   try {

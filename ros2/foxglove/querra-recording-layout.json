@@ -1,0 +1,36 @@
+{
+ "configById": {
+  "Image!det": {
+   "imageMode": {
+    "imageTopic": "/detections/image",
+    "calibrationTopic": null
+   },
+   "cameraState": {},
+   "foxglovePanelTitle": "Drone camera + detector (TensorRT on the Jetson)"
+  },
+  "Map!map": {
+   "layer": "map",
+   "topicColors": {
+    "/fence/alerts/fix": "#ff4d4d",
+    "/sim/gps/fix": "#4da3ff"
+   },
+   "disabledTopics": [
+    "/gps/fix"
+   ],
+   "followTopic": "/sim/gps/fix",
+   "zoomLevel": 17,
+   "foxglovePanelTitle": "Map: drone track and confirmed alerts"
+  }
+ },
+ "globalVariables": {},
+ "userNodes": {},
+ "playbackConfig": {
+  "speed": 1
+ },
+ "layout": {
+  "direction": "column",
+  "splitPercentage": 58,
+  "first": "Image!det",
+  "second": "Map!map"
+ }
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **For a recording or a screen share:** the chat page has a compact mode (`http://localhost:8091/?compact`: the
+  conversation only, no camera), and `ros2/foxglove/querra-recording-layout.json` shows just the camera with its boxes
+  and the map, for Foxglove in a quarter of the screen next to Gazebo.
+
 ## v0.15.1 · 2026-11-29 · locked down: Foxglove and the chat page only through an SSH tunnel
 
 - **Foxglove and the chat page on the Jetson only** ([docs/ros2.md](docs/ros2.md)): neither has a password, so
