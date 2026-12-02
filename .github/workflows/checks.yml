@@ -1,5 +1,5 @@
-# On every push and pull request: the tests, and the checks that keep the registry, the release notes and the
-# translated READMEs consistent. No GPU, Gazebo or ROS 2 needed (tests/conftest.py stands in for ROS 2).
+# On every push and pull request: the tests, the checks that keep the registry, the release notes and the
+# translated READMEs consistent, and the desktop launcher .deb. No GPU, Gazebo or ROS 2 needed (tests/conftest.py stands in for ROS 2).
 name: checks
 
 on:
@@ -26,3 +26,26 @@ jobs:
         run: python tools/release_notes.py
       - name: Translated READMEs up to date with README.md
         run: python docs/i18n/build_readmes.py && git diff --exit-code -- 'README.*.md'
+
+  deb:
+    # The Jetson's desktop launcher (packaging/deb). Architecture arm64, but it holds only scripts and icons,
+    # so an x86 runner builds the same file. Download it from the run's Artifacts.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Launcher scripts parse
+        run: for f in packaging/deb/build.sh packaging/deb/src/usr/bin/querra-fence packaging/deb/src/DEBIAN/*; do bash -n "$f"; done
+      - name: Build the .deb
+        run: OUT=$PWD/dist packaging/deb/build.sh
+      - name: Check the package
+        run: |
+          V=$(cat packaging/deb/VERSION); D=dist/querra-fence-panel_${V}_arm64.deb
+          dpkg-deb --info "$D"
+          dpkg-deb --field "$D" Version | grep -qx "$V"
+          dpkg-deb --contents "$D" | grep -q '\./usr/bin/querra-fence$'
+          dpkg-deb --fsys-tarfile "$D" | tar -xO ./usr/bin/querra-fence | grep -qx "VERSION=$V"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: querra-fence-panel-deb
+          path: dist/*.deb
+          retention-days: 30

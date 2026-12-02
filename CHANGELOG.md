@@ -9,6 +9,9 @@
   now works from the page: it is asked once and kept as a 12-hour session; before, the page had no way to send it.
   ROS bag downloads need the PIN like run downloads; a request without a PIN no longer counts towards the lock; a
   non-ASCII PIN no longer crashes the check; the PIN never reaches `panel.log`. `tests/test_panel_security.py`.
+- **The desktop launcher .deb is built on every push** (job `deb` in `.github/workflows/checks.yml`): its scripts
+  must parse and the package must carry `packaging/deb/VERSION` (0.6.0); the .deb is kept 30 days in the run's
+  Artifacts. `build.sh` takes its default version from that file.
 - **For a recording or a screen share:** the chat page has a compact mode (`http://localhost:8091/?compact`: the
   conversation only, no camera), and `ros2/foxglove/querra-recording-layout.json` shows just the camera with its boxes
   and the map, for Foxglove in a quarter of the screen next to Gazebo.

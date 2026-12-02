@@ -1,8 +1,10 @@
 #!/bin/bash
-# Builds querra-fence-panel_<version>_arm64.deb. Needs dpkg-deb. The PNG icons are pre-rendered in icons/
+# Builds querra-fence-panel_<version>_arm64.deb (version: the argument, else packaging/deb/VERSION). Needs dpkg-deb.
+# GitHub builds it on every push (.github/workflows/checks.yml, job "deb"); the .deb is in the run's artifacts.
+# The PNG icons are pre-rendered in icons/
 # (from the scalable SVG); rsvg-convert, if present, renders any size that is missing.
 set -euo pipefail
-HERE=$(cd "$(dirname "$0")" && pwd); VERSION=${1:-0.6.0}
+HERE=$(cd "$(dirname "$0")" && pwd); VERSION=${1:-$(cat "$HERE/VERSION")}
 OUT=${OUT:-$HERE/dist}; B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 cp -a "$HERE/src/." "$B/"
 SVG=$B/usr/share/icons/hicolor/scalable/apps/querra-fence.svg

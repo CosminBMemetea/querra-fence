@@ -22,8 +22,12 @@ sudo apt install ./querra-fence-panel_0.6.0_arm64.deb
 # remove
 sudo apt remove querra-fence-panel
 # build (on the Jetson or any Linux with dpkg-deb; the PNG icons are pre-rendered in icons/)
-packaging/deb/build.sh 0.6.0        # -> packaging/deb/dist/
+packaging/deb/build.sh              # version from packaging/deb/VERSION -> packaging/deb/dist/
 ```
 
 `querra-fence --help` lists the options (`--check`, `--ros-demo`, `--foxglove`). Optional overrides go in
 `~/.config/querra-fence.conf` (`PANEL_DIR`, `PANEL_PORT`, and `ROS_DIR`, where `--foxglove` looks for the layout file).
+
+GitHub builds the .deb on every push (`.github/workflows/checks.yml`, job `deb`): the scripts must parse, and the
+package must carry the version from `VERSION` in its control file and in `/usr/bin/querra-fence`. The .deb is kept
+for 30 days under the run's **Artifacts**. Raise `VERSION` when the launcher changes.
