@@ -386,3 +386,15 @@ Ochrona przed drapieżnikami w nocy (kamera termowizyjna i radar przy bramie) je
   i otwierają raport poleceniem `open`.
 - Logi każdego uruchomienia są w `run/`: `mission.log`, `px4.log`, `gz_server.log`, `director.log`.
   Dwa błędy „Unable to load Ogre Plugin” w `gz_server.log` są na macOS normalne; kamera i tak renderuje obraz.
+
+## Licencja
+
+QUERRA Fence jest wolnym i otwartym oprogramowaniem na licencji **GNU Affero General Public License v3.0 lub nowszej**
+([LICENSE](LICENSE)). Możesz go używać, analizować, zmieniać i udostępniać, także komercyjnie. Jeśli udostępniasz
+zmienioną wersję albo uruchamiasz ją jako usługę, z której inni korzystają przez sieć, musisz udostępnić im jej kod
+źródłowy na tej samej licencji.
+
+- Wytrenowane modele ogrodzenia w [wydaniach](https://github.com/CosminBMemetea/querra-fence/releases) są publikowane na tej samej licencji (są trenowane z Ultralytics
+  YOLO11, które również jest na licencji AGPL-3.0).
+- `ros2/src/px4_msgs` zawiera definicje wiadomości skopiowane z PX4 i zachowuje licencję PX4 BSD-3-Clause
+  ([jej LICENSE](ros2/src/px4_msgs/LICENSE)).

@@ -23,8 +23,14 @@ Upstream-Name: querra-fence
 
 Files: *
 Copyright: 2026 Cosmin Memetea
-License: proprietary
- All rights reserved.
+License: AGPL-3+
+ This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero
+ General Public License as published by the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public
+ License for more details: https://www.gnu.org/licenses/agpl-3.0.html
 C
 sed -i.bak "s/^VERSION=.*/VERSION=$VERSION/" "$B/usr/bin/querra-fence" && rm -f "$B/usr/bin/querra-fence.bak"
 find "$B" -name '._*' -delete; find "$B" -name .DS_Store -delete

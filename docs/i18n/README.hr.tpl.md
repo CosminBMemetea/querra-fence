@@ -296,3 +296,15 @@ Noćni nadzor grabežljivaca (termalna kamera i radar na vratima) je u planu; vi
   izvješće naredbom `open`.
 - Dnevnici svakog pokretanja nalaze se u `run/`: `mission.log`, `px4.log`, `gz_server.log`, `director.log`.
   Dvije pogreške „Unable to load Ogre Plugin” u `gz_server.log` normalne su na macOS-u; kamera svejedno prikazuje sliku.
+
+## Licenca
+
+QUERRA Fence je slobodan softver otvorenog koda pod licencom **GNU Affero General Public License v3.0 ili novijom**
+([LICENSE](LICENSE)). Možete ga koristiti, proučavati, mijenjati i dijeliti, i u komercijalne svrhe. Ako dijelite
+izmijenjenu verziju ili je pokrećete kao uslugu kojom se drugi koriste putem mreže, morate im ponuditi njezin izvorni
+kod pod istom licencom.
+
+- Istrenirani modeli ograde u [izdanjima](https://github.com/CosminBMemetea/querra-fence/releases) objavljeni su pod istom licencom (trenirani su s Ultralytics YOLO11,
+  koji je također AGPL-3.0).
+- `ros2/src/px4_msgs` sadrži definicije poruka kopirane iz PX4 i zadržava PX4-ovu licencu BSD-3-Clause
+  ([njezin LICENSE](ros2/src/px4_msgs/LICENSE)).

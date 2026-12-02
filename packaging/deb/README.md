@@ -18,7 +18,7 @@ removes it from the favourites. Field-mode autostart, the panel's own files and 
 
 ```bash
 # install on the Jetson (needs your sudo password)
-sudo apt install ./querra-fence-panel_0.6.0_arm64.deb
+sudo apt install ./querra-fence-panel_0.6.1_arm64.deb
 # remove
 sudo apt remove querra-fence-panel
 # build (on the Jetson or any Linux with dpkg-deb; the PNG icons are pre-rendered in icons/)

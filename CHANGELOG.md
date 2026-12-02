@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Licence: GNU AGPL-3.0-or-later** ([LICENSE](LICENSE), a License section in all nine READMEs). Free and open
+  source: anyone may use, change and share QUERRA Fence, also commercially, and must share the source of a changed
+  version they distribute or run as a network service. The trained models in the releases are published under the
+  same licence (Ultralytics YOLO11, used to train them, is AGPL-3.0). `ros2/src/px4_msgs` keeps PX4's BSD-3-Clause
+  licence, now with PX4's LICENSE file beside it. The two ROS 2 packages said MIT in `package.xml`; they now say
+  AGPL-3.0-or-later like the rest. Until now the repository had no licence file. The desktop launcher's copyright
+  file said "proprietary, all rights reserved"; it is AGPL-3+ from launcher 0.6.1 (`packaging/deb/VERSION`).
 - **The Jetson panel only obeys its own page** ([jetson/panel](jetson/panel/README.md)). It listens on the whole
   network, so until now any web page open on the same Wi-Fi could press its buttons, power off included. Now every
   request must name the panel by its address (no DNS rebinding), and a POST must be JSON and come from the panel's

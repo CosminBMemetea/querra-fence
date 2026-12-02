@@ -382,3 +382,15 @@ A vigilância de predadores à noite (câmara térmica e radar na porteira) est�
   usam `open` para o relatório.
 - Os registos de cada execução estão em `run/`: `mission.log`, `px4.log`, `gz_server.log`, `director.log`.
   Os dois erros "Unable to load Ogre Plugin" em `gz_server.log` são normais no macOS; a câmara renderiza na mesma.
+
+## Licença
+
+O QUERRA Fence é software livre e de código aberto sob a **GNU Affero General Public License v3.0 ou posterior**
+([LICENSE](LICENSE)). Pode usá-lo, estudá-lo, alterá-lo e partilhá-lo, também para fins comerciais. Se partilhar uma
+versão alterada, ou a disponibilizar como serviço que outras pessoas usam através de uma rede, tem de lhes oferecer o
+código-fonte sob a mesma licença.
+
+- Os modelos de cerca treinados nas [versões publicadas](https://github.com/CosminBMemetea/querra-fence/releases) são publicados sob a mesma licença (são treinados com o
+  Ultralytics YOLO11, que também é AGPL-3.0).
+- `ros2/src/px4_msgs` contém definições de mensagens copiadas do PX4 e mantém a licença BSD-3-Clause do PX4
+  ([a sua LICENSE](ros2/src/px4_msgs/LICENSE)).

@@ -383,3 +383,15 @@ Paza de prădători noaptea (cameră termală și radar la poartă) este planifi
   folosesc `open` pentru raport.
 - Jurnalele fiecărei rulări sunt în `run/`: `mission.log`, `px4.log`, `gz_server.log`, `director.log`.
   Cele două erori „Unable to load Ogre Plugin” din `gz_server.log` sunt normale pe macOS; camera randează oricum.
+
+## Licență
+
+QUERRA Fence este software liber și open source, sub **GNU Affero General Public License v3.0 sau o versiune
+ulterioară** ([LICENSE](LICENSE)). Îl poți folosi, studia, modifica și distribui, inclusiv în scop comercial. Dacă
+distribui o versiune modificată sau o rulezi ca serviciu folosit de alții printr-o rețea, trebuie să le oferi codul
+sursă sub aceeași licență.
+
+- Modelele de gard antrenate din [versiunile publicate](https://github.com/CosminBMemetea/querra-fence/releases) sunt publicate sub aceeași licență (sunt antrenate cu
+  Ultralytics YOLO11, care este tot AGPL-3.0).
+- `ros2/src/px4_msgs` conține definiții de mesaje copiate din PX4 și își păstrează licența BSD-3-Clause a PX4
+  ([LICENSE-ul ei](ros2/src/px4_msgs/LICENSE)).

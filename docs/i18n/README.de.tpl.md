@@ -302,3 +302,15 @@ Die nächtliche Raubtierwache (Wärmebildkamera und Radar am Tor) ist geplant; s
   öffnen den Bericht mit `open`.
 - Die Logs jedes Laufs liegen in `run/`: `mission.log`, `px4.log`, `gz_server.log`, `director.log`.
   Die zwei Fehler „Unable to load Ogre Plugin“ in `gz_server.log` sind unter macOS normal; die Kamera rendert trotzdem.
+
+## Lizenz
+
+QUERRA Fence ist freie Open-Source-Software unter der **GNU Affero General Public License v3.0 oder später**
+([LICENSE](LICENSE)). Sie dürfen sie nutzen, untersuchen, ändern und weitergeben, auch kommerziell. Wenn Sie eine
+geänderte Version weitergeben oder als Dienst betreiben, den andere über ein Netzwerk nutzen, müssen Sie ihnen den
+Quellcode unter derselben Lizenz anbieten.
+
+- Die trainierten Zaunmodelle in den [Releases](https://github.com/CosminBMemetea/querra-fence/releases) stehen unter derselben Lizenz (sie sind mit Ultralytics YOLO11
+  trainiert, das ebenfalls unter AGPL-3.0 steht).
+- `ros2/src/px4_msgs` enthält aus PX4 kopierte Nachrichtendefinitionen und behält die BSD-3-Clause-Lizenz von PX4
+  ([ihre LICENSE](ros2/src/px4_msgs/LICENSE)).

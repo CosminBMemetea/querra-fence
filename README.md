@@ -378,3 +378,13 @@ Predator watch at night (thermal camera and radar at the gate) is planned; see t
 - Linux is not tested yet. The scripts expect PX4's macOS Gazebo environment (`Tools/setup/macos/.pixi`) and use `open` for the report.
 - Logs for every run are in `run/`: `mission.log`, `px4.log`, `gz_server.log`, `director.log`.
   The two "Unable to load Ogre Plugin" errors in `gz_server.log` are normal on macOS; the camera renders anyway.
+
+## License
+
+QUERRA Fence is free and open-source software under the **GNU Affero General Public License v3.0 or later**
+([LICENSE](LICENSE)). You may use, study, change and share it, also commercially. If you share a changed version, or
+run one as a service that other people use over a network, you must offer them its source code under the same licence.
+
+- The trained fence models in the [releases](https://github.com/CosminBMemetea/querra-fence/releases) are published under the same licence (they are trained with
+  Ultralytics YOLO11, which is AGPL-3.0 too).
+- `ros2/src/px4_msgs` holds message definitions copied from PX4 and keeps PX4's BSD-3-Clause licence ([its LICENSE](ros2/src/px4_msgs/LICENSE)).

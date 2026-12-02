@@ -298,3 +298,14 @@ Rovdyrsovervågning om natten (termisk kamera og radar ved lågen) er planlagt; 
   rapporten med `open`.
 - Logs fra hver kørsel ligger i `run/`: `mission.log`, `px4.log`, `gz_server.log`, `director.log`.
   De to fejl "Unable to load Ogre Plugin" i `gz_server.log` er normale på macOS; kameraet renderer alligevel.
+
+## Licens
+
+QUERRA Fence er fri og åben software under **GNU Affero General Public License v3.0 eller senere**
+([LICENSE](LICENSE)). Du må bruge, undersøge, ændre og dele den, også kommercielt. Hvis du deler en ændret version,
+eller kører den som en tjeneste, som andre bruger over et netværk, skal du tilbyde dem kildekoden under samme licens.
+
+- De trænede hegnsmodeller i [udgivelserne](https://github.com/CosminBMemetea/querra-fence/releases) udgives under samme licens (de er trænet med Ultralytics YOLO11, som
+  også er AGPL-3.0).
+- `ros2/src/px4_msgs` indeholder beskeddefinitioner kopieret fra PX4 og beholder PX4's BSD-3-Clause-licens
+  ([dens LICENSE](ros2/src/px4_msgs/LICENSE)).

@@ -4,7 +4,7 @@
   <version>0.1.0</version>
   <description>QUERRA Fence on ROS 2: cameras from the panel hub, GPS from gpsd, LD2450 radar from the ld2450-radar service.</description>
   <maintainer email="CosminBMemetea@users.noreply.github.com">Cosmin B. Memetea</maintainer>
-  <license>MIT</license>
+  <license>AGPL-3.0-or-later</license>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>sensor_msgs_py</exec_depend>
