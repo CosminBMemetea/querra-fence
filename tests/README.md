@@ -17,6 +17,7 @@ the ground robot's nodes are tested on the Mac.
 | `test_label_drafts.py` | the labelling server: what it writes, what it refuses |
 | `test_train_with_breaks.py` | the cooling breaks, also when training is started detached |
 | `test_notify.py` | phone alerts: what goes to ntfy and Telegram, retries, refusals, the rate limit, the node sending the alert's own frame (a local server plays both services) |
+| `test_panel_security.py` | the Jetson panel: another web page cannot press its buttons (Origin, JSON only, DNS rebinding), the PIN session, the lock, the PIN never in the log |
 | `test_registry.py` | the model registry is valid, and its checks catch two defaults, a test split in training, a bad hash |
 
 Each was checked against a real bug of this project put back in: a renamed loop variable in `ugv_eval.py`, the

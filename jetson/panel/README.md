@@ -8,7 +8,14 @@ field, in English or Polish (EN | PL switch, remembered by the browser), for a p
 
 - **Stack:** Python standard library `http.server` plus the GStreamer, OpenCV and NumPy that JetPack already ships.
   One HTML file, no CDN, so it works offline on a phone hotspot. Port 8080 on all interfaces.
-- **No PIN** by default (`"require_pin": false` in `config.json`; set it to `true` to bring the PIN back).
+- **Only its own page can press its buttons.** Every request must name the panel by an IP address, the Jetson's
+  name (`<name>`, `<name>.local`, `<name>.<tailnet>.ts.net`), `localhost` or a name in `"allowed_hosts"`, and a POST
+  must be JSON and, from a browser, come from the panel's own address. Another web page open on the same network
+  gets 403 or 415, also through DNS rebinding. Scripts and the desktop launcher send no Origin and still work.
+- **No PIN** by default (`"require_pin": false` in `config.json`). With `true`, the page asks for the PIN on the
+  first button or download and keeps a 12-hour session (an `HttpOnly`, `SameSite=Strict` cookie); scripts send
+  `X-Pin`. Actions and downloads need it, live view does not. Five wrong PINs lock it for a minute; a request
+  without a PIN does not count. The PIN never appears in `panel.log`.
 
 ## Who owns what
 
@@ -62,6 +69,8 @@ field, in English or Polish (EN | PL switch, remembered by the browser), for a p
 `GET /api/state`, `/api/gps`, `/api/radar`, `/radar/events`, `/stream/{usb,csi}.mjpg`, `/api/snap/{usb,csi}.jpg`,
 `/api/runs`, `/api/alerts`, `/api/download/<run>.tar.gz`, `/api/ros/bags`, `/api/ros/bag/<bag>.tar`. `POST /api/field/start`, `/api/field/stop`,
 `/api/autostart {on}`, `/api/ros/{start,stop}`, `/api/ros/record {secs}`, `/api/ros/autostart {on}`, `/api/model {version}`, `/api/vision {on}`, `/api/poweroff {confirm:"POWEROFF"}`.
+`POST /api/login` (header `X-Pin`) answers with the session cookie when a PIN is required. `/api/state` has
+`require_pin` and `session` (this browser is logged in).
 
 The panel starts at boot from a user crontab line tagged `# querra-panel`. It never starts data collection by itself.
 

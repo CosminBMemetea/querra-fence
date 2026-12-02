@@ -6,9 +6,12 @@
 The panel process is also the device hub (hub.py): the only owner of both cameras; it reads GPS through gpsd and
 the radar through the ld2450-radar service. Field mode takes its USB frames and GPS fix from the hub's local QFC1
 stream (127.0.0.1:5602), so live view keeps working while data is collected.
-PIN protection is off by default ("require_pin" in config.json). The panel never starts field capture by itself.
+PIN protection is off by default ("require_pin" in config.json). When it is on, the page asks for the PIN once and
+gets a 12-hour session; actions and downloads need it. Always on: only the panel's own page may press its buttons
+(Host and Origin checks, JSON-only POSTs), so another web page open on the same network cannot.
+The panel never starts field capture by itself.
 """
-import hmac, json, os, re, secrets, select, shutil, signal, socket, subprocess, tarfile, threading, time, urllib.parse
+import hmac, http.cookies, ipaddress, json, os, re, secrets, select, shutil, signal, socket, subprocess, tarfile, threading, time, urllib.parse
 import hub
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -25,7 +28,7 @@ ENV = dict(os.environ, XDG_RUNTIME_DIR=f"/run/user/{UID}", DBUS_SESSION_BUS_ADDR
            PATH="/usr/local/cuda/bin:/usr/sbin:/usr/bin:/sbin:/bin")
 FIELD_CRON = (f"@reboot sleep 60 && export XDG_RUNTIME_DIR=/run/user/{UID}; systemctl --user stop querra-vision; "
               f"cd {SCOUT} && ./field.sh # querra-field")
-CONFIG = os.path.join(HERE, "config.json")
+CONFIG = os.environ.get("QUERRA_PANEL_CONFIG") or os.path.join(HERE, "config.json")   # holds the PIN: never in git
 
 
 DEFAULTS = {"port": 8080, "require_pin": False, "live_fps": 10, "csi_white_balance": "gray", "field_feed_port": 5602}
@@ -46,6 +49,39 @@ CFG = load_config()
 STATE = {"stopping": False, "last_stop": None, "last_stop_msg": "", "fails": 0, "locked_until": 0.0}
 LOCK = threading.Lock()
 _cache = {}
+SESSIONS = {}                     # session token -> expiry (time.time()), handed out after a right PIN
+SESSION_S = 12 * 3600
+COOKIE = "qpanel"
+
+
+def host_allowed(host):
+    """True for the Host header of a browser that really came to this panel: an IP address, this machine's name (also
+    <name>.local and Tailscale's <name>.<tailnet>.ts.net), localhost, or a name in config "allowed_hosts". A web page
+    that points its own domain at the Jetson (DNS rebinding) sends its own domain, so it gets 403."""
+    if not host:
+        return True                                   # not a browser: browsers always send Host
+    name = host.strip().lower()
+    if name.startswith("["):                          # [::1]:8080
+        name = name[1:].split("]")[0]
+    elif name.count(":") == 1:                        # name:8080 (a bare IPv6 address has more colons)
+        name = name.rsplit(":", 1)[0]
+    name = name.rstrip(".")
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        pass
+    me = os.uname().nodename.lower().split(".")[0]
+    names = {"localhost", me, me + ".local"} | {str(h).lower().rstrip(".") for h in CFG.get("allowed_hosts", [])}
+    return name in names or (name.startswith(me + ".") and name.endswith(".ts.net"))
+
+
+def origin_allowed(origin, host):
+    """A browser sends Origin with every POST. Only the panel's own page may press its buttons, so the Origin must be
+    the address the browser is talking to. curl and the desktop launcher send no Origin."""
+    if origin is None:
+        return True
+    return bool(host) and urllib.parse.urlsplit(origin).netloc.lower() == host.strip().lower()
 
 
 def run(cmd, timeout=10):
@@ -504,7 +540,7 @@ class H(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *a):
         if not re.match(r"^/(api/(state|radar|frame)|stream/)", self.path):
-            super().log_message(fmt, *a)
+            super().log_message("%s", re.sub(r"(?i)(pin=)[^&\s\"]*", r"\1***", fmt % a))   # never a PIN in panel.log
 
     def send(self, code, body, ctype="application/json; charset=utf-8", extra=None):
         if not isinstance(body, bytes):
@@ -516,13 +552,31 @@ class H(BaseHTTPRequestHandler):
             self.send_header(k, v)
         self.end_headers(); self.wfile.write(body)
 
+    def session_ok(self):
+        c = http.cookies.SimpleCookie()
+        try:
+            c.load(self.headers.get("Cookie") or "")
+        except http.cookies.CookieError:
+            return False
+        tok = c[COOKIE].value if COOKIE in c else ""
+        return bool(tok) and SESSIONS.get(tok, 0) > time.time()
+
+    def refuse_host(self):
+        if host_allowed(self.headers.get("Host")):
+            return False
+        self.send(403, {"ok": False, "code": "host"}); return True
+
     def authed(self, q=None):
-        if not CFG.get("require_pin"):
+        """True when no PIN is required, or the request has a session (after a right PIN) or the PIN itself (X-Pin
+        header, as the desktop launcher sends it, or ?pin=). Only a wrong PIN counts towards the 1-minute lock."""
+        if not CFG.get("require_pin") or self.session_ok():
             return True
         if time.time() < STATE["locked_until"]:
             self.send(429, {"ok": False, "code": "locked"}); return False
         pin = self.headers.get("X-Pin") or (q or {}).get("pin", [""])[0]
-        if hmac.compare_digest(str(pin), str(CFG["pin"])):
+        if not pin:
+            self.send(401, {"ok": False, "code": "pin_required"}); return False
+        if hmac.compare_digest(str(pin).encode(), str(CFG["pin"]).encode()):
             STATE["fails"] = 0; return True
         STATE["fails"] += 1
         if STATE["fails"] >= 5:
@@ -586,6 +640,8 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query); p = u.path
+        if self.refuse_host():
+            return
         if p in ("/", "/index.html"):
             return self.send(200, open(os.path.join(HERE, "static", "index.html"), "rb").read(), "text/html; charset=utf-8")
         if p.startswith("/static/") and re.fullmatch(r"/static/[\w.-]+", p):
@@ -594,7 +650,7 @@ class H(BaseHTTPRequestHandler):
                 ct = {"svg": "image/svg+xml", "png": "image/png", "json": "application/json"}.get(f.rsplit(".", 1)[-1], "application/octet-stream")
                 return self.send(200, open(f, "rb").read(), ct)
         if p in ("/api/state", "/api/status"):
-            return self.send(200, state())
+            return self.send(200, dict(state(), session=self.session_ok()))
         if p == "/api/gps":
             return self.send(200, GPS.state())
         if p == "/api/radar":
@@ -619,6 +675,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, ros_bags())
         m = re.fullmatch(r"/api/ros/bag/(querra-[\w-]+)\.tar", p)
         if m:
+            if not self.authed(q):
+                return
             d = os.path.join(BAGS, m.group(1))
             if not os.path.isdir(d):
                 return self.send(404, {"ok": False, "msg": "no such bag"})
@@ -670,6 +728,14 @@ class H(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(n) or b"{}") if n else {}
         except ValueError:
             body = {}
+        if not isinstance(body, dict):
+            body = {}
+        if self.refuse_host():
+            return
+        if not origin_allowed(self.headers.get("Origin"), self.headers.get("Host")):
+            return self.send(403, {"ok": False, "code": "origin"})
+        if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+            return self.send(415, {"ok": False, "code": "json_only"})   # a form on another site cannot send JSON without asking first
         actions = {"/api/field/start": lambda: act_start(), "/api/field/stop": lambda: act_stop(),
                    "/api/autostart": lambda: act_autostart(body.get("on")), "/api/model": lambda: act_model(body.get("version")),
                    "/api/vision": lambda: act_vision(body.get("on")), "/api/poweroff": lambda: act_poweroff(body.get("confirm")),
@@ -677,7 +743,14 @@ class H(BaseHTTPRequestHandler):
                    "/api/ros/record": lambda: act_ros("record", body), "/api/ros/autostart": lambda: act_ros("autostart", body)}
         if p == "/api/login":
             if self.authed():
-                self.send(200, {"ok": True})
+                extra = None
+                if CFG.get("require_pin"):
+                    now = time.time()
+                    for k in [k for k, v in SESSIONS.items() if v < now]:
+                        SESSIONS.pop(k, None)
+                    tok = secrets.token_urlsafe(24); SESSIONS[tok] = now + SESSION_S
+                    extra = {"Set-Cookie": f"{COOKIE}={tok}; Path=/; HttpOnly; SameSite=Strict; Max-Age={SESSION_S}"}
+                self.send(200, {"ok": True}, extra=extra)
             return
         if p not in actions:
             return self.send(404, {"ok": False, "msg": "not found"})

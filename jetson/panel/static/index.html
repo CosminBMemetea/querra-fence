@@ -231,7 +231,8 @@ fix3:"3D FIX",fix2:"2D FIX",fix0:"NO FIX",gpsdDown:"gpsd not reachable",
 ok_started:"Collection is starting (camera + GPS + detector).",ok_stopping:"Stopping: finishing the current chunk and writing data to disk.",already_running:"Collection is already running.",stop_first:"Stop data collection first.",
 autostart_on:"Start at boot: ON",autostart_off:"Start at boot: off",model_set:"Field model:",vision_on:"Vision demo started; live view paused.",vision_off:"Vision demo stopped; cameras back in the panel.",
 needs_sudo:"Shutdown needs the admin password. In a terminal: <code>sudo poweroff</code>, or hold the power button once it says Safe to power off.",confirmOff:"Power off the Jetson now?",confirmAuto:"Start data collection automatically every time the Jetson powers on?",
-pwrDirect:"Shuts the Jetson down from here.",pwrSafe:"Safe to unplug now (or sudo poweroff over SSH).",pwrStop:"Stop data collection first.",updated:"updated",error:"Error",offline:"NO CONNECTION"},
+pwrDirect:"Shuts the Jetson down from here.",pwrSafe:"Safe to unplug now (or sudo poweroff over SSH).",pwrStop:"Stop data collection first.",updated:"updated",error:"Error",offline:"NO CONNECTION",
+pinAsk:"Panel PIN",bad_pin:"Wrong PIN.",pin_required:"This needs the panel PIN.",locked:"Too many wrong PINs: wait a minute."},
 pl:{rosDemo:"Demo: symulacja + detektor",p2Frames:"klatki detektora",p2Boxes:"obiekty teraz",p2Lat:"opóźnienie (dekod.+TRT+post)",p2Alerts:"potwierdzone alarmy",p2Last:"ostatni alarm",clear:"Wyczyść",rosStart:"Uruchom ROS 2",rosStop:"Zatrzymaj",recordBag:"Nagraj bag",openFox:"Otwórz w Foxglove ↗",foxNote:"(przez tunel SSH z Twojego komputera: ssh -N -L 8765:127.0.0.1:8765 user@jetson; bridge nasłuchuje tylko na Jetsonie)",rosAuto:"ROS 2 przy uruchomieniu",rosAutoSub:"Uruchamia kontener ROS 2 po włączeniu Jetsona",rosRunning:"działa",rosStopped:"zatrzymany",rosStartingT:"uruchamianie…",rosStoppingT:"zatrzymywanie…",rosRecT:"nagrywanie… zostało {s} s",noBags:"Brak nagrań.",rosNoStats:"czekam na częstotliwości tematów…",rosStale:"Brak świeżych częstotliwości: węzeł querra_stats milczy (uruchom ponownie ROS 2).",msgs:"wiad.",ros_starting:"ROS 2 się uruchamia (ok. 20 s).",ros_stopping:"Zatrzymuję ROS 2.",ros_recording:"Nagrywam bag.",ros_busy:"ROS 2 jest zajęty, spróbuj za chwilę.",ros_not_running:"Najpierw uruchom ROS 2.",ros_autostart_on:"ROS 2 przy uruchomieniu: WŁ.",ros_autostart_off:"ROS 2 przy uruchomieniu: wył.",radar:"Radar",cams:"Kamery",live:"Kamery na żywo",collection:"Zbieranie danych",start:"START",startSub:"kamera + GPS + detektor",stop:"STOP",stopSub:"zapisz i zamknij",
 elapsed:"Czas",frames:"Klatki",size:"Rozmiar",alertsShort:"Alarmy",diskLeft:"Wolne miejsce",lastDet:"Ostatnie wykrycia",autostart:"Start przy uruchomieniu",autostartSub:"Zbieranie rusza samo po włączeniu Jetsona",
 model:"Model detektora",modelSub:"Zmiana tylko przy zatrzymanym zbieraniu",vision:"Demo Vision",visionSub:"Zajmuje obie kamery; podgląd na żywo jest wstrzymany",sats:"Satelity",sinceFix:"Od pozycji",position:"Pozycja",altitude:"Wysokość",speed:"Prędkość",heading:"Kurs",
@@ -246,7 +247,8 @@ fix3:"FIX 3D",fix2:"FIX 2D",fix0:"BRAK FIX",gpsdDown:"gpsd niedostępny",
 ok_started:"Zbieranie danych startuje (kamera + GPS + detektor).",ok_stopping:"Zatrzymywanie: kończę bieżący fragment i zapisuję dane na dysk.",already_running:"Zbieranie już trwa.",stop_first:"Najpierw zatrzymaj zbieranie danych.",
 autostart_on:"Start przy uruchomieniu: WŁ.",autostart_off:"Start przy uruchomieniu: wył.",model_set:"Model w terenie:",vision_on:"Demo Vision uruchomione; podgląd wstrzymany.",vision_off:"Demo Vision zatrzymane; kamery wróciły do panelu.",
 needs_sudo:"Wyłączenie wymaga hasła administratora. W terminalu: <code>sudo poweroff</code> albo przytrzymaj przycisk zasilania, gdy panel pokaże „Można bezpiecznie wyłączyć”.",confirmOff:"Wyłączyć teraz Jetsona?",confirmAuto:"Uruchamiać zbieranie danych automatycznie przy każdym włączeniu Jetsona?",
-pwrDirect:"Wyłącza Jetsona stąd.",pwrSafe:"Można teraz odłączyć zasilanie (lub sudo poweroff przez SSH).",pwrStop:"Najpierw zatrzymaj zbieranie danych.",updated:"aktualizacja",error:"Błąd",offline:"BRAK POŁĄCZENIA"}};
+pwrDirect:"Wyłącza Jetsona stąd.",pwrSafe:"Można teraz odłączyć zasilanie (lub sudo poweroff przez SSH).",pwrStop:"Najpierw zatrzymaj zbieranie danych.",updated:"aktualizacja",error:"Błąd",offline:"BRAK POŁĄCZENIA",
+pinAsk:"PIN panelu",bad_pin:"Błędny PIN.",pin_required:"To wymaga PIN-u panelu.",locked:"Za dużo błędnych PIN-ów: odczekaj minutę."}};
 let L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('qlang')||'en'; if(!T[L])L='en';
 const t=k=>(T[L][k]??T.en[k]??k), $=id=>document.getElementById(id);
 function setLang(l){L=l;localStorage.setItem('qlang',l);document.documentElement.lang=l;$('lEN').classList.toggle('on',l==='en');$('lPL').classList.toggle('on',l==='pl');
@@ -256,8 +258,15 @@ const fmtDur=s=>{if(s==null)return'–';s=Math.round(s);const h=Math.floor(s/360
 const fmtUp=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+'d ':'')+h+'h '+m+'m'};
 const lt=z=>z?new Date(z).toLocaleString(L==='pl'?'pl-PL':'en-GB',{hour12:false}):'';
 let S=null,busy=false;
-async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
-  const j=await r.json().catch(()=>({ok:false,code:'error'}));const key=j.code==='started'?'ok_started':j.code==='stopping'&&j.ok?'ok_stopping':j.code;
+// PIN (only when config.json has require_pin): asked once, then the panel keeps a 12-hour session cookie
+async function login(){const pin=prompt(t('pinAsk'));if(!pin)return false;let r,j;
+  try{r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Pin':pin.trim()},body:'{}'})}catch(e){toast(t('bad_pin'),true);return false}
+  j=await r.json().catch(()=>({code:'error'}));if(r.ok&&j.ok){if(S)S.session=true;return true}toast(t(j.code||'error'),true);return false}
+function dl(e,a){if(!S||!S.require_pin||S.session)return true;e.preventDefault();login().then(ok=>{if(ok)location.href=a.href});return false}
+async function post(url,body,again){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({ok:false,code:'error'}));
+  if(r.status===401&&!again){if(await login())return post(url,body,true);return j}
+  const key=j.code==='started'?'ok_started':j.code==='stopping'&&j.ok?'ok_stopping':j.code;
   if(j.code!=='needs_sudo'&&j.code!=='confirm')toast((T[L][key]?t(key):(j.msg||t('error')))+(j.code==='model_set'?' '+j.msg:''),!r.ok||j.ok===false);return j}
 async function act(url,body){if(busy)return;busy=true;try{return await post(url,body)}finally{busy=false;refresh()}}
 function toggleAuto(){if(!S)return;const on=!S.collection.autostart;if(on&&!confirm(t('confirmAuto')))return;act('/api/autostart',{on})}
@@ -313,13 +322,13 @@ function renderRos(r){if(!r)return;const st=$('rosStat');
   $('rosNodes').innerHTML=r.running?(r.nodes||[]).map(n=>`<span>${n}</span>`).join(''):'';
   if(r.busy!==renderRos.lastBusy){renderRos.lastBusy=r.busy;bags()}}
 async function bags(){try{const b=await(await fetch('/api/ros/bags')).json();
-  $('bagList').innerHTML=b.length?b.slice(0,8).map(x=>`<div class="item"><div class="t"><div>${x.name}</div><small>${x.duration_s!=null?x.duration_s+' s · ':''}${x.size_mb} MB${x.messages!=null?' · '+x.messages+' '+t('msgs'):''}</small></div><a class="lnk" href="/api/ros/bag/${x.name}.tar">⬇ .tar</a></div>`).join(''):`<div class="mut">${t('noBags')}</div>`}catch(e){}}
+  $('bagList').innerHTML=b.length?b.slice(0,8).map(x=>`<div class="item"><div class="t"><div>${x.name}</div><small>${x.duration_s!=null?x.duration_s+' s · ':''}${x.size_mb} MB${x.messages!=null?' · '+x.messages+' '+t('msgs'):''}</small></div><a class="lnk" href="/api/ros/bag/${x.name}.tar" onclick="return dl(event,this)">⬇ .tar</a></div>`).join(''):`<div class="mut">${t('noBags')}</div>`}catch(e){}}
 function rosRec(n){act('/api/ros/record',{secs:n})}
 async function lists(){bags();try{
   const a=await(await fetch('/api/alerts')).json();
   $('alertList').innerHTML=a.length?a.map(x=>`<div class="item"><span class="chip">${x.class.replace('_',' ')}</span><div class="t"><div>${x.lat.toFixed(6)}, ${x.lon.toFixed(6)}</div><small>${lt(x.timestamp)} · ${x.frames} ${t('framesW')} · conf ${x.max_conf}</small></div><a class="lnk" target="_blank" href="${x.maps}">${t('map')} ↗</a></div>`).join(''):`<div class="mut">${t('noAlerts')}</div>`;
   const r=await(await fetch('/api/runs')).json();
-  $('runList').innerHTML=r.length?r.slice(0,12).map(x=>`<div class="item"><div class="t"><div>${x.name.replace('field-','')}</div><small>${x.size_mb} MB · ${x.frames} ${t('framesW')} · ${x.alerts} ${t('alertsW')}</small></div><a class="lnk" href="/api/download/${x.name}.tar.gz">⬇ .tar.gz</a></div>`).join(''):`<div class="mut">${t('noRuns')}</div>`;
+  $('runList').innerHTML=r.length?r.slice(0,12).map(x=>`<div class="item"><div class="t"><div>${x.name.replace('field-','')}</div><small>${x.size_mb} MB · ${x.frames} ${t('framesW')} · ${x.alerts} ${t('alertsW')}</small></div><a class="lnk" href="/api/download/${x.name}.tar.gz" onclick="return dl(event,this)">⬇ .tar.gz</a></div>`).join(''):`<div class="mut">${t('noRuns')}</div>`;
 }catch(e){}}
 // ---------------- radar ----------------
 const COL=['#2fd27a','#52a8ff','#ffad42'],RMAX=6000,FOV=60;let R=null,rLast=0,trails=[[],[],[]],sweep=0;

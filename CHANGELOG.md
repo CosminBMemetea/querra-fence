@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The Jetson panel only obeys its own page** ([jetson/panel](jetson/panel/README.md)). It listens on the whole
+  network, so until now any web page open on the same Wi-Fi could press its buttons, power off included. Now every
+  request must name the panel by its address (no DNS rebinding), and a POST must be JSON and come from the panel's
+  own page. Scripts and the desktop launcher are unchanged. The PIN (`"require_pin": true`, still off by default)
+  now works from the page: it is asked once and kept as a 12-hour session; before, the page had no way to send it.
+  ROS bag downloads need the PIN like run downloads; a request without a PIN no longer counts towards the lock; a
+  non-ASCII PIN no longer crashes the check; the PIN never reaches `panel.log`. `tests/test_panel_security.py`.
 - **For a recording or a screen share:** the chat page has a compact mode (`http://localhost:8091/?compact`: the
   conversation only, no camera), and `ros2/foxglove/querra-recording-layout.json` shows just the camera with its boxes
   and the map, for Foxglove in a quarter of the screen next to Gazebo.
