@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **ground-v0.3 passed live on the Jetson** ([run record](ml/runs/ground-v0.3)) with broken wires from conf 0.6: 10
+  repeat patrols in a row, 50 of 50 faults found, no false alert, as ground-v0.2. Its broken wires are a little less
+  confident (weakest alert 0.74; ground-v0.2: 0.81) but still show in 7–8 of 8 steps at 0.7. The patrol forest's fence
+  is the classic look, so this shows it loses nothing there; its gain, thin wire, is still tested offline only. It
+  stays a candidate. `ugv.launch.py` takes `class_conf:=`, ugv_alerts' per-class thresholds (default
+  `fallen_post=0.5`), so a model's rule is set at launch.
 - **ground-v0.2 is the ground robot's default** (`./ros.sh ugv … detect:=true`; [run record](ml/runs/ground-v0.2)),
   after it passed live on the Jetson: 10 repeat patrols in a row from clean starts, 50 of 50 faults found, no false
   alert, as ground-v0.1, which is retired (`engine:=/models/ground-yolo11n-v0.1-fp16.engine` brings it back). Each

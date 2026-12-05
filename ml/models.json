@@ -1748,8 +1748,26 @@
      "four_forests_conf0.7": "29 of 29, 0 false"
     }
    },
-   "live": {},
-   "decision": "Candidate. On real fence conductors far better than ground-v0.2: on thin wire, wire mAP50 0.95 (steel 0.44, polywire 0.20) and broken wires found from conf 0.7 in 72-77% of the frames (17%, 1%). Nothing lost on the checks the alerts use: classic test mAP50 0.981 (0.979), and 29 of 29 faults with no false alert on the four patrols with every class at 0.7, with fallen posts from 0.5, and with broken wires from 0.6. Less confident on broken wires: on the classic test 79% from 0.7 (85%), 90% from 0.6, so with ground-v0.3 count broken wires from 0.6 (class_conf wire_break=0.6, fallen_post=0.5). Not the default until it passes live patrols on the Jetson (its engine is not built yet) and is checked on real footage: the thin wire is the simulator's 3x supersampled render.",
+   "live": {
+    "forest_patrols": {
+     "date": "2026-12-05",
+     "patrols": 10,
+     "faults_found": "50 of 50",
+     "false_alerts": 0,
+     "alert_distance_m": "0.4-1.1 (median per fault)",
+     "rule": "5 of 8 frames 0.5 m apart within 5 m; conf 0.7, fallen_post 0.5, wire_break 0.6",
+     "wire_break_lowest_alert_conf": 0.74,
+     "wire_break_best_8_steps_at_conf0.7": "7-8 (5 needed)",
+     "fallen_post_steps": "6-7 of 13-14 near it (5 needed); at conf 0.7: 5-6",
+     "fence_look": "classic (the look every ground model trained on); thin wire not tested live",
+     "link": "Mac and Jetson over Tailscale; no link gaps over 1 s"
+    }
+   },
+   "decision": "Candidate. On real fence conductors far better than ground-v0.2: on thin wire, wire mAP50 0.95 (steel 0.44, polywire 0.20) and broken wires found from conf 0.7 in 72-77% of the frames (17%, 1%). Nothing lost on the checks the alerts use: classic test mAP50 0.981 (0.979), and 29 of 29 faults with no false alert on the four patrols with every class at 0.7, with fallen posts from 0.5, and with broken wires from 0.6. Less confident on broken wires: on the classic test 79% from 0.7 (85%), 90% from 0.6, so with ground-v0.3 count broken wires from 0.6 (class_conf wire_break=0.6, fallen_post=0.5). Passed live on the Jetson with that rule (2026-12-05): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, as ground-v0.2, on the classic fence; thin wire is tested offline only. Not the default.",
+   "jetson": {
+    "engine_gpu_ms": 3.38,
+    "trtexec": "TensorRT 10.3 FP16, 294 inferences/s"
+   },
    "artefacts": [
     {
      "file": "ground-yolo11n-v0.3.pt",
@@ -1765,6 +1783,12 @@
      "file": "classes.json",
      "bytes": 77,
      "sha256": "4bc311cdc19b0ab73d26877dac914ffd61fb63b9e69e534b5405d5dad00e24e1"
+    },
+    {
+     "file": "ground-yolo11n-v0.3-fp16.engine",
+     "bytes": 8012492,
+     "sha256": "8809f041a2c87e8a69d91554dd2fd73ef2954f5099f58c828b40539a26310879",
+     "where": "Jetson only; built from a re-export of the .pt (ONNX sha256 5d0aa9ebf67afd963548a69cfe99b5d2f1d565761652b900d19f11de8ed6a5c2, the recorded ONNX with a later export date)"
     }
    ]
   }

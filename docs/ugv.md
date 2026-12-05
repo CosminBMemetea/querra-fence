@@ -76,7 +76,8 @@ tools/ugv_series.sh 10 mmx@<jetson-ip> detect:=true                # Mac: ten pa
 
 - **Fault alerts** (`detect:=true`): the ground-view detector ground-v0.2 runs on the side camera (TensorRT on the
   Jetson's GPU) and `ugv_alerts` confirms a fault when 5 of 8 frames taken 0.5 m of travel apart see it at the same
-  spot on the fence (fallen posts from conf 0.5, the others from 0.7). Alerts go to `/fence/alerts` and
+  spot on the fence (fallen posts from conf 0.5, the others from 0.7; `class_conf:=` sets them per class, e.g.
+  `class_conf:=fallen_post=0.5,wire_break=0.6` for ground-v0.3). Alerts go to `/fence/alerts` and
   `/ugv/alerts/markers` (yellow in the 3D view) and to the relay's log, where `tools/ugv_eval.py` scores them.
 
 - **Foxglove:** connect to `ws://localhost:8765` through an SSH tunnel (`ssh -N -L 8765:127.0.0.1:8765

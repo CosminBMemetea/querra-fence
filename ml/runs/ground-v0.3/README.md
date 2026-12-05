@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | **candidate**: on real fence conductors far better than [ground-v0.2](../ground-v0.2), and as good on the checks the alerts use when broken wires count from conf 0.6; not used by default until it passes live patrols on the Jetson. Not released |
+| Status | **candidate**: on real fence conductors far better than [ground-v0.2](../ground-v0.2), and as good on the checks the alerts use when broken wires count from conf 0.6. Passed live on the Jetson with that rule (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts); not the default. Not released |
 | Date | 2026-11-27 |
 | Parent | ground-v0.2 (fine-tuned) |
 | Code | `da01160` (`make_ground_dataset.py --fence-look --supersample`) |
-| Files | `ground-yolo11n-v0.3.pt` (5,485,786 bytes, sha256 `69bb56a5ae00d1d44aa410abf619d30ed9984f1f8089491ddd94c80a965a1022`), `ground-yolo11n-v0.3.onnx` 416×640 (10,610,502 bytes, sha256 `5e2a2b3fc94aea4db6928da476237a1373d5a5cd4611bfe5a5a63a88916f3da2`); no Jetson engine yet |
+| Files | `ground-yolo11n-v0.3.pt` (5,485,786 bytes, sha256 `69bb56a5ae00d1d44aa410abf619d30ed9984f1f8089491ddd94c80a965a1022`), `ground-yolo11n-v0.3.onnx` 416×640 (10,610,502 bytes, sha256 `5e2a2b3fc94aea4db6928da476237a1373d5a5cd4611bfe5a5a63a88916f3da2`); Jetson engine `ground-yolo11n-v0.3-fp16.engine` (8,012,492 bytes, sha256 `8809f041a2c87e8a69d91554dd2fd73ef2954f5099f58c828b40539a26310879`), built from a re-export of the `.pt` (below) |
 
 ## Why
 
@@ -176,23 +176,64 @@ The camera does record more: at 1,280 and 1,920 pixels the wire is a crisp line.
   rendered at 1,280 pixels and a model trained at 1,280 (about four times the computation per frame, on the Jetson
   too: about 14 ms instead of 3.4).
 
+## Live on the Jetson
+
+2026-12-05, as ground-v0.2's series that morning: Gazebo's forest on the Mac, the Jetson over Tailscale, and
+`./ros.sh ugv tcp://<mac>:5611 pose:=slam slam:=localization detect:=true
+engine:=/models/ground-yolo11n-v0.3-fp16.engine class_conf:=fallen_post=0.5,wire_break=0.6`: the rule this model is
+meant to run with, broken wires from conf 0.6, fallen posts from 0.5, the others from 0.7 (`class_conf` became a
+launch argument for it). The TensorRT FP16 engine: 3.38 ms median on the GPU, 294 inferences/s
+([trtexec.txt](trtexec.txt)).
+
+The engine was built from a re-export of the `.pt` above (its sha256 matches) with the same Ultralytics 8.4.215:
+ONNX sha256 `5d0aa9ebf67afd963548a69cfe99b5d2f1d565761652b900d19f11de8ed6a5c2`, 10,610,502 bytes. It differs from the
+ONNX recorded above only in the export date that Ultralytics writes into the metadata: two re-exports had
+byte-identical graphs and weights (graph sha256 `8626b26a76dbacd2e081eb8269721cfe5a5b987eb3985e381e6973a81b19161a`)
+and differed in that field alone.
+
+**10 patrols in a row, each from a clean start** ([live/series.txt](live/series.txt)): **10 of 10 loops completed,
+50 of 50 faults found, 0 false alerts**, as ground-v0.1 and ground-v0.2.
+
+| Fault | Alerts | Distance to the fault: median (max) | Lowest alert conf | Steps near it that show it, rule | … at conf 0.7 | Best 8 steps, rule / 0.7 (5 needed) |
+|---|---|---|---|---|---|---|
+| F1 broken wire | 10 | 1.1 m (1.2) | 0.74 | 11–12 of 11–13 | 10–12 of 11–13 | 8 / 7–8 |
+| F2 branch | 10 | 1.0 m (1.1) | 0.94 | 13–15 of 13–15 | 13–15 of 13–15 | 8 / 8 |
+| F3 fallen post | 10 | 0.4 m (0.4) | 0.77 | 6–7 of 13–14 | 5–6 of 13–14 | 6–7 / 5–6 |
+| F4 broken wire | 10 | 1.0 m (1.2) | 0.84 | 12–14 of 13–14 | 12–13 of 13–14 | 8 / 8 |
+| F5 branch | 10 | 0.6 m (0.8) | 0.93 | 10–12 of 11–13 | 10–12 of 11–13 | 8 / 8 |
+
+No false alert with broken wires from 0.6, and every fault found as by ground-v0.2, each alert as close. Broken wires
+are a little less confident than with ground-v0.2 (weakest alert 0.74 against 0.81), as offline, but far above the
+bar: at 0.7 too they show in 7–8 of the best 8 steps where 5 are needed, so on this fence 0.6 is not needed. The
+fallen post as with ground-v0.2: 6–7 steps under the rule, 5–6 at 0.7 (a replay of the logged steps).
+
+**What this does not test:** the patrol forest's fence is the classic look (`FENCE_LOOK` in `sim/gen_world.py`), the
+thick strands every ground model trained on. ground-v0.3's gain, thin wire, is shown offline only
+([Offline scores](#offline-scores)); a live check needs a patrol forest drawn with a thin-wire look.
+
+The route: 99.7–99.8% in 673–684 s, off the route 0.18–0.19 m at the 95th percentile, SLAM median 0.26–0.27 m, max
+0.94–1.00 m, except patrol 3: 2.98 m at (128, −2), above 1 m for 2.8 s. That is the south stretch between x 100 and
+165, where 16 of the 20 patrols of the day's two series had their largest error; a weak spot of the map, not of the
+detector. No link gaps, no obstacle stops.
+
 ## Decision
 
-**Candidate.** It fixes what the stress test found, thin wire, and loses nothing on the checks the alerts use: the
+**Candidate, passed live.** It fixes what the stress test found, thin wire, and loses nothing on the checks the alerts use: the
 classic test set scores higher (mAP50 0.981 against 0.979), and on the four patrols every fault is found with no false alert,
 with every class at 0.7, with today's live rule and with broken wires from 0.6.
 
-It becomes the default only after live patrols on the Jetson, with `class_conf` fallen posts 0.5 and broken wires 0.6:
-at 0.7 its broken wires show in 10–16 frames where 5 are needed, and ground-v0.1's live patrols showed 1–2 fewer than
-offline. All of it is simulated: the thin wire is the simulator's 3x supersampled render, an approximation of how a
-real camera records a wire thinner than a pixel. Real footage is the test that matters.
+Live on the Jetson with `class_conf` fallen posts 0.5 and broken wires 0.6 it is as good as ground-v0.2: 50 of 50,
+0 false alerts. Making it the default changes two defaults in `ugv.launch.py` together, `engine` and `class_conf`
+(broken wires from 0.6 go with this model). The live patrols ran on the classic fence, so they show it loses nothing
+there, not that it is better. All of it is simulated: the thin wire is the simulator's 3x supersampled render, an
+approximation of how a real camera records a wire thinner than a pixel. Real footage is the test that matters.
 
 ## Next
 
 1. **Real footage:** the phone walk ([docs/phone-walk.md](../../../docs/phone-walk.md)) and DJI video of a real
    fence, labelled with [docs/labelling.md](../../../docs/labelling.md), scored against ground-v0.2.
-2. **Live on the Jetson:** build the engine from the ONNX, then `tools/ugv_series.sh 10 … detect:=true` with
-   `engine:=/models/ground-yolo11n-v0.3-fp16.engine` and broken wires from 0.6.
+2. **Live on the Jetson:** done (above): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, on the classic fence.
+   Next, a patrol forest with a thin-wire fence, where ground-v0.3 should be ahead of ground-v0.2.
 3. **The camera:** a 1,280-pixel camera records the wire as a line ([above](#a-sharper-camera)), but only a model
    trained at 1,280 pixels can use it. Render training data at `--width 1280` and train at `imgsz 1280`.
 4. **Branches of more than one shape**, and bushes behind the wire as hard negatives.

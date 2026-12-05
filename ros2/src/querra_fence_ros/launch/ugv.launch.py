@@ -14,7 +14,9 @@
   detect:=false                true: the fence detector on the side camera (TensorRT, engine:=, ground-v0.2 by
                                default) and ugv_alerts, which confirms faults 5 of 8 frames 0.5 m apart and logs
                                them on the Mac for tools/ugv_eval.py
-  notify:=false                true (with detect:=true): each new alert to the phone, with its photo
+  class_conf:=fallen_post=0.5  ugv_alerts' per-class thresholds (the others count from 0.7), e.g.
+                               class_conf:=fallen_post=0.5,wire_break=0.6 for ground-v0.3
+  notify:=false               true (with detect:=true): each new alert to the phone, with its photo
                                (phone_alerts; set up with tools/notify.py, docs/phone-alerts.md)
 
 ugv_bridge turns the relay's stream into /ugv/* topics (LiDAR point cloud, IMU, odometry, GNSS, camera, route,
@@ -31,6 +33,7 @@ from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -55,6 +58,8 @@ def generate_launch_description():
         DeclareLaunchArgument("detect", default_value="false", description="fence detector + ugv_alerts on the side camera"),
         DeclareLaunchArgument("engine", default_value="/models/ground-yolo11n-v0.2-fp16.engine",
                               description="the ground-view detector's TensorRT engine (ml/runs/ground-v0.2)"),
+        DeclareLaunchArgument("class_conf", default_value="fallen_post=0.5",
+                              description="ugv_alerts' per-class thresholds, class=conf,... (the others count from 0.7)"),
         DeclareLaunchArgument("notify", default_value="false",
                               description="with detect:=true, each new alert to the phone (phone_alerts, docs/phone-alerts.md)"),
         # the panel's topic rates, without the high-rate and bulky topics (each message costs a Python callback;
@@ -87,7 +92,8 @@ def generate_launch_description():
              parameters=[{"engine": LaunchConfiguration("engine"), "image": "/ugv/camera/image_raw/compressed", "conf": 0.35}],
              output="screen"),
         Node(package="querra_fence_ros", executable="ugv_alerts", name="ugv_alerts", condition=IfCondition(LaunchConfiguration("detect")),
-             parameters=[{"pose_topic": pose_topic}], output="screen"),
+             parameters=[{"pose_topic": pose_topic,
+                          "class_conf": ParameterValue(LaunchConfiguration("class_conf"), value_type=str)}], output="screen"),
         Node(package="querra_fence_ros", executable="phone_alerts", name="phone_alerts",
              condition=IfCondition(PythonExpression(["'", LaunchConfiguration("detect"), "'.lower() in ('true', '1') and '",
                                                      LaunchConfiguration("notify"), "'.lower() in ('true', '1')"])),
