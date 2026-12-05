@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | **candidate**: better than [ground-v0.1](../ground-v0.1) on every offline check; not used by default until it passes live patrols on the Jetson. Released as [ground-v0.2](https://github.com/CosminBMemetea/querra-fence/releases/tag/ground-v0.2) with platform v0.14.0 |
+| Status | **candidate, passed live**: better than [ground-v0.1](../ground-v0.1) on every offline check, and as good live on the Jetson (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts). ground-v0.1 stays the default until the switch. Released as [ground-v0.2](https://github.com/CosminBMemetea/querra-fence/releases/tag/ground-v0.2) with platform v0.14.0 |
 | Date | 2026-11-26 |
 | Parent | ground-v0.1 (fine-tuned) |
 | Code | `5ab9979` (`make_ground_dataset.py --focus --posts-down`) |
-| Files | `ground-yolo11n-v0.2.pt` (5,485,786 bytes, sha256 `5a8a9dafca3f312bc118969129c5d3d3cc5f421e4c9b778e99c7523cf71af9f0`), `ground-yolo11n-v0.2.onnx` 416×640 (10,610,502 bytes, sha256 `0eb81e25f9f943849fd084992002eb55681495841fda169ba1e84f5ab45cf8c9`); no Jetson engine yet |
+| Files | `ground-yolo11n-v0.2.pt` (5,485,786 bytes, sha256 `5a8a9dafca3f312bc118969129c5d3d3cc5f421e4c9b778e99c7523cf71af9f0`), `ground-yolo11n-v0.2.onnx` 416×640 (10,610,502 bytes, sha256 `0eb81e25f9f943849fd084992002eb55681495841fda169ba1e84f5ab45cf8c9`); Jetson engine `ground-yolo11n-v0.2-fp16.engine` (8,198,364 bytes, sha256 `722dddae7fff6062a1298fe80bb0ab615a1ad87f51a109064e1cdbe4679b1420`) |
 
 ## Why
 
@@ -143,22 +143,55 @@ ground-v0.1 is lower in every look (steel 0.752, polywire 0.649).
 
 ![One broken wire, close up, in each look: found (red) or not](fence_looks/broken-wire-by-look.jpg)
 
+## Live on the Jetson
+
+2026-12-05. Gazebo's forest on the Mac; on the Jetson, `./ros.sh ugv tcp://<mac>:5611 pose:=slam
+slam:=localization detect:=true engine:=/models/ground-yolo11n-v0.2-fp16.engine`, with today's alert rule (fallen
+posts from conf 0.5, the others from 0.7). The engine was built on the Jetson from the released ONNX (TensorRT 10.3
+FP16: 3.42 ms median on the GPU, 291 inferences/s, [trtexec.txt](trtexec.txt)). This time the Mac and the Jetson
+were on different networks, linked over Tailscale (about 40 ms round trip); ground-v0.1's series ran on one Wi-Fi.
+
+**10 patrols in a row, each from a clean start** (`tools/ugv_series.sh 10 … detect:=true engine:=…`, with `MAC_IP`
+and `JETSON_SSH_OPTS` for Tailscale; [live/series.txt](live/series.txt)): **10 of 10 loops completed, 50 of 50
+faults found, 0 false alerts**, as ground-v0.1.
+
+| Fault | Alerts | Distance to the fault: median (max) | Lowest alert conf | 0.5 m steps near it that show it, live rule | … at conf 0.7 |
+|---|---|---|---|---|---|
+| F1 broken wire | 10 | 1.2 m (1.3) | 0.81 | 11–12 of 12 | 11–12 of 12 |
+| F2 branch | 10 | 0.9 m (1.1) | 0.91 | 12–14 of 13–15 | 12–14 of 13–15 |
+| F3 fallen post | 10 | 0.4 m (0.4) | **0.76** (ground-v0.1: 0.58) | 6–7 of 12–14 (5 needed) | **5–6** of 12–14 |
+| F4 broken wire | 10 | 1.0 m (1.2) | 0.80 | 12–13 of 12–14 | 12–13 of 12–14 |
+| F5 branch | 10 | 0.5 m (0.7) | 0.92 | 10–12 of 11–13 | 10–12 of 11–13 |
+
+The same faults as ground-v0.1, each alert as close to its fault, and the fallen post with more confidence: its
+weakest alert scored 0.76 where ground-v0.1's scored 0.58. Under the live rule the fallen post shows in as many steps
+as with ground-v0.1 (6–7, 5 needed).
+
+**Fallen posts at conf 0.7.** Live, 5–6 steps near F3 show it at 0.7, one fewer than the 6–7 offline frames, as
+ground-v0.1's patrols suggested. A replay of the logged steps with every class at 0.7 (5 of 8 consecutive steps
+within 5 m of the post; a replay, not the alert node) confirms F3 in 10 of 10 patrols, with no step to spare in some.
+`class_conf` stays at fallen posts from 0.5: one step fewer would miss the post.
+
+The route: 99.7–99.8% in 673–681 s, off the route 0.17–0.19 m at the 95th percentile, SLAM median 0.26–0.27 m, max
+0.84–0.99 m, except patrol 3: 1.67 m, near F2 at (162, 5), the stretch where two other patrols also had their largest
+error. No obstacle stops. Link gaps over 1 s: 3 in patrol 5 (the longest 1.28 s) and 1 in patrol 6, none in the
+others; ground-v0.1's series on one Wi-Fi had none. They changed no alert.
+
 ## Decision
 
-**Candidate.** It meets the goal set for it offline: every fallen post found with every fault class at 0.7, in all
-four patrols, with no false alert and no class worse at the thresholds the alerts use.
+**Candidate, passed live.** It met the goal set for it offline: every fallen post found with every fault class at
+0.7, in all four patrols, with no false alert and no class worse at the thresholds the alerts use. Live on the Jetson
+it is as good as ground-v0.1 (50 of 50, 0 false) with a more confident fallen post, the bar the release set for the
+default. The switch is `ugv.launch.py`'s `engine` default and the registry's status.
 
-It becomes the default only after live patrols on the Jetson (the TensorRT engine is not built yet), first with
-today's rule, fallen posts from 0.5, where it has more margin than ground-v0.1. Whether `class_conf` can go is a
-separate live test: at 0.7 the fallen posts show in 6–7 frames where 5 are needed, and ground-v0.1's live patrols
-showed 1–2 fewer than its offline frames.
+`class_conf` stays at fallen posts from 0.5: live at 0.7 the fallen post shows in 5–6 steps where 5 are needed.
 
 ## Next
 
 1. **ground-v0.3:** trained on a mix of fence looks, thin wire most of all (above). Done:
    [ground-v0.3](../ground-v0.3) finds thin wire almost as well as thick conductors.
-2. **Live on the Jetson:** build the engine from the ONNX, then `tools/ugv_series.sh 10 … detect:=true` with
-   `engine:=/models/ground-yolo11n-v0.2-fp16.engine`. Then a few patrols with every fault from 0.7, which needs
-   `ugv_alerts`' `class_conf` as a launch argument.
+2. **Live on the Jetson:** done (above): 10 of 10 patrols, 50 of 50 faults, 0 false alerts. Left: a few patrols
+   with every fault from 0.7 through the alert node itself, which needs `ugv_alerts`' `class_conf` as a launch
+   argument; the replay says the margin is one step at most.
 3. **Branches of more than one shape:** every branch fault is the same model, so the branch score says little yet.
 4. **The real walk:** the first real ground-view images ([docs/ugv.md](../../../docs/ugv.md)).

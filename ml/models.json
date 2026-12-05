@@ -1571,8 +1571,21 @@
      "four_forests_conf0.7": "25 of 29, 0 false"
     }
    },
-   "live": {},
-   "decision": "Candidate. Better than ground-v0.1 offline on every check the alerts use: test mAP50 0.979 (0.957), fallen posts kept at conf 0.7 on the test forests 82% (52%), and on the four patrols every fault found with every class at 0.7, 29 of 29 (25 of 29), 0 false alerts. Not the default until it passes live patrols on the Jetson (its engine is not built yet). Keep class_conf fallen_post=0.5 until a live test at 0.7: offline, fallen posts show in 6-7 frames at 0.7 where 5 are needed, and ground-v0.1's live patrols showed 1-2 fewer than offline.",
+   "live": {
+    "forest_patrols": {
+     "date": "2026-12-05",
+     "patrols": 10,
+     "faults_found": "50 of 50",
+     "false_alerts": 0,
+     "alert_distance_m": "0.4-1.2 (median per fault)",
+     "rule": "5 of 8 frames 0.5 m apart within 5 m; conf 0.7, fallen_post 0.5",
+     "fallen_post_lowest_alert_conf": 0.76,
+     "fallen_post_steps": "6-7 of 12-14 near it (5 needed); at conf 0.7: 5-6",
+     "replay_all_conf0.7": "F3 confirmed in 10 of 10 patrols, with no step to spare in some",
+     "link": "Mac and Jetson over Tailscale (about 40 ms); link gaps over 1 s: 3 in one patrol, 1 in another, max 1.28 s"
+    }
+   },
+   "decision": "Candidate that passed live: 10 of 10 patrols on the Jetson, 50 of 50 faults, no false alert, as ground-v0.1, and the fallen post with more confidence (lowest alert conf 0.76; ground-v0.1: 0.58). Offline: test mAP50 0.979 (0.957), fallen posts kept at conf 0.7 on the test forests 82% (52%), every fault on the four patrols at 0.7, 29 of 29 (25 of 29). Meets the bar for the default (ugv.launch.py's engine). Keep class_conf fallen_post=0.5: at 0.7 the fallen post shows in 5-6 live steps where 5 are needed.",
    "artefacts": [
     {
      "file": "ground-yolo11n-v0.2.pt",
@@ -1588,8 +1601,18 @@
      "file": "classes.json",
      "bytes": 77,
      "sha256": "4bc311cdc19b0ab73d26877dac914ffd61fb63b9e69e534b5405d5dad00e24e1"
+    },
+    {
+     "file": "ground-yolo11n-v0.2-fp16.engine",
+     "bytes": 8198364,
+     "sha256": "722dddae7fff6062a1298fe80bb0ab615a1ad87f51a109064e1cdbe4679b1420",
+     "where": "Jetson only"
     }
-   ]
+   ],
+   "jetson": {
+    "engine_gpu_ms": 3.42,
+    "trtexec": "TensorRT 10.3 FP16, 291 inferences/s"
+   }
   },
   {
    "id": "ground-v0.3",

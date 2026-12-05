@@ -9,13 +9,16 @@
 # pose:=slam; teach first with slam:=mapping). A patrol that has not ended after 25 minutes counts as failed.
 # Each run is scored with tools/ugv_eval.py (summary.json in its run/ugv/<time>/ folder); the series summary goes to
 # run/ugv/series-<time>.txt. Ctrl+C stops both sides.
+#
+# Over Tailscale (the Jetson away from the Mac's network): MAC_IP=<the Mac's Tailscale IP> is the address the Jetson
+# connects back to, and JETSON_SSH_OPTS="-o HostKeyAlias=<its LAN address>" checks the Jetson's key under its LAN entry.
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 N=${1:-8}
 J=${2:-mmx@192.168.1.163}
 EXTRA="${*:3}"
-SSH=(ssh -i "$HOME/.ssh/querra_jetson_ed25519" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_querra" -o ConnectTimeout=10)
-IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1)
+SSH=(ssh -i "$HOME/.ssh/querra_jetson_ed25519" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_querra" -o ConnectTimeout=10 ${JETSON_SSH_OPTS:-})
+IP=${MAC_IP:-$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1)}
 OUT="$ROOT/run/ugv/series-$(date +%Y%m%d-%H%M%S).txt"
 mkdir -p "$ROOT/run/ugv"
 cd "$ROOT" || exit 1

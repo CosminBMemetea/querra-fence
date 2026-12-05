@@ -1,0 +1,12 @@
+series of 10 repeat patrols, Mac and Jetson over Tailscale (detect:=true engine:=/models/ground-yolo11n-v0.2-fp16.engine) -> run/ugv/series-20261205-093242.txt
+#1 20261205-093255: done | 99.7% in 675 s | off route p95 0.17 m, max 0.61 m | SLAM median 0.27 m, max 0.94 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#2 20261205-094439: done | 99.7% in 677 s | off route p95 0.18 m, max 0.61 m | SLAM median 0.27 m, max 0.99 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#3 20261205-095619: done | 99.7% in 681 s | off route p95 0.19 m, max 0.6 m | SLAM median 0.26 m, max 1.67 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#4 20261205-100804: done | 99.7% in 674 s | off route p95 0.18 m, max 0.58 m | SLAM median 0.26 m, max 0.97 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#5 20261205-101939: done | 99.8% in 676 s | off route p95 0.19 m, max 0.61 m | SLAM median 0.27 m, max 0.91 m | link gaps 3 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#6 20261205-103119: done | 99.7% in 676 s | off route p95 0.18 m, max 0.58 m | SLAM median 0.27 m, max 0.84 m | link gaps 1 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#7 20261205-104259: done | 99.7% in 676 s | off route p95 0.19 m, max 0.6 m | SLAM median 0.27 m, max 0.96 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#8 20261205-105439: done | 99.8% in 674 s | off route p95 0.19 m, max 0.61 m | SLAM median 0.26 m, max 0.91 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#9 20261205-110618: done | 99.7% in 674 s | off route p95 0.19 m, max 0.59 m | SLAM median 0.26 m, max 0.9 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#10 20261205-111750: done | 99.7% in 673 s | off route p95 0.18 m, max 0.61 m | SLAM median 0.26 m, max 0.88 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+completed the loop in 10 of 10 patrols
