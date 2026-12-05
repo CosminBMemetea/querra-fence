@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **default** for the ground robot's fault alerts from platform v0.13.0 (`./ros.sh ugv … detect:=true`); released as [ground-v0.1](https://github.com/CosminBMemetea/querra-fence/releases/tag/ground-v0.1). 10 of 10 live patrols on the Jetson, 50 of 50 faults found, 0 false alerts |
+| Status | **retired**: the default for the ground robot's fault alerts from platform v0.13.0 to v0.16.0, replaced by [ground-v0.2](../ground-v0.2) (as good live, more confident on the fallen post); still selectable with `engine:=/models/ground-yolo11n-v0.1-fp16.engine`. Released as [ground-v0.1](https://github.com/CosminBMemetea/querra-fence/releases/tag/ground-v0.1). 10 of 10 live patrols on the Jetson, 50 of 50 faults found, 0 false alerts |
 | Date | 2026-11-25 |
 | Parent | model-v0.5 (fine-tuned) |
 | Code | `dcd017a` (the ground dataset generator and patrol scorer of `54f574b`, test frames named `T`) |
@@ -161,6 +161,7 @@ The fallen post is still the thin margin: 6–7 steps show it where 5 are needed
 
 1. **ground-v0.2:** more fallen-post frames (the rarest class: 372 against 812 broken wires and 693 branches, and
    the only class missed at 0.7, in all four forests). Done offline, a candidate since 2026-11-26
-   ([ground-v0.2](../ground-v0.2)): 29 of 29 faults on the four patrols with every fault from 0.7. Live next.
+   ([ground-v0.2](../ground-v0.2)): 29 of 29 faults on the four patrols with every fault from 0.7. Live on 2026-12-05: 50 of 50, 0 false alerts; the
+   default since.
    Branches of more than one shape would make the branch score mean more.
 2. **The real walk:** the first real ground-view images (see [docs/ugv.md](../../../docs/ugv.md)).

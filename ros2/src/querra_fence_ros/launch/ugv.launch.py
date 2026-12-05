@@ -11,7 +11,7 @@
   map:=/ws/maps/forest         slam_toolbox's serialized map (/ws is /ssd/querra/ros2 on the Jetson)
   patrol:=true                 drive the taught route around the enclosure as soon as it arrives
   speed:=0.8                   patrol speed, m/s
-  detect:=false                true: the fence detector on the side camera (TensorRT, engine:=, ground-v0.1 by
+  detect:=false                true: the fence detector on the side camera (TensorRT, engine:=, ground-v0.2 by
                                default) and ugv_alerts, which confirms faults 5 of 8 frames 0.5 m apart and logs
                                them on the Mac for tools/ugv_eval.py
   notify:=false                true (with detect:=true): each new alert to the phone, with its photo
@@ -53,8 +53,8 @@ def generate_launch_description():
         DeclareLaunchArgument("foxglove_address", default_value="127.0.0.1",
                               description="127.0.0.1: only through an SSH tunnel; 0.0.0.0: every network (no password)"),
         DeclareLaunchArgument("detect", default_value="false", description="fence detector + ugv_alerts on the side camera"),
-        DeclareLaunchArgument("engine", default_value="/models/ground-yolo11n-v0.1-fp16.engine",
-                              description="the ground-view detector's TensorRT engine (ml/runs/ground-v0.1)"),
+        DeclareLaunchArgument("engine", default_value="/models/ground-yolo11n-v0.2-fp16.engine",
+                              description="the ground-view detector's TensorRT engine (ml/runs/ground-v0.2)"),
         DeclareLaunchArgument("notify", default_value="false",
                               description="with detect:=true, each new alert to the phone (phone_alerts, docs/phone-alerts.md)"),
         # the panel's topic rates, without the high-rate and bulky topics (each message costs a Python callback;

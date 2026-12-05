@@ -53,8 +53,9 @@ Copy the video to the Mac, then:
 - `--fps 2`: at a slow walk two frames a second are 0.4–0.5 m apart, as the robot counts one frame every 0.5 m of
   travel. 5 of 8 frames then span about 4 m of fence, as on the robot.
 - `--no-srt`: a phone video has no positions, so the frames alone confirm an alert, and each alert has a time.
-- `--class-conf fallen_post=0.5` is the rule the robot uses with ground-v0.1. Run ground-v0.1 with it, and ground-v0.2
-  without it: the pair is the first real evidence for or against v0.2.
+- `--class-conf fallen_post=0.5` is the rule the robot uses, with ground-v0.2 (the default) as with ground-v0.1 before
+  it. Run both models with it, and ground-v0.2 also without it: the first real evidence for or against the switch, and
+  for fallen posts from 0.7.
 
 Results go to `run/video/IMG_1234/`, as for the drone ([drone-video.md](drone-video.md)): `annotated.mp4` with every
 box, `alerts.json` with the time and class of each alert, and the frame of each alert in `alerts/`. Check each alert

@@ -2,12 +2,14 @@
 
 ## Unreleased
 
-- **ground-v0.2 passed live on the Jetson** ([run record](ml/runs/ground-v0.2)): 10 repeat patrols in a row from
-  clean starts, 50 of 50 faults found, no false alert, as ground-v0.1. Each alert 0.4–1.2 m from its fault, and the
-  fallen post with more confidence (weakest alert conf 0.76; ground-v0.1: 0.58). Fallen posts keep counting from
-  conf 0.5: at 0.7 they show in 5–6 steps where 5 are needed. The TensorRT engine was built on the Jetson (3.42 ms
-  per frame); its sha256 is in the registry. `tools/ugv_series.sh` takes `MAC_IP` and `JETSON_SSH_OPTS` for a
-  Jetson on another network: this series ran over Tailscale, with 4 link gaps of at most 1.3 s and no alert changed.
+- **ground-v0.2 is the ground robot's default** (`./ros.sh ugv … detect:=true`; [run record](ml/runs/ground-v0.2)),
+  after it passed live on the Jetson: 10 repeat patrols in a row from clean starts, 50 of 50 faults found, no false
+  alert, as ground-v0.1, which is retired (`engine:=/models/ground-yolo11n-v0.1-fp16.engine` brings it back). Each
+  alert 0.4–1.2 m from its fault, and the fallen post with more confidence (weakest alert conf 0.76; ground-v0.1:
+  0.58). Fallen posts keep counting from conf 0.5: at 0.7 they show in 5–6 steps where 5 are needed. The TensorRT
+  engine was built on the Jetson (3.42 ms per frame); its sha256 is in the registry. `tools/ugv_series.sh` takes
+  `MAC_IP` and `JETSON_SSH_OPTS` for a Jetson on another network: this series ran over Tailscale, with 4 link gaps of
+  at most 1.3 s and no alert changed.
 
 - **Licence: GNU AGPL-3.0-or-later** ([LICENSE](LICENSE), a License section in all nine READMEs). Free and open
   source: anyone may use, change and share QUERRA Fence, also commercially, and must share the source of a changed

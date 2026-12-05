@@ -74,7 +74,7 @@ python3 tools/ugv_eval.py --json                                   # Mac: score 
 tools/ugv_series.sh 10 mmx@<jetson-ip> detect:=true                # Mac: ten patrols from clean starts, each scored
 ```
 
-- **Fault alerts** (`detect:=true`): the ground-view detector ground-v0.1 runs on the side camera (TensorRT on the
+- **Fault alerts** (`detect:=true`): the ground-view detector ground-v0.2 runs on the side camera (TensorRT on the
   Jetson's GPU) and `ugv_alerts` confirms a fault when 5 of 8 frames taken 0.5 m of travel apart see it at the same
   spot on the fence (fallen posts from conf 0.5, the others from 0.7). Alerts go to `/fence/alerts` and
   `/ugv/alerts/markers` (yellow in the 3D view) and to the relay's log, where `tools/ugv_eval.py` scores them.
@@ -288,8 +288,9 @@ Open: the stats node (28%) and the patrol's point-cloud check, if the CPU is nee
    frames rendered from the robot's camera pose in random forests. Live on the Jetson (`detect:=true`): 10 of 10
    patrols, **50 of 50 faults found, 0 false alerts**, each alert 0.4–1.4 m from its fault. The fallen post is the
    thin margin (6–7 steps show it where 5 are needed). ground-v0.2 ([run record](../ml/runs/ground-v0.2)), with
-   more fallen-post data, finds every fault with every class from conf 0.7 offline (29 of 29 on four patrols); it
-   is a candidate until its live patrols. ground-v0.3 ([run record](../ml/runs/ground-v0.3)) also learned real
+   more fallen-post data, finds every fault with every class from conf 0.7 offline (29 of 29 on four patrols) and
+   matched ground-v0.1 live: 10 of 10 patrols, 50 of 50 faults, 0 false alerts, the fallen post with more confidence.
+   It is the default now (`engine:=/models/ground-yolo11n-v0.1-fp16.engine` brings back ground-v0.1). ground-v0.3 ([run record](../ml/runs/ground-v0.3)) also learned real
    conductors (steel wire, polywire, rope, tape) and finds thin wire almost as well as thick conductors, again 29
    of 29 offline; with it, broken wires should count from conf 0.6.
 3. **Ten patrols per change** with `tools/ugv_series.sh 10` (each from a clean start, scored with

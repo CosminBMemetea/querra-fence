@@ -28,7 +28,7 @@ def ground(r, model_id):
 
 def test_two_defaults_are_refused(reg):
     assert any("exactly one model in ground_models" in e
-               for e in errors(reg, lambda r: ground(r, "ground-v0.2").update(status="default")))
+               for e in errors(reg, lambda r: ground(r, "ground-v0.3").update(status="default")))
 
 
 def test_an_unknown_status_is_refused(reg):

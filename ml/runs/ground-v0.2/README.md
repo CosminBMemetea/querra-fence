@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **candidate, passed live**: better than [ground-v0.1](../ground-v0.1) on every offline check, and as good live on the Jetson (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts). ground-v0.1 stays the default until the switch. Released as [ground-v0.2](https://github.com/CosminBMemetea/querra-fence/releases/tag/ground-v0.2) with platform v0.14.0 |
+| Status | **default** for the ground robot's fault alerts from platform v0.16.0 (`./ros.sh ugv … detect:=true`): better than [ground-v0.1](../ground-v0.1) on every offline check, and as good live on the Jetson (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts). Released as [ground-v0.2](https://github.com/CosminBMemetea/querra-fence/releases/tag/ground-v0.2) with platform v0.14.0 |
 | Date | 2026-11-26 |
 | Parent | ground-v0.1 (fine-tuned) |
 | Code | `5ab9979` (`make_ground_dataset.py --focus --posts-down`) |
@@ -179,10 +179,11 @@ others; ground-v0.1's series on one Wi-Fi had none. They changed no alert.
 
 ## Decision
 
-**Candidate, passed live.** It met the goal set for it offline: every fallen post found with every fault class at
+**Default from v0.16.0.** It met the goal set for it offline: every fallen post found with every fault class at
 0.7, in all four patrols, with no false alert and no class worse at the thresholds the alerts use. Live on the Jetson
 it is as good as ground-v0.1 (50 of 50, 0 false) with a more confident fallen post, the bar the release set for the
-default. The switch is `ugv.launch.py`'s `engine` default and the registry's status.
+default, so `ugv.launch.py`'s `engine` now points at it (`engine:=/models/ground-yolo11n-v0.1-fp16.engine` brings
+back ground-v0.1).
 
 `class_conf` stays at fallen posts from 0.5: live at 0.7 the fallen post shows in 5–6 steps where 5 are needed.
 
