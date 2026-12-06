@@ -1,0 +1,18 @@
+# Check patrols on the steel-wire patrol forest (UGV_FENCE_LOOK=steel), 2026-12-05: one patrol of each model on
+# each of the two maps taught on it (teach 1 first, then teach 2, now /ws/maps/forest-steel). Mac and Jetson over Tailscale.
+
+series of 1 repeat patrols, Mac and Jetson over Tailscale, fence steel (detect:=true map:=/ws/maps/forest-steel engine:=/models/ground-yolo11n-v0.3-fp16.engine class_conf:=fallen_post=0.5,wire_break=0.6)
+#1 20261205-200709: done | 99.7% in 690 s | off route p95 0.19 m, max 0.62 m | SLAM median 1.78 m, max 2.73 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+completed the loop in 1 of 1 patrols
+
+series of 1 repeat patrols, Mac and Jetson over Tailscale, fence steel (detect:=true map:=/ws/maps/forest-steel)
+#1 20261205-201904: done | 99.8% in 689 s | off route p95 0.19 m, max 0.63 m | SLAM median 1.79 m, max 2.78 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 3 of 5 found, 0 false (missed F1, 0 of 12 steps) (missed F4, 2 of 14 steps)
+completed the loop in 1 of 1 patrols
+
+series of 1 repeat patrols, Mac and Jetson over Tailscale, fence steel (detect:=true map:=/ws/maps/forest-steel engine:=/models/ground-yolo11n-v0.3-fp16.engine class_conf:=fallen_post=0.5,wire_break=0.6)
+#1 20261205-204433: done | 99.7% in 688 s | off route p95 0.19 m, max 0.6 m | SLAM median 1.21 m, max 2.26 m | link gaps 1 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+completed the loop in 1 of 1 patrols
+
+series of 1 repeat patrols, Mac and Jetson over Tailscale, fence steel (detect:=true map:=/ws/maps/forest-steel)
+#1 20261205-205624: done | 99.7% in 682 s | off route p95 0.19 m, max 0.61 m | SLAM median 1.23 m, max 2.42 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 3 of 5 found, 0 false (missed F1, 0 of 11 steps) (missed F4, 3 of 15 steps)
+completed the loop in 1 of 1 patrols

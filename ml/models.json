@@ -1589,6 +1589,17 @@
      "fallen_post_steps": "6-7 of 12-14 near it (5 needed); at conf 0.7: 5-6",
      "replay_all_conf0.7": "F3 confirmed in 10 of 10 patrols, with no step to spare in some",
      "link": "Mac and Jetson over Tailscale (about 40 ms); link gaps over 1 s: 3 in one patrol, 1 in another, max 1.28 s"
+    },
+    "steel_forest_patrols": {
+     "date": "2026-12-05",
+     "patrols": 2,
+     "false_alerts": 0,
+     "world": "the patrol forest with its fence in 2.5 mm steel wire (UGV_FENCE_LOOK=steel), camera rendered 3x and averaged in linear light; maps /ws/maps/forest-steel, taught twice: one patrol of each model on each",
+     "map_warp": "neither teach loop closed (ended 1.33 m and 0.99 m off), so the SLAM pose is 1.2-1.8 m from the world on median; the route is in the map's frame, so the robot kept 0.19 m of it at the 95th percentile, and alerts land 1.0-3.0 m from their faults (classic map: 0.4-1.2)",
+     "series": "ml/runs/ground-v0.3/live/steel-checks.txt",
+     "faults_found": "6 of 10",
+     "rule": "5 of 8 frames 0.5 m apart within 5 m; conf 0.7, fallen_post 0.5",
+     "missed": "both broken wires in both patrols: F1 in 0 of 11-12 steps, F4 in 2-3 of 14-15 at conf 0.7 (4 of the best 8 even from 0.6, where 5 are needed); the branches and the fallen post as on the classic fence"
     }
    },
    "decision": "Default for the ground robot's fault alerts from v0.16.0. Passed live: 10 of 10 patrols on the Jetson, 50 of 50 faults, no false alert, as ground-v0.1, and the fallen post with more confidence (lowest alert conf 0.76; ground-v0.1: 0.58). Offline: test mAP50 0.979 (0.957), fallen posts kept at conf 0.7 on the test forests 82% (52%), every fault on the four patrols at 0.7, 29 of 29 (25 of 29). Keep class_conf fallen_post=0.5: at 0.7 the fallen post shows in 5-6 live steps where 5 are needed.",
@@ -1759,11 +1770,22 @@
      "wire_break_lowest_alert_conf": 0.74,
      "wire_break_best_8_steps_at_conf0.7": "7-8 (5 needed)",
      "fallen_post_steps": "6-7 of 13-14 near it (5 needed); at conf 0.7: 5-6",
-     "fence_look": "classic (the look every ground model trained on); thin wire not tested live",
+     "fence_look": "classic (the look every ground model trained on)",
      "link": "Mac and Jetson over Tailscale; no link gaps over 1 s"
+    },
+    "steel_forest_patrols": {
+     "date": "2026-12-05",
+     "patrols": 2,
+     "false_alerts": 0,
+     "world": "the patrol forest with its fence in 2.5 mm steel wire (UGV_FENCE_LOOK=steel), camera rendered 3x and averaged in linear light; maps /ws/maps/forest-steel, taught twice: one patrol of each model on each",
+     "map_warp": "neither teach loop closed (ended 1.33 m and 0.99 m off), so the SLAM pose is 1.2-1.8 m from the world on median; the route is in the map's frame, so the robot kept 0.19 m of it at the 95th percentile, and alerts land 1.0-3.0 m from their faults (classic map: 0.4-1.2)",
+     "series": "ml/runs/ground-v0.3/live/steel-checks.txt",
+     "faults_found": "10 of 10",
+     "rule": "5 of 8 frames 0.5 m apart within 5 m; conf 0.7, fallen_post 0.5, wire_break 0.6",
+     "wire_break": "F1 and F4 in 9-11 of 12-14 steps near them; lowest alert conf 0.69 (F1, under 0.7: the 0.6 rule matters on thin wire)"
     }
    },
-   "decision": "Candidate. On real fence conductors far better than ground-v0.2: on thin wire, wire mAP50 0.95 (steel 0.44, polywire 0.20) and broken wires found from conf 0.7 in 72-77% of the frames (17%, 1%). Nothing lost on the checks the alerts use: classic test mAP50 0.981 (0.979), and 29 of 29 faults with no false alert on the four patrols with every class at 0.7, with fallen posts from 0.5, and with broken wires from 0.6. Less confident on broken wires: on the classic test 79% from 0.7 (85%), 90% from 0.6, so with ground-v0.3 count broken wires from 0.6 (class_conf wire_break=0.6, fallen_post=0.5). Passed live on the Jetson with that rule (2026-12-05): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, as ground-v0.2, on the classic fence; thin wire is tested offline only. Not the default.",
+   "decision": "Candidate. On real fence conductors far better than ground-v0.2: on thin wire, wire mAP50 0.95 (steel 0.44, polywire 0.20) and broken wires found from conf 0.7 in 72-77% of the frames (17%, 1%). Nothing lost on the checks the alerts use: classic test mAP50 0.981 (0.979), and 29 of 29 faults with no false alert on the four patrols with every class at 0.7, with fallen posts from 0.5, and with broken wires from 0.6. Less confident on broken wires: on the classic test 79% from 0.7 (85%), 90% from 0.6, so with ground-v0.3 count broken wires from 0.6 (class_conf wire_break=0.6, fallen_post=0.5). Passed live on the Jetson with that rule (2026-12-05): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, as ground-v0.2, on the classic fence; thin wire is tested offline only. Not the default. On the patrol forest in steel wire (2 patrols, 2026-12-05) it found 10 of 10 faults with no false alert, where ground-v0.2 found 6 of 10 and missed every broken wire.",
    "jetson": {
     "engine_gpu_ms": 3.38,
     "trtexec": "TensorRT 10.3 FP16, 294 inferences/s"

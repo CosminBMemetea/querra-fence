@@ -8,6 +8,8 @@
 # Then on the Jetson:   cd /ssd/querra/ros2 && ./ros.sh ugv tcp://<this-mac>:5611
 # (pose:=truth drives on the simulator's ground truth, to test the chain; the default drives on wheel odometry.)
 # The world comes from forest.json (sim/gen_forest.py regenerates it on every start). Ctrl+C stops everything.
+# UGV_FENCE_LOOK=steel ./ugv.sh headless   the fence in real 2.5 mm steel wire, not the classic 3.6 cm rods (also
+# polywire, polyrope, polytape), the camera supersampled 3x; teach a SLAM map for it first (docs/ugv.md, thin wire).
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PX4_DIR="${PX4_DIR:-$HOME/PX4-Autopilot}"
@@ -27,7 +29,7 @@ stop_all() {
 case "$MODE" in
   stop) stop_all; echo "ugv simulation stopped"; exit 0 ;;
   gui|headless) ;;
-  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
 
 GZ_ENV="$PX4_DIR/build/px4_sitl_default/gz_env.sh"

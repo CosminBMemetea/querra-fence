@@ -8,7 +8,8 @@ port and drives the robot with the velocity commands that come back:
       M  meta, once per connection: worlds/forest_meta.json (route, spawn, sensor mounts, faults, crowns dropped)
       L  LiDAR scan: header {t, count, vcount, angle_min, angle_step, vangle_min, vangle_step}, payload float16 ranges
          (vertical-major: all horizontal samples of the lowest beam first)
-      C  camera: header {t, w, h}, payload JPEG (ffmpeg, the same encoder as tools/cam_stream.py)
+      C  camera: header {t, w, h}, payload JPEG (ffmpeg, the same encoder as tools/cam_stream.py); a camera rendered
+         supersampled (forest_meta.json camera_supersample, sim/gen_forest.py) is first averaged down to its size
       I  IMU at 50 Hz: {t, q: [x, y, z, w], w: [x, y, z], a: [x, y, z]}
       O  wheel odometry: {t, x, y, yaw, v, w} in the odom frame (starts at 0, 0, 0), with the error model of
          forest.json "odom" (Gazebo's own skid-steer odometry is near perfect)
@@ -54,6 +55,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "sim"))
 import cam_stream  # noqa: E402  (Encoder)
 import geo  # noqa: E402
+from supersample import downsample_live, rgb  # noqa: E402
 
 META = os.path.join(ROOT, "worlds", "forest_meta.json")
 MAGIC = b"QUG1"
@@ -228,7 +230,9 @@ class Relay:
         self.log_f = open(os.path.join(self.logdir, "log.jsonl"), "a", buffering=1)
         self.log({"k": "start", "world": self.meta["world"], "route_length_m": self.meta["route_length_m"],
                   "spawn": self.meta["spawn"], "faults": self.meta["faults"], "odom_model": self.meta.get("odom"),
-                  "gps_model": self.meta["gps"]})
+                  "gps_model": self.meta["gps"], "fence_look": self.meta.get("fence_look", "classic"),
+                  "camera_supersample": self.meta.get("camera_supersample", 1)})
+        self.ss = int(self.meta.get("camera_supersample", 1))
         ffmpeg = os.path.join(os.environ.get("CONDA_PREFIX", ""), "bin", "ffmpeg")
         self.encoder = cam_stream.Encoder(ffmpeg if os.path.exists(ffmpeg) else (shutil.which("ffmpeg") or "ffmpeg"),
                                           args.quality, self.on_jpeg)
@@ -268,8 +272,11 @@ class Relay:
         if self.cam_busy and len(self.encoder.pending) > 2:     # encoder behind: drop this frame
             return
         self.cam_busy = True
-        self.encoder.push({"t": round(time.time(), 3), "st": sim_t(m), "w": m.width, "h": m.height, "t_gz_recv": time.time()},
-                          m.data, m.width, m.height)
+        t, data, w, h = time.time(), m.data, m.width, m.height
+        if self.ss > 1:     # each ss x ss block averaged in linear light, as a sensor's pixel gathers it
+            data = downsample_live(rgb(m.data, m.step, w, h), self.ss).tobytes()
+            w, h = w // self.ss, h // self.ss
+        self.encoder.push({"t": round(t, 3), "st": sim_t(m), "w": w, "h": h, "t_gz_recv": t}, data, w, h)
 
     def on_jpeg(self, header, jpeg):
         header.pop("t_gz_recv", None)

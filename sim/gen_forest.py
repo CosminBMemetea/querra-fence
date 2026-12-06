@@ -10,6 +10,14 @@ worlds/forest_meta.json is what the rest of the UGV chain reads: the route (in w
 robot's sensor mounts, the tree crowns (tools/ugv_relay.py turns them into GPS degradation) and the faults with their
 positions (for scoring a patrol).
 
+  python3 sim/gen_forest.py                        the classic fence: 3.6 cm glowing rods, what every model trained on
+  python3 sim/gen_forest.py --fence-look steel     real 2.5 mm steel wire (sim/gen_world.py FENCE_LOOKS); ./ugv.sh
+                                                   takes it as UGV_FENCE_LOOK=steel
+A real conductor is thinner than a pixel of the robot's camera, so with any look but classic the camera renders 3x
+wider and taller (--supersample, UGV_SUPERSAMPLE) and tools/ugv_relay.py averages each 3x3 block in linear light, as
+ground-v0.3's thin-wire training frames were made (tools/supersample.py). The LiDAR sees a thin wire barely or not at
+all, so the SLAM map taught on the classic fence does not fit it: teach one per look (docs/ugv.md).
+
 Standard library only (runs with the Gazebo pixi Python or any python3).
 """
 import json
@@ -20,6 +28,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import geo  # noqa: E402
+import gen_world  # noqa: E402   (FENCE_LOOK, FENCE_LOOKS)
 from gen_world import Visuals, mat, build_fence, BARK, LEAF_RICH, FIR  # noqa: E402
 
 CFG = os.path.join(geo.ROOT, "forest.json")
@@ -339,7 +348,9 @@ def noise(sd):
     return '<noise type="gaussian"><mean>0</mean><stddev>%g</stddev></noise>' % sd
 
 
-def robot_sdf():
+def robot_sdf(ss=1):
+    """The robot's model SDF; ss > 1 renders the camera ss times wider and taller (tools/ugv_relay.py averages it
+    down)."""
     R = ROBOT
     cl, cw, ch = R["chassis"]
     m = R["mass_kg"]
@@ -449,7 +460,7 @@ def robot_sdf():
         hmin=-math.pi, hmax=math.pi - 2 * math.pi / li["h_samples"], vs=li["v_samples"],
         vmin=math.radians(li["v_min_deg"]), vmax=math.radians(li["v_max_deg"]), rmin=li["range_min"], rmax=li["range_max"],
         lnoise=li["noise_m"], cam_pose=pose_xml(ca), t_cam=TOPICS["camera"], chz=ca["hz"], hfov=math.radians(ca["hfov_deg"]),
-        w=ca["width"], h=ca["height"], imu_pose=pose_xml(im), t_imu=TOPICS["imu"], ihz=im["hz"],
+        w=ca["width"] * ss, h=ca["height"] * ss, imu_pose=pose_xml(im), t_imu=TOPICS["imu"], ihz=im["hz"],
         imu_noise=imu_noise, acc_noise=acc_noise, wheels="\n".join(wheels), track=R["effective_track_m"], wr=wr,
         t_cmd=TOPICS["cmd_vel"], t_odom=TOPICS["odom"], t_truth=TOPICS["ground_truth"])
 
@@ -504,7 +515,11 @@ GROUND = """    <model name="forest_floor">
     </model>"""
 
 
-def main():
+def main(look=None, ss=1):
+    """look: a sim/gen_world.py FENCE_LOOKS name (None keeps gen_world.FENCE_LOOK, as tools/make_ground_dataset.py
+    sets it); ss: the camera's supersampling, recorded in the meta file for tools/ugv_relay.py."""
+    if look is not None:
+        gen_world.FENCE_LOOK = look
     cfg = geo.load_config(CFG)
     fence = geo.Fence(cfg)
     rc = cfg["robot"]
@@ -522,7 +537,7 @@ def main():
 
     os.makedirs(os.path.dirname(ROBOT_SDF), exist_ok=True)
     with open(ROBOT_SDF, "w") as f:
-        f.write(robot_sdf())
+        f.write(robot_sdf(ss))
     with open(os.path.join(os.path.dirname(ROBOT_SDF), "model.config"), "w") as f:
         f.write('<?xml version="1.0"?>\n<model><name>querra_ugv</name><version>1.0</version><sdf version="1.9">model.sdf</sdf>'
                 '<description>QUERRA ground robot: 4x4 skid steer, 16-beam 3D LiDAR, side camera at the fence, IMU '
@@ -577,14 +592,32 @@ def main():
         "speed_ms": rc["speed_ms"], "fence_length_m": round(fence.length, 1), "posts": len(fence.posts),
         "faults": faults, "robot": ROBOT, "topics": TOPICS, "crowns": crowns,
         "fence_posts": [[round(p["x"], 2), round(p["y"], 2)] for p in fence.posts],
+        "fence_look": gen_world.FENCE_LOOK, "camera_supersample": ss,
     }
     with open(META, "w", encoding="utf-8") as f:
         json.dump(meta, f, separators=(",", ":"))
-    print("[gen_forest] %s: %d posts, %.0f m of fence, %d faults; route %.0f m; %d trees (%d firs, %d pinch points), "
-          "%d logs, %d rocks, %d bushes" % (os.path.relpath(OUT, geo.ROOT), len(fence.posts), fence.length, len(faults),
-                                            loop_len, stats["trees"], stats["firs"], stats["pinch"], stats["logs"],
-                                            stats["rocks"], stats["bushes"]))
+    look = gen_world.FENCE_LOOK + (", camera supersampled %dx" % ss if ss > 1 else "")
+    print("[gen_forest] %s: %d posts, %.0f m of fence (%s), %d faults; route %.0f m; %d trees (%d firs, %d pinch "
+          "points), %d logs, %d rocks, %d bushes" % (
+              os.path.relpath(OUT, geo.ROOT), len(fence.posts), fence.length, look, len(faults), loop_len,
+              stats["trees"], stats["firs"], stats["pinch"], stats["logs"], stats["rocks"], stats["bushes"]))
+
+
+def cli(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--fence-look", default=os.environ.get("UGV_FENCE_LOOK") or "classic",
+                    choices=sorted(gen_world.FENCE_LOOKS),
+                    help="how the strands look (default classic; env UGV_FENCE_LOOK)")
+    ap.add_argument("--supersample", type=int, default=int(os.environ.get("UGV_SUPERSAMPLE") or 0) or None,
+                    help="render the camera N times wider and taller (default 1 for classic, 3 otherwise; "
+                         "env UGV_SUPERSAMPLE)")
+    a = ap.parse_args(argv)
+    ss = a.supersample or (1 if a.fence_look == "classic" else 3)
+    if ss < 1 or ss > 4:
+        ap.error("--supersample is 1 to 4")
+    main(a.fence_look, ss)
 
 
 if __name__ == "__main__":
-    main()
+    cli()

@@ -72,6 +72,8 @@ cd /ssd/querra/ros2 && ./ros.sh ugv tcp://<mac-ip>:5611            # Jetson: pat
 ./ros.sh ugv tcp://<mac-ip>:5611 pose:=slam slam:=localization detect:=true   # ... and look for faults on the way
 python3 tools/ugv_eval.py --json                                   # Mac: score the patrols in the newest log
 tools/ugv_series.sh 10 mmx@<jetson-ip> detect:=true                # Mac: ten patrols from clean starts, each scored
+UGV_FENCE_LOOK=steel ./ugv.sh headless                             # Mac: the same forest, its fence in steel wire
+./ros.sh ugv tcp://<mac-ip>:5611 pose:=truth slam:=mapping map:=/ws/maps/forest-steel    # Jetson: teach its own map
 ```
 
 - **Fault alerts** (`detect:=true`): the ground-view detector ground-v0.2 runs on the side camera (TensorRT on the
@@ -79,6 +81,17 @@ tools/ugv_series.sh 10 mmx@<jetson-ip> detect:=true                # Mac: ten pa
   spot on the fence (fallen posts from conf 0.5, the others from 0.7; `class_conf:=` sets them per class, e.g.
   `class_conf:=fallen_post=0.5,wire_break=0.6` for ground-v0.3). Alerts go to `/fence/alerts` and
   `/ugv/alerts/markers` (yellow in the 3D view) and to the relay's log, where `tools/ugv_eval.py` scores them.
+- **Thin wire** (`UGV_FENCE_LOOK=steel`; also `polywire`, `polyrope`, `polytape`): the same forest, faults and route,
+  with the strands drawn as a real conductor at its real size (`FENCE_LOOKS` in `sim/gen_world.py`) instead of the
+  classic 3.6 cm glowing rods every ground model trained on; a broken strand keeps its colour. The camera renders 3x
+  wider and taller and the relay averages each 3x3 block in linear light, as ground-v0.3's thin-wire training frames
+  were made, so a 2.5 mm wire 2 m away shows as the faint line a real camera records. On the M2 the simulation then
+  runs at 0.94x real time (classic: 0.99x). The LiDAR barely sees such a wire, so the map taught on the classic fence
+  does not fit it: teach one per look and pass the same `map:=` to the repeats, e.g.
+  `UGV_FENCE_LOOK=steel tools/ugv_series.sh 10 mmx@<jetson-ip> detect:=true map:=/ws/maps/forest-steel`. Without the
+  rods' line in the scan, neither of two teach runs closed its loop (ended 1.33 and 0.99 m off; the classic map
+  0.02 m): the robot follows the taught route as closely (0.19 m at the 95th percentile), but its pose and its alerts
+  sit 1–3 m from the world's.
 
 - **Foxglove:** connect to `ws://localhost:8765` through an SSH tunnel (`ssh -N -L 8765:127.0.0.1:8765
   <user>@<jetson>`; the bridge listens on the Jetson only and is read-only, see [ros2.md](ros2.md)), and
@@ -293,7 +306,9 @@ Open: the stats node (28%) and the patrol's point-cloud check, if the CPU is nee
    matched ground-v0.1 live: 10 of 10 patrols, 50 of 50 faults, 0 false alerts, the fallen post with more confidence.
    It is the default now (`engine:=/models/ground-yolo11n-v0.1-fp16.engine` brings back ground-v0.1). ground-v0.3 ([run record](../ml/runs/ground-v0.3)) also learned real
    conductors (steel wire, polywire, rope, tape) and finds thin wire almost as well as thick conductors, again 29
-   of 29 offline; with it, broken wires should count from conf 0.6.
+   of 29 offline; with it, broken wires should count from conf 0.6. Live on the classic fence it matched
+   ground-v0.2 (10 patrols, 50 of 50); on the forest in steel wire it found 10 of 10 faults in 2 patrols, where
+   ground-v0.2 missed both broken wires each time (6 of 10). Next: 10 patrols of each there.
 3. **Ten patrols per change** with `tools/ugv_series.sh 10` (each from a clean start, scored with
    `tools/ugv_eval.py`), as with the drone's models.
 4. **The real walk.** Walk a real forest fence with the Jetson, the camera at 0.7 m and the u-blox logging its

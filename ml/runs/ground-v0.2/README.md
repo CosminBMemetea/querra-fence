@@ -177,6 +177,11 @@ The route: 99.7–99.8% in 673–681 s, off the route 0.17–0.19 m at the 95th 
 error. No obstacle stops. Link gaps over 1 s: 3 in patrol 5 (the longest 1.28 s) and 1 in patrol 6, none in the
 others; ground-v0.1's series on one Wi-Fi had none. They changed no alert.
 
+**Thin wire, live:** on the same forest with its fence in 2.5 mm steel wire, 2 patrols found 6 of 10 faults with no
+false alert: both broken wires missed each time (F1 in 0 of 11–12 steps, F4 in 2–3 of 14–15), as its stress test
+predicted offline. ground-v0.3 found 10 of 10 there
+([ground-v0.3, thin wire live](../ground-v0.3#thin-wire-live)).
+
 ## Decision
 
 **Default from v0.16.0.** It met the goal set for it offline: every fallen post found with every fault class at

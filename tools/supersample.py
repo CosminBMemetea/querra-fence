@@ -26,6 +26,22 @@ def downsample(a, k):
     return np.clip(np.round(srgb * 255.0), 0, 255).astype(np.uint8)
 
 
+def downsample_live(a, k):
+    """downsample() in about 40% of the time, for a camera streamed live (tools/ugv_relay.py): the k rows, then the k
+    columns of each block added as strided slices, instead of a mean over two axes. Only the order of the float32
+    additions differs, so a pixel can come out 1 level apart. The datasets keep downsample(), byte for byte."""
+    lin = TO_LINEAR[a]
+    rows = lin[0::k].copy()
+    for i in range(1, k):
+        rows += lin[i::k]
+    blk = rows[:, 0::k].copy()
+    for j in range(1, k):
+        blk += rows[:, j::k]
+    blk *= 1.0 / (k * k)
+    srgb = np.where(blk <= 0.0031308, blk * 12.92, 1.055 * np.power(blk, 1 / 2.4) - 0.055)
+    return np.clip(np.round(srgb * 255.0), 0, 255).astype(np.uint8)
+
+
 def rgb(data, step, w, h):
     """A gz Image's bytes (rows of `step` bytes, maybe padded) -> (h, w, 3) uint8, without a copy."""
     return np.frombuffer(data, dtype=np.uint8)[: h * step].reshape(h, step)[:, : w * 3].reshape(h, w, 3)

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **A thin-wire patrol forest** (`UGV_FENCE_LOOK=steel ./ugv.sh`; [docs/ugv.md](docs/ugv.md)): the same forest, faults
+  and route with the fence in 2.5 mm steel wire (or polywire, polyrope, polytape) instead of the classic 3.6 cm
+  glowing rods. The robot's camera renders 3x wider and taller and the relay averages each 3x3 block in linear light,
+  as ground-v0.3's thin-wire training frames were made; the simulation then runs at 0.94x real time on the M2. First
+  live check, 2 patrols each: ground-v0.3 found 10 of 10 faults with no false alert, ground-v0.2 6 of 10, missing
+  every broken wire, as its offline stress test predicted ([ground-v0.3, thin wire
+  live](ml/runs/ground-v0.3#thin-wire-live)). The steel forest needs its own SLAM map (`map:=/ws/maps/forest-steel`):
+  without the rods in the LiDAR, neither teach run closed its loop, so alerts land 1–3 m from their faults instead of
+  0.4–1.2 m. The ml/README ground table gains a steel-wire column. The classic world is unchanged, byte for byte.
 - **ground-v0.3 passed live on the Jetson** ([run record](ml/runs/ground-v0.3)) with broken wires from conf 0.6: 10
   repeat patrols in a row, 50 of 50 faults found, no false alert, as ground-v0.2. Its broken wires are a little less
   confident (weakest alert 0.74; ground-v0.2: 0.81) but still show in 7–8 of 8 steps at 0.7. The patrol forest's fence

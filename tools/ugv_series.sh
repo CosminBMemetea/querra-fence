@@ -10,6 +10,8 @@
 # Each run is scored with tools/ugv_eval.py (summary.json in its run/ugv/<time>/ folder); the series summary goes to
 # run/ugv/series-<time>.txt. Ctrl+C stops both sides.
 #
+# UGV_FENCE_LOOK=steel (as ./ugv.sh) runs the series on a fence of real steel wire; pass the map taught on it too,
+# e.g. map:=/ws/maps/forest-steel.
 # Over Tailscale (the Jetson away from the Mac's network): MAC_IP=<the Mac's Tailscale IP> is the address the Jetson
 # connects back to, and JETSON_SSH_OPTS="-o HostKeyAlias=<its LAN address>" checks the Jetson's key under its LAN entry.
 set -u
@@ -26,7 +28,8 @@ cd "$ROOT" || exit 1
 cleanup() { "${SSH[@]}" "$J" 'cd /ssd/querra/ros2 && ./ros.sh stop' >/dev/null 2>&1; ./ugv.sh stop >/dev/null 2>&1; }
 trap 'echo; echo "stopping"; cleanup; exit 1' INT TERM
 
-echo "series of $N repeat patrols, Mac $IP, Jetson $J${EXTRA:+ ($EXTRA)} -> $OUT" | tee "$OUT"
+LOOK=${UGV_FENCE_LOOK:-classic}
+echo "series of $N repeat patrols, Mac $IP, Jetson $J, fence $LOOK${EXTRA:+ ($EXTRA)} -> $OUT" | tee "$OUT"
 ok=0
 for i in $(seq 1 "$N"); do
   cleanup; sleep 3
