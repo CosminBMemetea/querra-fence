@@ -307,8 +307,9 @@ Open: the stats node (28%) and the patrol's point-cloud check, if the CPU is nee
    It is the default now (`engine:=/models/ground-yolo11n-v0.1-fp16.engine` brings back ground-v0.1). ground-v0.3 ([run record](../ml/runs/ground-v0.3)) also learned real
    conductors (steel wire, polywire, rope, tape) and finds thin wire almost as well as thick conductors, again 29
    of 29 offline; with it, broken wires should count from conf 0.6. Live on the classic fence it matched
-   ground-v0.2 (10 patrols, 50 of 50); on the forest in steel wire it found 10 of 10 faults in 2 patrols, where
-   ground-v0.2 missed both broken wires each time (6 of 10). Next: 10 patrols of each there.
+   ground-v0.2 (10 patrols, 50 of 50); on the forest in steel wire it found 50 of 50 faults in 10 patrols with no
+   false alert, where ground-v0.2 found 30 of 50 and missed both broken wires in every patrol. Next: a steel map
+   whose loop closes, so the alerts land on the fault again.
 3. **Ten patrols per change** with `tools/ugv_series.sh 10` (each from a clean start, scored with
    `tools/ugv_eval.py`), as with the drone's models.
 4. **The real walk.** Walk a real forest fence with the Jetson, the camera at 0.7 m and the u-blox logging its

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **candidate**: on real fence conductors far better than [ground-v0.2](../ground-v0.2), and as good on the checks the alerts use when broken wires count from conf 0.6. Passed live on the Jetson with that rule (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts); on a thin-wire patrol forest it found 10 of 10 faults where ground-v0.2 found 6 (2 patrols each). Not the default. Not released |
+| Status | **candidate**: on real fence conductors far better than [ground-v0.2](../ground-v0.2), and as good on the checks the alerts use when broken wires count from conf 0.6. Passed live on the Jetson with that rule (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts); on the thin-wire patrol forest too (2026-12-06: 10 of 10 patrols, 50 of 50 faults, 0 false alerts), where ground-v0.2 found 30 of 50 and missed both broken wires in every patrol. Not the default. Not released |
 | Date | 2026-11-27 |
 | Parent | ground-v0.2 (fine-tuned) |
 | Code | `da01160` (`make_ground_dataset.py --fence-look --supersample`) |
@@ -219,41 +219,60 @@ detector. No link gaps, no obstacle stops.
 
 The same forest, faults and route with the fence in 2.5 mm steel wire (`UGV_FENCE_LOOK=steel ./ugv.sh`,
 [docs/ugv.md](../../../docs/ugv.md)): the camera renders 3x wider and taller and the relay averages each 3x3 block in
-linear light, as this model's thin-wire training frames were made. A first check, not a series: one patrol of each
-model on each of the two maps taught on that forest, ground-v0.3 with broken wires from 0.6, ground-v0.2 at its
-default ([live/steel-checks.txt](live/steel-checks.txt)).
+linear light, as this model's thin-wire training frames were made. On 2026-12-06, 10 repeat patrols of each model on
+the map taught on that forest (`map:=/ws/maps/forest-steel`), ground-v0.3 with broken wires from 0.6, ground-v0.2 at
+its default ([live/steel-series.txt](live/steel-series.txt),
+[ground-v0.2's](../ground-v0.2/live/steel-series.txt)). Four check patrols the day before, one of each model on each
+of two maps, had shown the same ([live/steel-checks.txt](live/steel-checks.txt)).
 
-| 2 patrols each | ground-v0.2 | **ground-v0.3** |
+| 10 patrols each | ground-v0.2 | **ground-v0.3** |
 |---|---|---|
-| Faults found, false alerts | 6 of 10, 0 | **10 of 10, 0** |
-| F1 broken wire: steps near it that show it | 0 of 11–12 | **11 of 12** (10 at conf 0.7) |
-| F4 broken wire | 2–3 of 14–15; best 8 steps 2–3, 4 even from 0.6 (5 needed) | **9–10 of 14** (8–9 at 0.7) |
-| Lowest broken-wire alert conf | – | 0.69 (F1) |
-| F3 fallen post: steps that show it | 6 of 13 | 6 of 11–13 |
-| Branches | 2 of 2 found | 2 of 2 found |
+| Loops completed | 10 of 10 | 10 of 10 |
+| Faults found, false alerts | 30 of 50, 0 | **50 of 50, 0** |
+| F1 broken wire: steps near it that show it | 0 of 10–12, at any conf from 0.5 | **11–12 of 11–12** (9–11 at conf 0.7) |
+| F4 broken wire | 1–4 of 13–16; best 8 steps 1–4 (5 needed) | **10–12 of 13–15** (9–12 at 0.7) |
+| Lowest broken-wire alert conf | – | 0.76 (F1; 0.69 in the checks) |
+| F3 fallen post: steps that show it | 6–7 of 12–14 (4–6 at 0.7) | 6–7 of 11–13 (5–6 at 0.7) |
+| Branches found | 20 of 20 | 20 of 20 |
+| Alert distance to the fault, median per fault | 1.4–1.7 m | 1.3–2.5 m |
 
-- **ground-v0.2 sees no broken steel wire,** as offline (17% of the frames from 0.7): both broken wires missed in
-  both patrols, and lowering its threshold to 0.6 would not have saved F4. The branches and the fallen post it finds
-  as on the classic fence.
-- **ground-v0.3 finds them**, but closer to its threshold than on the classic fence: one F1 alert came from a
-  conf-0.69 frame, so the 0.6 rule for broken wires matters on thin wire.
+ground-v0.3 per fault (broken wires from 0.6, fallen posts from 0.5, the rest from 0.7):
+
+| Fault | Alerts | Distance to the fault: median (max) | Lowest alert conf | Steps near it that show it, rule | … at conf 0.7 | Best 8 steps, rule / 0.7 (5 needed) |
+|---|---|---|---|---|---|---|
+| F1 broken wire | 10 | 1.3 m (1.4) | 0.76 | 11–12 of 11–12 | 9–11 of 11–12 | 8 / 7–8 |
+| F2 branch | 10 | 1.6 m (1.7) | 0.93 | 10–12 of 10–12 | 10–12 of 10–12 | 8 / 8 |
+| F3 fallen post | 10 | 1.4 m (1.5) | 0.78 | 6–7 of 11–13 | 5–6 of 11–13 | 6–7 / 5–6 |
+| F4 broken wire | 10 | 2.5 m (2.6) | 0.83 | 10–12 of 13–15 | 9–12 of 13–15 | 8 / 8 |
+| F5 branch | 10 | 1.8 m (2.0) | 0.93 | 9–11 of 12–14 | 9–11 of 12–14 | 8 / 8 |
+
+- **ground-v0.2 is blind to the first broken steel wire**, as its offline stress test predicted (17% of the frames
+  from 0.7): F1 showed in no step of any patrol, even counted from 0.5. F4 it sees faintly; from 0.6 it would have
+  been confirmed in 4 of the 10 patrols, from 0.5 in all 10, but F1 would still be missed, so no threshold makes it a
+  thin-wire model. The branches and the fallen post it finds as on the classic fence.
+- **ground-v0.3 finds every fault in every patrol**, the broken wires with room: 8 of the best 8 steps under the
+  rule, 7–8 at 0.7. The weakest broken-wire alert, 0.76, was above 0.7 in this series, but one in the checks came
+  from 0.69, so keep the 0.6 rule on thin wire.
+- **The fallen post stays the thin margin**, with both models: 6–7 steps where 5 are needed, as on the classic
+  fence.
 - **The map is weaker.** The classic fence's 3.6 cm rods are a line in the LiDAR; 2.5 mm wire is barely in it.
   Neither teach run on the steel forest closed its loop (they ended 1.33 m and 0.99 m off; the classic map 0.02 m), so
-  the SLAM pose sits 1.2–1.8 m from the world on median. The route was taught in the map's frame, so the robot kept to
-  it as well as on the classic map (0.19 m at the 95th percentile), but alerts land 1.0–3.0 m from their faults
+  the SLAM pose sat 1.2 m from the world on median in all 20 patrols (max 2.1–2.4 m; 1.2–1.8 m in the checks). The
+  route was taught in the map's frame, so the robot kept to it as well as on the classic map (0.19–0.20 m at the 95th
+  percentile, 686–734 s, no obstacle stop, one link gap in 20 patrols), but alerts land 1.3–2.6 m from their faults
   (classic: 0.4–1.2 m), still inside the 5 m that counts.
 
 ## Decision
 
-**Candidate, passed live.** It fixes what the stress test found, thin wire, and loses nothing on the checks the alerts use: the
-classic test set scores higher (mAP50 0.981 against 0.979), and on the four patrols every fault is found with no false alert,
-with every class at 0.7, with today's live rule and with broken wires from 0.6.
+**Candidate, passed live on both fences.** It fixes what the stress test found, thin wire, and loses nothing on the
+checks the alerts use: the classic test set scores higher (mAP50 0.981 against 0.979), and on the four patrols every
+fault is found with no false alert, with every class at 0.7, with today's live rule and with broken wires from 0.6.
 
 Live on the Jetson with `class_conf` fallen posts 0.5 and broken wires 0.6 it is as good as ground-v0.2: 50 of 50, 0
 false alerts. Making it the default changes two defaults in `ugv.launch.py` together, `engine` and `class_conf`
-(broken wires from 0.6 go with this model). The 10-patrol series ran on the classic fence, so it shows the model loses
-nothing there; on steel wire the first 4 patrols show it ahead (10 of 10 faults against 6 of 10), and a series on that
-forest is what would show it reliably. All of it is simulated: the thin wire is the simulator's 3x supersampled
+(broken wires from 0.6 go with this model). The 10-patrol series on the classic fence shows the model loses nothing
+there; the 10-patrol series on steel wire shows its gain: 50 of 50 faults where ground-v0.2 found 30 of 50 and never
+the first broken wire. All of it is simulated: the thin wire is the simulator's 3x supersampled
 render, an approximation of how a real camera records a wire thinner than a pixel. Real footage is the test that
 matters.
 
@@ -261,9 +280,9 @@ matters.
 
 1. **Real footage:** the phone walk ([docs/phone-walk.md](../../../docs/phone-walk.md)) and DJI video of a real
    fence, labelled with [docs/labelling.md](../../../docs/labelling.md), scored against ground-v0.2.
-2. **Live on the Jetson:** done (above): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, on the classic fence;
-   on the steel-wire forest 10 of 10 faults in 2 patrols, ground-v0.2 6 of 10. Next, 10 patrols of each model there
-   (`UGV_FENCE_LOOK=steel tools/ugv_series.sh 10 … map:=/ws/maps/forest-steel`), and a map whose loop closes.
+2. **Live on the Jetson:** done (above): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, on the classic fence
+   and on the steel-wire forest, where ground-v0.2 found 30 of 50. Next, a steel map whose loop closes, so the
+   alerts land on the fault again.
 3. **The camera:** a 1,280-pixel camera records the wire as a line ([above](#a-sharper-camera)), but only a model
    trained at 1,280 pixels can use it. Render training data at `--width 1280` and train at `imgsz 1280`.
 4. **Branches of more than one shape**, and bushes behind the wire as hard negatives.

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Thin wire, 10 live patrols per model** on the steel-wire forest ([ground-v0.3, thin wire
+  live](ml/runs/ground-v0.3#thin-wire-live)): ground-v0.3, with broken wires from conf 0.6, found 50 of 50 faults with
+  no false alert; ground-v0.2 found 30 of 50, no false alert, and missed both broken wires in every patrol. It never
+  saw the first broken wire, even counted from conf 0.5, so no threshold makes it a thin-wire model. ground-v0.3's
+  broken wires show in 8 of the best 8 steps (5 needed). All 20 loops completed; alerts land 1.3–2.6 m from their
+  faults on the steel map, whose teach loop did not close. The series are in both run records' `live/` folders, and
+  the steel-wire column of the ml/README ground table now counts 10 patrols.
 - **A thin-wire patrol forest** (`UGV_FENCE_LOOK=steel ./ugv.sh`; [docs/ugv.md](docs/ugv.md)): the same forest, faults
   and route with the fence in 2.5 mm steel wire (or polywire, polyrope, polytape) instead of the classic 3.6 cm
   glowing rods. The robot's camera renders 3x wider and taller and the relay averages each 3x3 block in linear light,

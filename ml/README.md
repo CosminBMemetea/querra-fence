@@ -60,8 +60,8 @@ from that view ([docs/ugv.md](../docs/ugv.md)). Same 7 classes.
 | Model | Status | Date | Trained on | Test mAP50 | Patrol frames offline, every fault from conf 0.7: faults, false alerts | Live patrols: faults, false alerts | Live, steel wire | Run |
 |---|---|---|---|---|---|---|---|---|
 | **ground-v0.1** | retired | 2026-11-25 | 3,600 frames, 1 dataset | 0.957 | 5 of 5, 0 false; all 4 forests: 25 of 29, 0 false | 10 patrols: 50 of 50, 0 | – | [ground-v0.1](runs/ground-v0.1) |
-| **ground-v0.2** | default | 2026-11-26 | 5,100 frames, 2 datasets | 0.979 | 5 of 5, 0 false; all 4 forests: 29 of 29, 0 false | 10 patrols: 50 of 50, 0 | 2 patrols: 6 of 10, 0 | [ground-v0.2](runs/ground-v0.2) |
-| **ground-v0.3** | candidate | 2026-11-27 | 9,100 frames, 3 datasets | 0.981 | 5 of 5, 0 false; all 4 forests: 29 of 29, 0 false | 10 patrols: 50 of 50, 0 | 2 patrols: 10 of 10, 0 | [ground-v0.3](runs/ground-v0.3) |
+| **ground-v0.2** | default | 2026-11-26 | 5,100 frames, 2 datasets | 0.979 | 5 of 5, 0 false; all 4 forests: 29 of 29, 0 false | 10 patrols: 50 of 50, 0 | 10 patrols: 30 of 50, 0 | [ground-v0.2](runs/ground-v0.2) |
+| **ground-v0.3** | candidate | 2026-11-27 | 9,100 frames, 3 datasets | 0.981 | 5 of 5, 0 false; all 4 forests: 29 of 29, 0 false | 10 patrols: 50 of 50, 0 | 10 patrols: 50 of 50, 0 | [ground-v0.3](runs/ground-v0.3) |
 <!-- ground-registry:end -->
 
 - **Test:** 3 random forest enclosures of their own seed range (900–902), JPEG like the robot's camera stream.

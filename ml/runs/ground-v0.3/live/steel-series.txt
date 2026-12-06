@@ -1,0 +1,12 @@
+series of 10 repeat patrols, Mac and Jetson over Tailscale, fence steel (detect:=true map:=/ws/maps/forest-steel engine:=/models/ground-yolo11n-v0.3-fp16.engine class_conf:=fallen_post=0.5,wire_break=0.6) -> run/ugv/series-20261206-100136.txt
+#1 20261206-100148: done | 99.8% in 690 s | off route p95 0.19 m, max 0.61 m | SLAM median 1.21 m, max 2.26 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#2 20261206-101343: done | 99.7% in 693 s | off route p95 0.19 m, max 0.6 m | SLAM median 1.2 m, max 2.14 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#3 20261206-102538: done | 99.7% in 686 s | off route p95 0.2 m, max 0.6 m | SLAM median 1.2 m, max 2.23 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#4 20261206-103727: done | 99.8% in 690 s | off route p95 0.19 m, max 0.61 m | SLAM median 1.2 m, max 2.15 m | link gaps 1 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#5 20261206-104921: done | 99.7% in 686 s | off route p95 0.19 m, max 0.6 m | SLAM median 1.2 m, max 2.16 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#6 20261206-110110: done | 99.8% in 689 s | off route p95 0.19 m, max 0.61 m | SLAM median 1.2 m, max 2.22 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#7 20261206-111303: done | 99.7% in 687 s | off route p95 0.19 m, max 0.59 m | SLAM median 1.21 m, max 2.22 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#8 20261206-112453: done | 99.7% in 700 s | off route p95 0.19 m, max 0.6 m | SLAM median 1.19 m, max 2.36 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#9 20261206-113656: done | 99.7% in 708 s | off route p95 0.19 m, max 0.61 m | SLAM median 1.2 m, max 2.12 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+#10 20261206-114907: done | 99.7% in 734 s | off route p95 0.19 m, max 0.6 m | SLAM median 1.21 m, max 2.2 m | link gaps 0 | stops 0 | faults in view 5 | alerts: 5 of 5 found, 0 false
+completed the loop in 10 of 10 patrols
