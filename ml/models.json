@@ -1463,7 +1463,7 @@
      "first_rule_all_conf0.7": "2 patrols: 4 of 5 each (F3 missed), 0 false"
     }
    },
-   "decision": "Default for the ground robot's fault alerts from v0.13.0. 50 of 50 faults and no false alert in 10 live patrols on the Jetson. Fallen posts need conf 0.5 in ugv_alerts (class_conf): at 0.7 the model keeps half of them, and the live patrols missed F3. Thin margin: F3 shows in 6-7 steps where 5 are needed. Replaced as the default by ground-v0.2 (v0.16.0), as good live and more confident on the fallen post.",
+   "decision": "Default for the ground robot's fault alerts from v0.13.0. 50 of 50 faults and no false alert in 10 live patrols on the Jetson. Fallen posts need conf 0.5 in ugv_alerts (class_conf): at 0.7 the model keeps half of them, and the live patrols missed F3. Thin margin: F3 shows in 6-7 steps where 5 are needed. Replaced as the default by ground-v0.2 on main (2026-12-05), as good live and more confident on the fallen post, then by ground-v0.3 (2026-12-06), which also finds broken thin wire; v0.16.0 ships ground-v0.3.",
    "jetson": {
     "engine_gpu_ms": 3.43,
     "trtexec": "TensorRT 10.3 FP16, 286 inferences/s"
@@ -1494,7 +1494,7 @@
   },
   {
    "id": "ground-v0.2",
-   "status": "default",
+   "status": "retired",
    "summary": "more fallen posts: every fallen post found at conf 0.7 on four patrols",
    "camera": "ground robot side camera: 0.70 m up, looking left at the fence 1.9 m away, 640x400, 100 deg",
    "date": "2026-11-26",
@@ -1503,10 +1503,10 @@
    "release": "ground-v0.2",
    "run": "ml/runs/ground-v0.2",
    "used_for": [
-    "ground robot: ./ros.sh ugv ... detect:=true (fence_detector on /ugv/camera, ugv_alerts)"
+    "ground robot: ./ros.sh ugv ... detect:=true engine:=/models/ground-yolo11n-v0.2-fp16.engine class_conf:=fallen_post=0.5 (selectable)"
    ],
    "platform": {
-    "default_from": "v0.16.0"
+    "default_on_main": "2026-12-05 to 2026-12-06, replaced before a platform release (v0.16.0) shipped it"
    },
    "data": {
     "train": [
@@ -1604,7 +1604,7 @@
      "fallen_post_steps": "6-7 of 12-14 near it (5 needed); at conf 0.7: 4-6"
     }
    },
-   "decision": "Default for the ground robot's fault alerts from v0.16.0. Passed live: 10 of 10 patrols on the Jetson, 50 of 50 faults, no false alert, as ground-v0.1, and the fallen post with more confidence (lowest alert conf 0.76; ground-v0.1: 0.58). Offline: test mAP50 0.979 (0.957), fallen posts kept at conf 0.7 on the test forests 82% (52%), every fault on the four patrols at 0.7, 29 of 29 (25 of 29). Keep class_conf fallen_post=0.5: at 0.7 the fallen post shows in 5-6 live steps where 5 are needed.",
+   "decision": "Retired: the default on main for a day (2026-12-05), replaced by ground-v0.3 before a platform release shipped it. On the patrol forest in steel wire it found 30 of 50 faults in 10 live patrols and never the first broken wire; ground-v0.3 found 50 of 50. Passed live on the classic fence: 10 of 10 patrols on the Jetson, 50 of 50 faults, no false alert, as ground-v0.1, and the fallen post with more confidence (lowest alert conf 0.76; ground-v0.1: 0.58). Offline: test mAP50 0.979 (0.957), fallen posts kept at conf 0.7 on the test forests 82% (52%), every fault on the four patrols at 0.7, 29 of 29 (25 of 29). Keep class_conf fallen_post=0.5: at 0.7 the fallen post shows in 5-6 live steps where 5 are needed.",
    "jetson": {
     "engine_gpu_ms": 3.42,
     "trtexec": "TensorRT 10.3 FP16, 291 inferences/s"
@@ -1635,7 +1635,7 @@
   },
   {
    "id": "ground-v0.3",
-   "status": "candidate",
+   "status": "default",
    "summary": "thin wire: steel wire and polywire found almost as well as thick conductors",
    "camera": "ground robot side camera: 0.70 m up, looking left at the fence 1.9 m away, 640x400, 100 deg",
    "date": "2026-11-27",
@@ -1643,7 +1643,9 @@
    "code": "da01160",
    "release": null,
    "run": "ml/runs/ground-v0.3",
-   "used_for": [],
+   "used_for": [
+    "ground robot: ./ros.sh ugv ... detect:=true (fence_detector on /ugv/camera, ugv_alerts with class_conf fallen_post=0.5,wire_break=0.6)"
+   ],
    "data": {
     "train": [
      {
@@ -1790,7 +1792,7 @@
      "fallen_post_steps": "6-7 of 11-13 near it (5 needed); at conf 0.7: 5-6"
     }
    },
-   "decision": "Candidate. On real fence conductors far better than ground-v0.2: on thin wire, wire mAP50 0.95 (steel 0.44, polywire 0.20) and broken wires found from conf 0.7 in 72-77% of the frames (17%, 1%). Nothing lost on the checks the alerts use: classic test mAP50 0.981 (0.979), and 29 of 29 faults with no false alert on the four patrols with every class at 0.7, with fallen posts from 0.5, and with broken wires from 0.6. Less confident on broken wires: on the classic test 79% from 0.7 (85%), 90% from 0.6, so with ground-v0.3 count broken wires from 0.6 (class_conf wire_break=0.6, fallen_post=0.5). Passed live on the Jetson with that rule (2026-12-05): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, as ground-v0.2, on the classic fence; and on the patrol forest in steel wire (2026-12-06): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, where ground-v0.2 found 30 of 50 and missed both broken wires in every patrol. Not the default.",
+   "decision": "Default for the ground robot's fault alerts from v0.16.0, with broken wires from conf 0.6 and fallen posts from 0.5 (ugv.launch.py's engine and class_conf defaults). On real fence conductors far better than ground-v0.2: on thin wire, wire mAP50 0.95 (steel 0.44, polywire 0.20) and broken wires found from conf 0.7 in 72-77% of the frames (17%, 1%). Nothing lost on the checks the alerts use: classic test mAP50 0.981 (0.979), and 29 of 29 faults with no false alert on the four patrols with every class at 0.7, with fallen posts from 0.5, and with broken wires from 0.6. Less confident on broken wires: on the classic test 79% from 0.7 (85%), 90% from 0.6, so with ground-v0.3 count broken wires from 0.6 (class_conf wire_break=0.6, fallen_post=0.5). Passed live on the Jetson with that rule (2026-12-05): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, as ground-v0.2, on the classic fence; and on the patrol forest in steel wire (2026-12-06): 10 of 10 patrols, 50 of 50 faults, 0 false alerts, where ground-v0.2 found 30 of 50 and missed both broken wires in every patrol.",
    "jetson": {
     "engine_gpu_ms": 3.38,
     "trtexec": "TensorRT 10.3 FP16, 294 inferences/s"
@@ -1817,7 +1819,10 @@
      "sha256": "8809f041a2c87e8a69d91554dd2fd73ef2954f5099f58c828b40539a26310879",
      "where": "Jetson only; built from a re-export of the .pt (ONNX sha256 5d0aa9ebf67afd963548a69cfe99b5d2f1d565761652b900d19f11de8ed6a5c2, the recorded ONNX with a later export date)"
     }
-   ]
+   ],
+   "platform": {
+    "default_from": "v0.16.0"
+   }
   }
  ]
 }

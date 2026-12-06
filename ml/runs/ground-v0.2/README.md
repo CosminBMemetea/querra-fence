@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **default** for the ground robot's fault alerts from platform v0.16.0 (`./ros.sh ugv … detect:=true`): better than [ground-v0.1](../ground-v0.1) on every offline check, and as good live on the Jetson (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts). Released as [ground-v0.2](https://github.com/CosminBMemetea/querra-fence/releases/tag/ground-v0.2) with platform v0.14.0 |
+| Status | **retired**: the default on main for a day (2026-12-05), replaced by [ground-v0.3](../ground-v0.3) before a platform release shipped it: on thin steel wire it found 30 of 50 faults in 10 live patrols, ground-v0.3 50 of 50. Still selectable with `engine:=/models/ground-yolo11n-v0.2-fp16.engine class_conf:=fallen_post=0.5`. Better than [ground-v0.1](../ground-v0.1) on every offline check, and as good live on the classic fence (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts). Released as [ground-v0.2](https://github.com/CosminBMemetea/querra-fence/releases/tag/ground-v0.2) with platform v0.14.0 |
 | Date | 2026-11-26 |
 | Parent | ground-v0.1 (fine-tuned) |
 | Code | `5ab9979` (`make_ground_dataset.py --focus --posts-down`) |
@@ -185,13 +185,16 @@ found 50 of 50 there ([ground-v0.3, thin wire live](../ground-v0.3#thin-wire-liv
 
 ## Decision
 
-**Default from v0.16.0.** It met the goal set for it offline: every fallen post found with every fault class at
-0.7, in all four patrols, with no false alert and no class worse at the thresholds the alerts use. Live on the Jetson
-it is as good as ground-v0.1 (50 of 50, 0 false) with a more confident fallen post, the bar the release set for the
-default, so `ugv.launch.py`'s `engine` now points at it (`engine:=/models/ground-yolo11n-v0.1-fp16.engine` brings
-back ground-v0.1).
+**Default for a day, then retired.** It met the goal set for it offline: every fallen post found with every fault
+class at 0.7, in all four patrols, with no false alert and no class worse at the thresholds the alerts use. Live on
+the Jetson it was as good as ground-v0.1 (50 of 50, 0 false) with a more confident fallen post, the bar the release
+set for the default, so on 2026-12-05 `ugv.launch.py`'s `engine` pointed at it, with fallen posts from 0.5 (live at
+0.7 the fallen post showed in 5–6 steps where 5 are needed).
 
-`class_conf` stays at fallen posts from 0.5: live at 0.7 the fallen post shows in 5–6 steps where 5 are needed.
+The next day [ground-v0.3](../ground-v0.3) replaced it: as good on the classic fence, and on thin steel wire 50 of
+50 faults where ground-v0.2 found 30 of 50 and never the first broken wire, even counted from 0.5 (above). Run it
+with `engine:=/models/ground-yolo11n-v0.2-fp16.engine class_conf:=fallen_post=0.5`; its broken wires were tested at
+0.7, not at ground-v0.3's 0.6.
 
 ## Next
 

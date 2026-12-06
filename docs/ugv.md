@@ -76,10 +76,11 @@ UGV_FENCE_LOOK=steel ./ugv.sh headless                             # Mac: the sa
 ./ros.sh ugv tcp://<mac-ip>:5611 pose:=truth slam:=mapping map:=/ws/maps/forest-steel    # Jetson: teach its own map
 ```
 
-- **Fault alerts** (`detect:=true`): the ground-view detector ground-v0.2 runs on the side camera (TensorRT on the
+- **Fault alerts** (`detect:=true`): the ground-view detector ground-v0.3 runs on the side camera (TensorRT on the
   Jetson's GPU) and `ugv_alerts` confirms a fault when 5 of 8 frames taken 0.5 m of travel apart see it at the same
-  spot on the fence (fallen posts from conf 0.5, the others from 0.7; `class_conf:=` sets them per class, e.g.
-  `class_conf:=fallen_post=0.5,wire_break=0.6` for ground-v0.3). Alerts go to `/fence/alerts` and
+  spot on the fence (fallen posts from conf 0.5, broken wires from 0.6, branches from 0.7; `class_conf:=` sets them
+  per class, e.g. `engine:=/models/ground-yolo11n-v0.2-fp16.engine class_conf:=fallen_post=0.5` for ground-v0.2).
+  Alerts go to `/fence/alerts` and
   `/ugv/alerts/markers` (yellow in the 3D view) and to the relay's log, where `tools/ugv_eval.py` scores them.
 - **Thin wire** (`UGV_FENCE_LOOK=steel`; also `polywire`, `polyrope`, `polytape`): the same forest, faults and route,
   with the strands drawn as a real conductor at its real size (`FENCE_LOOKS` in `sim/gen_world.py`) instead of the
@@ -304,12 +305,12 @@ Open: the stats node (28%) and the patrol's point-cloud check, if the CPU is nee
    thin margin (6–7 steps show it where 5 are needed). ground-v0.2 ([run record](../ml/runs/ground-v0.2)), with
    more fallen-post data, finds every fault with every class from conf 0.7 offline (29 of 29 on four patrols) and
    matched ground-v0.1 live: 10 of 10 patrols, 50 of 50 faults, 0 false alerts, the fallen post with more confidence.
-   It is the default now (`engine:=/models/ground-yolo11n-v0.1-fp16.engine` brings back ground-v0.1). ground-v0.3 ([run record](../ml/runs/ground-v0.3)) also learned real
-   conductors (steel wire, polywire, rope, tape) and finds thin wire almost as well as thick conductors, again 29
-   of 29 offline; with it, broken wires should count from conf 0.6. Live on the classic fence it matched
-   ground-v0.2 (10 patrols, 50 of 50); on the forest in steel wire it found 50 of 50 faults in 10 patrols with no
-   false alert, where ground-v0.2 found 30 of 50 and missed both broken wires in every patrol. Next: a steel map
-   whose loop closes, so the alerts land on the fault again.
+   ground-v0.3 ([run record](../ml/runs/ground-v0.3)) also learned real conductors (steel wire, polywire, rope,
+   tape) and finds thin wire almost as well as thick conductors, again 29 of 29 offline; with it, broken wires count
+   from conf 0.6. Live on the classic fence it matched ground-v0.2 (10 patrols, 50 of 50); on the forest in steel
+   wire it found **50 of 50 faults in 10 patrols with no false alert**, where ground-v0.2 found 30 of 50 and missed
+   both broken wires in every patrol. It is the default since 2026-12-06 (`engine:=` and `class_conf:=` bring back
+   an older model, as above). Next: a steel map whose loop closes, so the alerts land on the fault again.
 3. **Ten patrols per change** with `tools/ugv_series.sh 10` (each from a clean start, scored with
    `tools/ugv_eval.py`), as with the drone's models.
 4. **The real walk.** Walk a real forest fence with the Jetson, the camera at 0.7 m and the u-blox logging its

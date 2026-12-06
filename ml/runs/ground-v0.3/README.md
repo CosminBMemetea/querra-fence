@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **candidate**: on real fence conductors far better than [ground-v0.2](../ground-v0.2), and as good on the checks the alerts use when broken wires count from conf 0.6. Passed live on the Jetson with that rule (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts); on the thin-wire patrol forest too (2026-12-06: 10 of 10 patrols, 50 of 50 faults, 0 false alerts), where ground-v0.2 found 30 of 50 and missed both broken wires in every patrol. Not the default. Not released |
+| Status | **default** for the ground robot's fault alerts from platform v0.16.0 (`./ros.sh ugv … detect:=true`, broken wires from conf 0.6, fallen posts from 0.5): on real fence conductors far better than [ground-v0.2](../ground-v0.2), and as good on the checks the alerts use when broken wires count from conf 0.6. Passed live on the Jetson with that rule (2026-12-05: 10 of 10 patrols, 50 of 50 faults, 0 false alerts); on the thin-wire patrol forest too (2026-12-06: 10 of 10 patrols, 50 of 50 faults, 0 false alerts), where ground-v0.2 found 30 of 50 and missed both broken wires in every patrol. Not released |
 | Date | 2026-11-27 |
 | Parent | ground-v0.2 (fine-tuned) |
 | Code | `da01160` (`make_ground_dataset.py --fence-look --supersample`) |
@@ -264,17 +264,19 @@ ground-v0.3 per fault (broken wires from 0.6, fallen posts from 0.5, the rest fr
 
 ## Decision
 
-**Candidate, passed live on both fences.** It fixes what the stress test found, thin wire, and loses nothing on the
-checks the alerts use: the classic test set scores higher (mAP50 0.981 against 0.979), and on the four patrols every
-fault is found with no false alert, with every class at 0.7, with today's live rule and with broken wires from 0.6.
+**Default from v0.16.0.** It fixes what the stress test found, thin wire, and loses nothing on the checks the
+alerts use: the classic test set scores higher (mAP50 0.981 against 0.979), and on the four patrols every fault is
+found with no false alert, with every class at 0.7, with ground-v0.2's live rule and with broken wires from 0.6.
 
-Live on the Jetson with `class_conf` fallen posts 0.5 and broken wires 0.6 it is as good as ground-v0.2: 50 of 50, 0
-false alerts. Making it the default changes two defaults in `ugv.launch.py` together, `engine` and `class_conf`
-(broken wires from 0.6 go with this model). The 10-patrol series on the classic fence shows the model loses nothing
-there; the 10-patrol series on steel wire shows its gain: 50 of 50 faults where ground-v0.2 found 30 of 50 and never
-the first broken wire. All of it is simulated: the thin wire is the simulator's 3x supersampled
-render, an approximation of how a real camera records a wire thinner than a pixel. Real footage is the test that
-matters.
+Live on the Jetson with `class_conf` fallen posts 0.5 and broken wires 0.6 it is as good as ground-v0.2 on the classic
+fence (10 patrols, 50 of 50, 0 false alerts), and on steel wire it shows its gain: 50 of 50 faults in 10 patrols,
+where ground-v0.2 found 30 of 50 and never the first broken wire. So since 2026-12-06 `ugv.launch.py`'s two defaults
+point at it together: `engine` (`/models/ground-yolo11n-v0.3-fp16.engine`) and `class_conf`
+(`fallen_post=0.5,wire_break=0.6`; broken wires from 0.6 go with this model). ground-v0.2 is retired and comes back
+with `engine:=/models/ground-yolo11n-v0.2-fp16.engine class_conf:=fallen_post=0.5`.
+
+All of it is simulated: the thin wire is the simulator's 3x supersampled render, an approximation of how a real
+camera records a wire thinner than a pixel. Real footage is the test that matters.
 
 ## Next
 

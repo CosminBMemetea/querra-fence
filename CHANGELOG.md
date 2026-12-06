@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **ground-v0.3 is the ground robot's default** (`./ros.sh ugv … detect:=true`; [run record](ml/runs/ground-v0.3)),
+  after 10 live patrols on each fence look: 50 of 50 faults with no false alert on the classic fence, as ground-v0.2,
+  and 50 of 50 on thin steel wire, where ground-v0.2 found 30 of 50. `ugv.launch.py`'s two defaults move together:
+  `engine` to ground-yolo11n-v0.3-fp16.engine and `class_conf` to `fallen_post=0.5,wire_break=0.6` (ugv_alerts' own
+  default too, and `tools/ugv_eval.py`'s step counts). ground-v0.2 is retired after a day as the default on main,
+  never in a release; `engine:=/models/ground-yolo11n-v0.2-fp16.engine class_conf:=fallen_post=0.5` brings it back.
+  Registry, the three ground run records, docs/ugv.md, docs/phone-walk.md, the nine READMEs and the project page (the
+  ground claim, and Next: a map for thin-wire fences, in all nine languages).
 - **Thin wire, 10 live patrols per model** on the steel-wire forest ([ground-v0.3, thin wire
   live](ml/runs/ground-v0.3#thin-wire-live)): ground-v0.3, with broken wires from conf 0.6, found 50 of 50 faults with
   no false alert; ground-v0.2 found 30 of 50, no false alert, and missed both broken wires in every patrol. It never

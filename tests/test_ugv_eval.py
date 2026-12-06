@@ -25,7 +25,7 @@ def log():
         if 58.0 <= x <= 62.0:
             s.append(["fallen_post", 0.55, 60.0, 1.9])       # counts: fallen posts from 0.5
         if 28.0 <= x <= 32.0:
-            s.append(["wire_break", 0.6, 30.0, 1.9])         # does not: broken wires from 0.7
+            s.append(["wire_break", 0.55, 30.0, 1.9])        # does not: broken wires from 0.6 (ground-v0.3)
         rows.append({"k": "event", "src": "step", "wall": x, "r": [x, 0.0], "s": s})
     rows += [{"k": "event", "src": "alert", "wall": 31.0, "id": 1, "class": "wire_break", "x": 31.0, "y": 1.9, "max_conf": 0.9},
              {"k": "event", "src": "alert", "wall": 61.0, "id": 2, "class": "fallen_post", "x": 60.4, "y": 1.9, "max_conf": 0.6},
@@ -65,7 +65,7 @@ def test_steps_near_each_fault_and_their_thresholds(result):
     f = {x["id"]: x for x in result["faults_in_view"]}
     assert f["F2"]["steps_in_view"] == 15                   # robot within 4 m of a fault 1.9 m off the route
     assert f["F2"]["steps_with_its_class"] == 9             # x 58-62: fallen posts from conf 0.5
-    assert f["F1"]["steps_with_its_class"] == 0             # 0.6 is below the broken wire's 0.7
+    assert f["F1"]["steps_with_its_class"] == 0             # 0.55 is below the broken wire's 0.6
     assert f["F3"]["steps_with_its_class"] == 0
 
 

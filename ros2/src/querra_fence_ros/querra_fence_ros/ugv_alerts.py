@@ -5,8 +5,10 @@ ground-v0.1 with offline, and the drone's alert_confirm logic, in metres.
 A sighting counts from conf 0.7, and fallen posts from 0.5 (class_conf): ground-v0.1 scores fallen posts lower than
 the other faults. On its held-out test forests, 0.7 kept 52% of the fallen posts and 0.5 kept 90%, with false fallen
 posts in 0.5% of the frames (validation forests: 62% and 86%, 0.3%). At 0.7 the first live patrols missed F3.
-ground-v0.2, the default since, scores them higher, but live at 0.7 it showed F3 in 5-6 steps where 5 are needed,
-so the rule stays.
+ground-v0.2 scores them higher, but live at 0.7 it showed F3 in 5-6 steps where 5 are needed, so the rule stays.
+ground-v0.3, the default since, also counts broken wires from 0.6: it learned thin wire and is a little less sure of
+broken wires (on thin steel wire one live alert came from 0.69); at 0.6 it found every fault on both fence looks, with
+no false alert.
 
 Why frames by distance: the robot drives at 0.8 m/s and its camera runs at 10 Hz, so consecutive frames are 8 cm
 apart. Counted directly, 5 of 8 frames would be 0.4 s, and a bush mistaken for a branch for half a second would
@@ -84,7 +86,7 @@ class UgvAlerts(Node):
     def __init__(self):
         super().__init__("ugv_alerts")
         p = lambda k, v: self.declare_parameter(k, v).value
-        class_conf = {k.strip(): float(v) for k, v in (kv.split("=") for kv in p("class_conf", "fallen_post=0.5").split(",") if "=" in kv)}
+        class_conf = {k.strip(): float(v) for k, v in (kv.split("=") for kv in p("class_conf", "fallen_post=0.5,wire_break=0.6").split(",") if "=" in kv)}
         self.c = LocalConfirmer(p("n", 5), p("m", 8), p("radius_m", 5.0), p("conf", 0.7), p("merge_m", 10.0), class_conf)
         self.step = p("step_m", 0.5)
         self.offset = p("fence_offset_m", 1.9)           # route to fence

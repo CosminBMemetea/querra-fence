@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 META = os.path.join(ROOT, "worlds", "forest_meta.json")
 ALERT_CLASS = {"wire_break": "wire_break", "post_down": "fallen_post", "branch_short": "branch"}
 ALERT_MATCH_M = 5.0
-STEP_CONF = {"fallen_post": 0.5}   # as ugv_alerts' class_conf; the other classes count from 0.7
+STEP_CONF = {"fallen_post": 0.5, "wire_break": 0.6}   # as ugv_alerts' default class_conf (ground-v0.3); the rest 0.7
 
 
 def pct(xs, q):
