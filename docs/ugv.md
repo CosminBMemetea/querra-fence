@@ -71,7 +71,7 @@ cd /ssd/querra/ros2 && ./ros.sh ugv tcp://<mac-ip>:5611            # Jetson: pat
 ./ros.sh ugv tcp://<mac-ip>:5611 pose:=slam slam:=localization     # repeat: patrol on the SLAM pose against that map
 ./ros.sh ugv tcp://<mac-ip>:5611 pose:=slam slam:=localization detect:=true   # ... and look for faults on the way
 python3 tools/ugv_eval.py --json                                   # Mac: score the patrols in the newest log
-tools/ugv_series.sh 10 mmx@<jetson-ip> detect:=true                # Mac: ten patrols from clean starts, each scored
+tools/ugv_series.sh 10 <user>@<jetson-ip> detect:=true                # Mac: ten patrols from clean starts, each scored
 UGV_FENCE_LOOK=steel ./ugv.sh headless                             # Mac: the same forest, its fence in steel wire
 ./ros.sh ugv tcp://<mac-ip>:5611 pose:=truth slam:=mapping map:=/ws/maps/forest-steel    # Jetson: teach its own map
 ```
@@ -89,7 +89,7 @@ UGV_FENCE_LOOK=steel ./ugv.sh headless                             # Mac: the sa
   were made, so a 2.5 mm wire 2 m away shows as the faint line a real camera records. On the M2 the simulation then
   runs at 0.94x real time (classic: 0.99x). The LiDAR barely sees such a wire, so the map taught on the classic fence
   does not fit it: teach one per look and pass the same `map:=` to the repeats, e.g.
-  `UGV_FENCE_LOOK=steel tools/ugv_series.sh 10 mmx@<jetson-ip> detect:=true map:=/ws/maps/forest-steel`. Without the
+  `UGV_FENCE_LOOK=steel tools/ugv_series.sh 10 <user>@<jetson-ip> detect:=true map:=/ws/maps/forest-steel`. Without the
   rods' line in the scan, neither of two teach runs closed its loop (ended 1.33 and 0.99 m off; the classic map
   0.02 m): the robot follows the taught route as closely (0.19 m at the 95th percentile), but its pose and its alerts
   sit 1–3 m from the world's.

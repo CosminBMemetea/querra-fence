@@ -51,7 +51,7 @@ Detalji: [Simulacija naspram stvarnosti](#simulacija-naspram-stvarnosti) i [ml/R
 
 ## Terenska upravljačka ploča
 
-Jetson pokreće web ploču na portu 8080 (`http://mmx-desktop.local:8080`) za mobitel na hotspotu ili laptop. Prikazuje
+Jetson pokreće web ploču na portu 8080 (`http://<jetson>.local:8080`) za mobitel na hotspotu ili laptop. Prikazuje
 obje kamere uživo, ciljeve radara LD2450 i GPS fix te pokreće i zaustavlja prikupljanje podataka s detektorom ograde
 v0.3. Radi bez interneta, na engleskom ili poljskom. Kod i arhitektura su u [`jetson/panel/`](jetson/panel/). Kartica
 radara ima toplinsku kartu zauzetosti koja blijedi (uklj./isklj. i Očisti), a kartica ROS 2 pokreće i zaustavlja ROS 2,

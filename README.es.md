@@ -52,7 +52,7 @@ Detalles: [Simulado frente a real](#simulado-frente-a-real) y [ml/README.md](ml/
 
 ## Panel de control de campo
 
-El Jetson ejecuta un panel web en el puerto 8080 (`http://mmx-desktop.local:8080`) para un teléfono en el hotspot o un
+El Jetson ejecuta un panel web en el puerto 8080 (`http://<jetson>.local:8080`) para un teléfono en el hotspot o un
 portátil. Muestra las dos cámaras en vivo, los objetivos del radar LD2450 y el fix GPS, e inicia y detiene la recogida
 de datos con el detector de cerca v0.3. Funciona sin conexión, en inglés o polaco. El código y la arquitectura están en
 [`jetson/panel/`](jetson/panel/). La tarjeta del radar tiene un mapa de calor de ocupación que se desvanece

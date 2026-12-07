@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **No Jetson addresses or user names in the repo any more:** the panel link is `http://<jetson>.local:8080`, the
+  examples use `<user>@<jetson-ip>`, the panel tests use neutral addresses, the ground-v0.1 series header is
+  redacted like the later ones, and `tools/ugv_series.sh` and `tools/ugv_slam_map.sh` take the Jetson as an argument
+  or from `QUERRA_JETSON` instead of a built-in address. `ros2/ros.sh` and `jetson/panel/patch_field_hub.py` find
+  querra-scout under the running user's home.
 - **ground-v0.3 is the ground robot's default** (`./ros.sh ugv … detect:=true`; [run record](ml/runs/ground-v0.3)),
   after 10 live patrols on each fence look: 50 of 50 faults with no false alert on the classic fence, as ground-v0.2,
   and 50 of 50 on thin steel wire, where ground-v0.2 found 30 of 50. `ugv.launch.py`'s two defaults move together:

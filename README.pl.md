@@ -52,7 +52,7 @@ Szczegóły: [Symulacja a rzeczywistość](#symulacja-a-rzeczywistość) i [ml/R
 
 ## Panel sterowania w terenie
 
-Jetson uruchamia panel webowy na porcie 8080 (`http://mmx-desktop.local:8080`) dla telefonu w hotspocie albo laptopa.
+Jetson uruchamia panel webowy na porcie 8080 (`http://<jetson>.local:8080`) dla telefonu w hotspocie albo laptopa.
 Pokazuje obraz na żywo z obu kamer, cele radaru LD2450 i fix GPS, a także uruchamia i zatrzymuje zbieranie danych
 z detektorem ogrodzenia v0.3. Działa offline, po angielsku lub po polsku. Kod i architektura są w
 [`jetson/panel/`](jetson/panel/). Karta radaru ma zanikającą mapę cieplną obecności (wł./wył. i Wyczyść), a karta ROS 2

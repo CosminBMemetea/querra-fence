@@ -2,14 +2,14 @@
 # The ground robot's SLAM map against the true forest. SLAM must be running on the Jetson
 # (./ros.sh ugv tcp://<mac>:5611 slam:=localization pose:=slam patrol:=false is enough; ./ugv.sh on the Mac).
 #
-#   tools/ugv_slam_map.sh [JETSON] [OUT_DIR]     JETSON = user@host (default mmx@192.168.1.163),
+#   tools/ugv_slam_map.sh [JETSON] [OUT_DIR]     JETSON = user@host (default: $QUERRA_JETSON),
 #                                               OUT_DIR default run/ugv/slam-map-<time>
 #
 # Copies ros2/grab_map.py to the Jetson, saves /map there (compressed), fetches it with the taught route, and draws
 # slam-map.svg and slam-map.png (tools/ugv_slam_map.py). Needs Gazebo's Python (numpy) and rsvg-convert.
 set -eu
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-J=${1:-mmx@192.168.1.163}
+J=${1:-${QUERRA_JETSON:?pass the Jetson as user@host, or set QUERRA_JETSON}}
 OUT=${2:-$ROOT/run/ugv/slam-map-$(date +%Y%m%d-%H%M%S)}
 K=(-i "$HOME/.ssh/querra_jetson_ed25519" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_querra" -o ConnectTimeout=10)
 mkdir -p "$OUT"

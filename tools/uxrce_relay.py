@@ -5,7 +5,7 @@ PX4 SITL's client sends to UXRCE_DDS_AG_IP, which is 127.0.0.1 by default. Rathe
 listens on 127.0.0.1:8888 on the Mac and forwards every datagram to AGENT:8888 (the micro-ROS agent in the Jetson's
 ROS 2 container), and the agent's replies back to the client. PX4 itself is not modified.
 
-    python3 tools/uxrce_relay.py 192.168.1.163          # or the Jetson's hostname, e.g. mmx-desktop.local
+    python3 tools/uxrce_relay.py <jetson-ip>             # or the Jetson's hostname, e.g. <jetson>.local
     python3 tools/uxrce_relay.py JETSON --port 8888 --listen 127.0.0.1
 
 Start it before or after PX4; the client keeps retrying until the agent answers. Ctrl+C stops it.

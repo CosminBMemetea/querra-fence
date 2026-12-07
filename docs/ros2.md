@@ -100,7 +100,7 @@ subscribes to raw images.
 
 ## Using it
 
-From the panel (`http://mmx-desktop.local:8080`, ROS 2 card): **Start ROS 2** or **Stop**, live node list and topic
+From the panel (`http://<jetson>.local:8080`, ROS 2 card): **Start ROS 2** or **Stop**, live node list and topic
 rates, **Record bag** for 10, 30 or 60 s with a list of bags and `.tar` downloads, the Foxglove address
 (`ws://localhost:8765` through an SSH tunnel, see below), and **Start ROS 2 at boot** (a user crontab line tagged `# querra-ros`, off by default).
 

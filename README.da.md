@@ -51,7 +51,7 @@ Detaljer: [Simuleret kontra virkelig](#simuleret-kontra-virkelig) og [ml/README.
 
 ## Feltkontrolpanel
 
-Jetsonen kører et webpanel på port 8080 (`http://mmx-desktop.local:8080`) til en telefon på hotspottet eller en
+Jetsonen kører et webpanel på port 8080 (`http://<jetson>.local:8080`) til en telefon på hotspottet eller en
 bærbar. Det viser begge kameraer live, LD2450-radarens mål og GPS-fixet, og det starter og stopper dataindsamlingen med
 hegnsdetektoren v0.3. Det virker offline, på engelsk eller polsk. Koden og arkitekturen ligger i
 [`jetson/panel/`](jetson/panel/). Radarkortet har et heatmap over tilstedeværelse, der falmer (til/fra og Ryd), og

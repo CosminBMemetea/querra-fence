@@ -38,7 +38,7 @@ lan_ip() { ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<NF;i++) if($i=="sr
 # Phase 2 detector: JetPack's TensorRT 10 + CUDA 12.6, querra_scout's YOLODetector and the engines, all read-only from
 # the host (nothing is copied to the root disk). /sim holds recorded Gazebo missions for the demo.
 # Host folders are mounted only when they exist: docker -v would otherwise create them empty and root-owned.
-L=/usr/lib/aarch64-linux-gnu Q=${QUERRA_SCOUT:-/home/mmx/querra-scout-20261107} SIM=/ssd/querra/sim
+L=/usr/lib/aarch64-linux-gnu Q=${QUERRA_SCOUT:-$HOME/querra-scout-20261107} SIM=/ssd/querra/sim
 DEFAULT_ENGINE=fence-yolo11n-v0.5-fp16.engine LIVE_ENGINE=fence-yolo11n-v0.5-fp16.engine   # model registry: ml/README.md
 TRT=(-e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_CAPABILITIES=all -e PYTHONPATH=/opt/querra_scout
      -e LD_LIBRARY_PATH=/usr/local/cuda-12.6/targets/aarch64-linux/lib:/usr/lib/aarch64-linux-gnu/nvidia)

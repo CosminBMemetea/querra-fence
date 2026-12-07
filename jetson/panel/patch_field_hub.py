@@ -1,6 +1,6 @@
 """field.sh / field-stop.sh: take the USB camera + GPS from the panel hub (127.0.0.1:5602) when it is running."""
 import pathlib, shutil, sys
-d = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/home/mmx/querra-scout-20261107')
+d = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path.home() / 'querra-scout-20261107')
 texts = {}
 def sub(name, old, new):
     s = texts.setdefault(name, (d/name).read_text())
@@ -21,7 +21,7 @@ sub('field-stop.sh', 'pkill -INT -f "^python3 -s jetson-launch.py run --source u
     f"P='{P}'\npkill -INT -f \"$P\"\nfor _ in $(seq 1 30); do pgrep -f \"$P\" >/dev/null || break; sleep 1; done\npkill -f \"$P\" 2>/dev/null")
 for name in texts:
     b = d/(name + '.bak-20261119-hub')
-    if str(d).startswith('/home/mmx') and not b.exists(): shutil.copy2(d/name, b)
+    if str(d).startswith(str(pathlib.Path.home())) and not b.exists(): shutil.copy2(d/name, b)
 for name, s in texts.items():
     (d/name).write_text(s)
 print('patched', list(texts))

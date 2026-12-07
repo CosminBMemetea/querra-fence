@@ -52,7 +52,7 @@ Detalii: [Simulare versus realitate](#simulare-versus-realitate) și [ml/README.
 
 ## Panoul de control de teren
 
-Jetson-ul rulează un panou web pe portul 8080 (`http://mmx-desktop.local:8080`) pentru un telefon pe hotspot sau un
+Jetson-ul rulează un panou web pe portul 8080 (`http://<jetson>.local:8080`) pentru un telefon pe hotspot sau un
 laptop. Arată live ambele camere, țintele radarului LD2450 și fix-ul GPS și pornește și oprește colectarea de date cu
 detectorul de gard v0.3. Merge offline, în engleză sau poloneză. Codul și arhitectura sunt în
 [`jetson/panel/`](jetson/panel/). Cardul radarului are o hartă termică de ocupare care se estompează (pornit/oprit și

@@ -49,7 +49,7 @@ Details: [Simulated versus real](#simulated-versus-real) and [ml/README.md](ml/R
 
 ## Field control panel
 
-The Jetson runs a web dashboard on port 8080 (`http://mmx-desktop.local:8080`) for a phone on the hotspot or a laptop.
+The Jetson runs a web dashboard on port 8080 (`http://<jetson>.local:8080`) for a phone on the hotspot or a laptop.
 It shows both cameras live, the LD2450 radar targets and the GPS fix, and starts and stops data collection with the
 v0.3 fence detector. It works offline, in English or Polish. Code and architecture are in
 [`jetson/panel/`](jetson/panel/). The radar card has a decaying occupancy heatmap (on/off and Clear), and the ROS 2 card

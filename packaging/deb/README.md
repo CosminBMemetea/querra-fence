@@ -2,7 +2,7 @@
 
 `querra-fence-panel_<version>_arm64.deb` puts a **Querra Fence** app in the Jetson's GNOME dock (Ubuntu 22.04 /
 JetPack 6). One click opens the panel in its own app window; if the panel is not running, the launcher starts it first
-through the panel's `restart.sh` (as `mmx`, from `~/querra-scout-20261107/panel`), which also clears a hung panel.
+through the panel's `restart.sh` (as the panel's user, from `~/querra-scout-20261107/panel`), which also clears a hung panel.
 A panel started this way lives in the desktop session; the `# querra-panel` crontab line stays the normal start at boot.
 
 | File | Purpose |
@@ -11,8 +11,8 @@ A panel started this way lives in the desktop session; the `# querra-panel` cron
 | `/usr/share/applications/querra-fence.desktop` | the launcher, `StartupWMClass=QuerraFence` so the window groups under the dock icon; right-click actions **ROS 2 demo (sim + detector)** and **Foxglove connection info** |
 | `/usr/share/icons/hicolor/{scalable,48x48,64x64,128x128,256x256,512x512}/apps/querra-fence.{svg,png}` | icon (PNGs pre-rendered in `icons/` from the SVG) |
 
-`postinst` refreshes the desktop database and icon cache and, on the first install only, adds the launcher to `mmx`'s
-GNOME favourites when a desktop session is running (otherwise: Activities → search "Querra Fence" → right-click → Add to
+`postinst` refreshes the desktop database and icon cache and, on the first install only, adds the launcher to the panel
+user's GNOME favourites when a desktop session is running (otherwise: Activities → search "Querra Fence" → right-click → Add to
 Favorites); upgrades keep the dock as the user left it. `prerm`
 removes it from the favourites. Field-mode autostart, the panel's own files and the radar serial port are not touched.
 

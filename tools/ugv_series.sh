@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs N ground-robot repeat patrols in a row, unattended, and scores each one (the 9-of-10 goal in docs/ugv.md).
 #
-#   tools/ugv_series.sh [N] [JETSON] [LAUNCH ARGS]   N patrols (default 8), JETSON = user@host (default mmx@192.168.1.163)
-#   tools/ugv_series.sh 10 mmx@192.168.1.163 detect:=true   ... with the fence detector and alerts on the Jetson
+#   tools/ugv_series.sh [N] [JETSON] [LAUNCH ARGS]   N patrols (default 8), JETSON = user@host (default: $QUERRA_JETSON)
+#   tools/ugv_series.sh 10 <user>@<jetson-ip> detect:=true   ... with the fence detector and alerts on the Jetson
 #
 # Each patrol starts clean: a fresh simulation on the Mac (./ugv.sh headless, at low CPU priority) and a fresh ROS 2
 # launch on the Jetson that localises against the saved map and follows the taught route (slam:=localization
@@ -17,7 +17,7 @@
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 N=${1:-8}
-J=${2:-mmx@192.168.1.163}
+J=${2:-${QUERRA_JETSON:?pass the Jetson as user@host, or set QUERRA_JETSON}}
 EXTRA="${*:3}"
 SSH=(ssh -i "$HOME/.ssh/querra_jetson_ed25519" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_querra" -o ConnectTimeout=10 ${JETSON_SSH_OPTS:-})
 IP=${MAC_IP:-$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1)}

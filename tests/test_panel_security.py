@@ -66,7 +66,7 @@ def own_page(port, **extra):
 
 # --- the checks on their own ---
 
-@pytest.mark.parametrize("host", ["192.168.1.163:8080", "100.117.87.32", "[::1]:8080", "::1", "localhost:8080",
+@pytest.mark.parametrize("host", ["192.168.1.50:8080", "100.64.0.7", "[::1]:8080", "::1", "localhost:8080",
                                   ME + ":8080", ME + ".local:8080", ME + ".tail1234.ts.net", "FENCE.example.", None, ""])
 def test_hosts_a_browser_uses_for_the_panel(host):
     with mock.patch.dict(panel.CFG, {"allowed_hosts": ["fence.example"]}):
@@ -80,12 +80,12 @@ def test_other_names_are_refused(host):
 
 
 def test_origin_must_be_the_panel_itself():
-    assert panel.origin_allowed(None, "192.168.1.163:8080")                        # curl, the launcher
-    assert panel.origin_allowed("http://192.168.1.163:8080", "192.168.1.163:8080")
-    assert not panel.origin_allowed("http://evil.example", "192.168.1.163:8080")
-    assert not panel.origin_allowed("http://192.168.1.163:9999", "192.168.1.163:8080")
-    assert not panel.origin_allowed("null", "192.168.1.163:8080")                  # sandboxed iframe, file://
-    assert not panel.origin_allowed("http://192.168.1.163:8080", None)
+    assert panel.origin_allowed(None, "192.168.1.50:8080")                        # curl, the launcher
+    assert panel.origin_allowed("http://192.168.1.50:8080", "192.168.1.50:8080")
+    assert not panel.origin_allowed("http://evil.example", "192.168.1.50:8080")
+    assert not panel.origin_allowed("http://192.168.1.50:9999", "192.168.1.50:8080")
+    assert not panel.origin_allowed("null", "192.168.1.50:8080")                  # sandboxed iframe, file://
+    assert not panel.origin_allowed("http://192.168.1.50:8080", None)
 
 
 # --- the running handler, PIN off (the default) ---

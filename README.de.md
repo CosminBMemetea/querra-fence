@@ -52,7 +52,7 @@ Details: [Simulation und Wirklichkeit](#simulation-und-wirklichkeit) und [ml/REA
 
 ## Feld-Steuerpanel
 
-Der Jetson betreibt ein Web-Dashboard auf Port 8080 (`http://mmx-desktop.local:8080`) für ein Handy im Hotspot oder
+Der Jetson betreibt ein Web-Dashboard auf Port 8080 (`http://<jetson>.local:8080`) für ein Handy im Hotspot oder
 einen Laptop. Es zeigt beide Kameras live, die Ziele des LD2450-Radars und den GPS-Fix und startet und stoppt die
 Datenerfassung mit dem Zaundetektor v0.3. Es funktioniert offline, auf Englisch oder Polnisch. Code und Architektur
 liegen in [`jetson/panel/`](jetson/panel/). Die Radarkarte hat eine abklingende Belegungs-Heatmap (an/aus und Löschen),

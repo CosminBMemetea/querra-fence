@@ -1,7 +1,7 @@
 # Jetson integration (querra-scout)
 
 The detector runs inside **querra-scout**, the camera and GPS recorder on the Jetson
-(`/home/mmx/querra-scout-20261107`). That code is **not** in this repository. This page describes what was added
+(`~/querra-scout-20261107`). That code is **not** in this repository. This page describes what was added
 there, so the two halves can be followed together.
 
 ## Simulation in the loop
@@ -59,7 +59,7 @@ the synthetic set.
 
 ## Field control panel
 
-`http://mmx-desktop.local:8080` (or the Jetson's IP) is the field dashboard, in English or Polish. It shows both
+`http://<jetson>.local:8080` (or the Jetson's IP) is the field dashboard, in English or Polish. It shows both
 cameras live, the LD2450 radar targets and the GPS fix, and starts and stops data collection. It also switches start at
 boot, the Vision demo and the detector engine, lists runs with downloads and confirmed alerts with map links, and offers
 a safe shutdown. The panel is the only owner of the cameras. Field mode reads the USB camera and the gpsd fix from it
