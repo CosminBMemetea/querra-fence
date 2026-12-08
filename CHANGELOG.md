@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Labelling: `branch` means any vegetation on the fence** ([docs/labelling.md](docs/labelling.md#what-to-box)): a
+  branch, bush, tall grass or weed touching a wire or within about 10 cm of it, one box per contact spot, since
+  that is what drains a real fence. Trees and bushes away from the wires get no box. The class keeps its name until
+  the next training renames it `vegetation`.
 - **Teach runs can drive past the start:** `ugv.launch.py teach_overlap:=<m>` (with `slam:=mapping`) drives that far
   past the start of the closed route, so the loop closes while the robot still moves over the start; the saved route
   is cut back to one lap. Off by default (0). On the steel-wire forest the loop otherwise closes only after the robot

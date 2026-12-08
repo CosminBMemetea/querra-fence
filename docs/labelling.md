@@ -85,7 +85,8 @@ The strip under the title shows every frame: green reviewed, grey skipped, dark 
 
 ## What to box
 
-The same rules as the simulator's labels (`tools/make_ground_dataset.py`), so real and simulated scores compare:
+The same rules as the simulator's labels (`tools/make_ground_dataset.py`), so real and simulated scores compare, with
+one exception (`branch`, below):
 
 | Class | The box |
 |---|---|
@@ -93,8 +94,15 @@ The same rules as the simulator's labels (`tools/make_ground_dataset.py`), so re
 | `wire` | the wires of one span between two posts, all strands in one box, from post to post or to the image edge |
 | `wire_break` | the broken strand of a span: its hanging or fallen pieces, one box per span. The span's other strands stay in its `wire` box |
 | `fallen_post` | a post leaning more than about 15–20° or lying down: the whole post |
-| `branch` | a branch touching or lying on the wires: the whole branch |
+| `branch` | **vegetation on the fence:** any branch, bush, tall grass or weed touching a wire or within about a hand's width (10 cm) of it. A fallen branch: the whole branch. A bush or grass: the part around the contact, at most about 1 m wide; one box per contact spot |
 | `cow`, `sheep` | each animal |
+
+- **Why vegetation counts:** plants touching a wire leak the fence's current to the ground, and grass on the bottom
+  wire is the most common cause of a weak fence. Trees and bushes that do not reach a wire get no box: in a reviewed
+  frame they teach the models what is *not* a fault (or a cow).
+- **The name stays `branch` for now:** the models, the simulator and the scores use it. The simulator only makes
+  branches, so real `branch` boxes cover more than simulated ones; the class becomes `vegetation` with the next
+  training.
 
 - Box the visible part only. Leave out an object more than half hidden, or smaller than about 1% of the frame's width.
 - Leave out fence parts farther than about 12 m: the simulator does not label them, so no model was asked to find them.
