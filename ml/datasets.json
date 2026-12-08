@@ -907,8 +907,8 @@
    "source": "own flight on 2026-12-08, video subtitles on (GPS and height per frame in the .SRT files)",
    "weather": "07:54-07:58 UTC, from the METAR reports at 07:30 and 08:00 UTC of the nearest airport (about 10 km away): -1 C, dew point -3 C (humidity about 86%), wind from 190-220 degrees at 9-12 kt (4.6-6.2 m/s), no gusts reported; visibility 7 km to over 10 km; overcast at about 670 m (2,200 ft) with patches down to 240 m; pressure 1028-1030 hPa. In the footage: hoar frost on the grass, flat light, no shadows.",
    "license": "own footage; it and its GPS stay out of git (~/querra-data/real/20261208-mini4pro-first)",
-   "command": "~/.querra-train-venv/bin/python tools/label_drafts.py draft <DJI_..._000N_D.MP4> --model ~/querra-data/models/ground-yolo11n-v0.3.pt --every 2 --out ~/querra-data/real/20261208-mini4pro-first/label-000N",
-   "size": "2.0 GB (2 MP4 with LRF and SRT, 3 JPG); 83 frames drafted (45 + 38)",
+   "command": "~/.querra-train-venv/bin/python tools/label_drafts.py draft <DJI_..._000N_D.MP4> --model ~/querra-data/models/ground-yolo11n-v0.3.pt --every 2 --out ~/querra-data/real/20261208-mini4pro-first/label-000N; the fault windows every 0.5 s with --start/--end into label-000N-faults; then, before any frame was reviewed, every draft redrawn as posts only: patrolbox.py draft <video> --out <set> --model ~/querra-data/models/yolov8s-worldv2.pt --prompts 'post=fence post|white post|white pole|concrete post|wooden post|pole' --world-conf 0.03 --min-h 0.06 (PatrolBox 0.3.0; ground-v0.3's post boxes were mostly off the posts and its wire boxes on the horizon). No fault class is drafted, so the labels lean toward no fault model.",
+   "size": "2.0 GB (2 MP4 with LRF and SRT, 3 JPG); 177 frames drafted: 45 + 38 every 2 s, and 66 (0004, 0:50.25-1:23) + 28 (0005, 0:00.25-0:14) every 0.5 s in the fault windows",
    "files_sha256": {
     "DJI_20261208095514_0004_D.MP4": "c47b172f21de4c5f01c0511952baba6d66672ffc1cde205a5240ba331d52b12b",
     "DJI_20261208095514_0004_D.SRT": "56cd3cd6b18bb0e8aef2e3a509a4ed81fd56cb47c369d86e487a043218d94dcf",

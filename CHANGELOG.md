@@ -26,7 +26,9 @@
   fault times, model-v0.5 and ground-v0.3 miss every real fault (fallen posts in view for 28.7 s, vegetation at 1:20)
   and raise no false alert, because neither outputs a fault class on it; model-v0.5 boxes 'cow' on bushes in 95% of
   frames. Flown 3-9 m up with the gimbal 11 degrees down, not `docs/drone-video.md`'s 12 m and 55 degrees, so not
-  yet a fair test of the drone model. 83 frames are drafted for labelling (`tools/label_drafts.py`).
+  yet a fair test of the drone model. 177 frames are drafted for labelling: 83 every 2 s and 94 every 0.5 s in the
+  fault windows. Their drafts are posts only, from YOLO-World (PatrolBox 0.3.0, `--min-h 0.06` against poles on the
+  horizon): ground-v0.3's post boxes were mostly off the posts and its wire boxes on the horizon.
 - **No Jetson addresses or user names in the repo any more:** the panel link is `http://<jetson>.local:8080`, the
   examples use `<user>@<jetson-ip>`, the panel tests use neutral addresses, the ground-v0.1 series header is
   redacted like the later ones, and `tools/ugv_series.sh` and `tools/ugv_slam_map.sh` take the Jetson as an argument
