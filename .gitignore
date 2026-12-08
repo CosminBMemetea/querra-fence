@@ -24,3 +24,4 @@ worlds/forest.sdf
 worlds/forest_meta.json
 models/forest_ground/
 models/querra_ugv/
+packaging/mac/dist/

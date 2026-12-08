@@ -53,6 +53,10 @@ python3 tools/label_drafts.py serve ~/querra-data/real/IMG_1234
 The page opens at `http://127.0.0.1:8765`. It runs on the Mac only, needs no internet and no extra packages, and saves
 each frame the moment you press Enter. Stop any time; it starts again where you left.
 
+Without a terminal: the **Querra Label** app (`packaging/mac/build.sh --install`, then Launchpad or Spotlight) lists
+the sets under `~/querra-data/real`, opens the one you pick and stops when you click Stop
+([packaging/mac](../packaging/mac/README.md)).
+
 ![The review page: the drafts of a frame of the simulated walk](img/labelling.png)
 
 For each frame:
