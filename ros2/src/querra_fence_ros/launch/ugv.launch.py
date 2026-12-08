@@ -11,6 +11,7 @@
   map:=/ws/maps/forest         slam_toolbox's serialized map (/ws is /ssd/querra/ros2 on the Jetson)
   patrol:=true                 drive the taught route around the enclosure as soon as it arrives
   speed:=0.8                   patrol speed, m/s
+  idle_stop:=600               seconds without data from the relay after which the run stops itself (0: never)
   teach_overlap:=0             with slam:=mapping, metres to drive past the start of the loop, so the loop closes
                                while the robot moves (the saved route keeps one lap)
   detect:=false                true: the fence detector on the side camera (TensorRT, engine:=, ground-v0.3 by
@@ -32,7 +33,7 @@ bridge is read-only: no publishing, no parameters, no services.
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, Shutdown
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
@@ -56,6 +57,7 @@ def generate_launch_description():
         DeclareLaunchArgument("patrol", default_value="true"),
         DeclareLaunchArgument("speed", default_value="0.8"),
         DeclareLaunchArgument("teach_overlap", default_value="0.0"),
+        DeclareLaunchArgument("idle_stop", default_value="600.0"),
         DeclareLaunchArgument("foxglove", default_value="true"),
         DeclareLaunchArgument("foxglove_address", default_value="127.0.0.1",
                               description="127.0.0.1: only through an SSH tunnel; 0.0.0.0: every network (no password)"),
@@ -74,7 +76,9 @@ def generate_launch_description():
                                             "/ugv/patrol/target", "/ugv/cmd_vel", "/ugv/odom_map",
                                             "/detections/image"]}]),
         Node(package="querra_fence_ros", executable="ugv_bridge", name="ugv_bridge",
-             parameters=[{"source": LaunchConfiguration("source"), "slam": slam_on}], output="screen"),
+             parameters=[{"source": LaunchConfiguration("source"), "slam": slam_on,
+                          "idle_stop_s": PythonExpression(["float('", LaunchConfiguration("idle_stop"), "')"])}],
+             output="screen", on_exit=Shutdown(reason="ugv_bridge stopped: no data from the robot")),
         Node(package="pointcloud_to_laserscan", executable="pointcloud_to_laserscan_node", name="ugv_scan",
              remappings=[("cloud_in", "/ugv/lidar/points"), ("scan", "/ugv/scan")],
              parameters=[{"target_frame": "ugv_base_link", "transform_tolerance": 0.05,

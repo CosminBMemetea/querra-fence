@@ -76,6 +76,10 @@ UGV_FENCE_LOOK=steel ./ugv.sh headless                             # Mac: the sa
 ./ros.sh ugv tcp://<mac-ip>:5611 pose:=truth slam:=mapping map:=/ws/maps/forest-steel    # Jetson: teach its own map
 ```
 
+- **Unattended runs:** a series needs the Mac awake: on power, lid open (`tools/ugv_series.sh` holds off idle sleep,
+  but a closed lid sleeps the Mac). A patrol during which the simulation stopped for more than 30 s is reported as
+  "the Mac slept", not scored, and ends the series. On the Jetson, a run that has had no data from the Mac for 10
+  minutes stops itself (`idle_stop:=600`, 0 = never), so a run left behind does not keep the Jetson busy.
 - **Fault alerts** (`detect:=true`): the ground-view detector ground-v0.3 runs on the side camera (TensorRT on the
   Jetson's GPU) and `ugv_alerts` confirms a fault when 5 of 8 frames taken 0.5 m of travel apart see it at the same
   spot on the fence (fallen posts from conf 0.5, broken wires from 0.6, branches from 0.7; `class_conf:=` sets them

@@ -14,6 +14,9 @@
 # e.g. map:=/ws/maps/forest-steel.
 # Over Tailscale (the Jetson away from the Mac's network): MAC_IP=<the Mac's Tailscale IP> is the address the Jetson
 # connects back to, and JETSON_SSH_OPTS="-o HostKeyAlias=<its LAN address>" checks the Jetson's key under its LAN entry.
+# Keep the Mac on power with the lid open: the script holds off idle sleep, but a closed lid still sleeps the Mac.
+# A patrol during which the simulation stopped for more than 30 s (the Mac slept) is reported as such, not scored,
+# and ends the series.
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 N=${1:-8}
@@ -24,6 +27,7 @@ IP=${MAC_IP:-$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1)}
 OUT="$ROOT/run/ugv/series-$(date +%Y%m%d-%H%M%S).txt"
 mkdir -p "$ROOT/run/ugv"
 cd "$ROOT" || exit 1
+command -v caffeinate >/dev/null && { caffeinate -i -s -w $$ & }    # no idle sleep while the series runs
 
 cleanup() { "${SSH[@]}" "$J" 'cd /ssd/querra/ros2 && ./ros.sh stop' >/dev/null 2>&1; ./ugv.sh stop >/dev/null 2>&1; }
 trap 'echo; echo "stopping"; cleanup; exit 1' INT TERM
@@ -50,8 +54,18 @@ for i in $(seq 1 "$N"); do
       || echo "#$i: the taught map was not saved to $m" | tee -a "$OUT" ;;
   esac
   python3 tools/ugv_eval.py "$dir" --json > "$dir/eval.txt" 2>&1
-  line=$(python3 - "$dir/summary.json" <<'PY'
+  line=$(python3 - "$dir/summary.json" "$dir/log.jsonl" <<'PY'
 import json, sys
+walls = []                                     # the simulation's own clock: truth samples come ~4.5 times a second
+try:
+    for l in open(sys.argv[2]):
+        if '"k":"truth"' in l:
+            walls.append(json.loads(l)["wall"])
+except (OSError, ValueError):
+    pass
+frozen = sum(b - a for a, b in zip(walls, walls[1:]) if b - a > 30)
+if frozen:
+    print("the Mac slept: the simulation stopped for %.0f s in all, not scored" % frozen); sys.exit()
 try:
     p = json.load(open(sys.argv[1]))["patrols"][-1]
 except (OSError, ValueError, IndexError, KeyError):
@@ -69,6 +83,10 @@ PY
 )
   case "$line" in done*) ok=$((ok + 1)) ;; esac
   echo "#$i $(basename "$dir"): $line" | tee -a "$OUT"
+  case "$line" in "the Mac slept"*)
+    echo "stopping the series after $i of $N: the Mac slept (keep it on power with the lid open)" | tee -a "$OUT"
+    N=$((i - 1)); break ;;
+  esac
 done
 cleanup
 echo "completed the loop in $ok of $N patrols" | tee -a "$OUT"

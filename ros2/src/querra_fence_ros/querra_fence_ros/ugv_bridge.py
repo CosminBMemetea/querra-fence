@@ -30,8 +30,10 @@ In:  /ugv/cmd_vel (geometry_msgs/Twist), /ugv/reset (std_msgs/Empty: back to the
      /ugv/patrol/status (forwarded to the relay's log, so a patrol can be scored from one file), and
      /ugv/alerts/event (ugv_alerts' confirmed faults, forwarded the same way).
 Also /ugv/origin (NavSatFix, latched): the world frame's latitude/longitude origin, for ugv_alerts.
+idle_stop_s (default 600, 0 = off): with no message from the relay for that long (the Mac asleep, the simulation
+stopped, the link gone), the bridge exits and the launch with it, so a forgotten run does not keep the Jetson busy.
 """
-import array, json, math, socket, struct, threading, time
+import array, json, math, os, socket, struct, sys, threading, time
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -69,6 +71,8 @@ class UgvBridge(Node):
         self.source = self.declare_parameter("source", "tcp://127.0.0.1:5611").value
         self.trail_step = float(self.declare_parameter("trail_step_m", 0.5).value)
         self.slam = bool(self.declare_parameter("slam", False).value)
+        self.idle_stop = float(self.declare_parameter("idle_stop_s", 600.0).value)
+        self.t_msg = time.monotonic()                        # the last message from the relay (or the start)
         p = lambda t, T, q=10: self.create_publisher(T, t, q)
         self.pub = {
             "cloud": p("/ugv/lidar/points", PointCloud2, qos_profile_sensor_data), "imu": p("/ugv/imu", Imu, 50),
@@ -102,6 +106,17 @@ class UgvBridge(Node):
             self.tf_listener = TransformListener(self.tf_buffer, self, spin_thread=True)
             self.create_timer(0.05, self.slam_pose)
         threading.Thread(target=self.loop, daemon=True).start()
+        if self.idle_stop > 0:
+            self.create_timer(10.0, self.check_idle)
+
+    def check_idle(self):
+        idle = time.monotonic() - self.t_msg
+        if idle > self.idle_stop:
+            self.get_logger().error(f"nothing from the robot at {self.source} for {idle:.0f} s "
+                                    f"(idle_stop_s {self.idle_stop:.0f}): stopping this ROS run")
+            sys.stdout.flush(); sys.stderr.flush()
+            os._exit(3)      # rclpy.shutdown() from a timer callback leaves Humble's spin waiting; the launch's
+                             # on_exit=Shutdown sees this exit and stops every node
 
     def slam_pose(self):
         """The SLAM pose in the world frame: TF ugv_map -> ugv_base_link through SLAM's ugv_slam_map -> ugv_odom."""
@@ -172,6 +187,7 @@ class UgvBridge(Node):
                     hl, pl = struct.unpack(">II", hdr[5:13])
                     h = json.loads(f.read(hl))
                     payload = f.read(pl) if pl else b""
+                    self.t_msg = time.monotonic()
                     try:
                         self.dispatch(kind, h, payload)
                     except Exception as e:                   # one bad message must not kill the link

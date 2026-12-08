@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Unattended ground-robot runs survive a sleeping Mac better:** `tools/ugv_series.sh` holds off idle sleep, reports
+  a patrol during which the simulation stopped for more than 30 s as "the Mac slept" (not scored) and ends the
+  series there; on the Jetson, `ugv_bridge` stops the whole run after 10 minutes without data from the relay
+  (`idle_stop:=600`, 0 = never). On 2026-12-08 a sleeping Mac cost 6 of 10 steel patrols and left a run going on the
+  Jetson for 3 hours.
 - **Labelling: `branch` means any vegetation on the fence** ([docs/labelling.md](docs/labelling.md#what-to-box)): a
   branch, bush, tall grass or weed touching a wire or within about 10 cm of it, one box per contact spot, since
   that is what drains a real fence. Trees and bushes away from the wires get no box. The class keeps its name until
