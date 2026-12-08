@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The first real fence footage** (the owner's DJI Mini 4 Pro, 2026-12-08: two videos of a polywire fence;
+  dataset `mini4pro_20261208` in `ml/datasets.json`, the footage and its GPS kept out of git). Against the owner's
+  fault times, model-v0.5 and ground-v0.3 miss every real fault (fallen posts in view for 28.7 s, vegetation at 1:20)
+  and raise no false alert, because neither outputs a fault class on it; model-v0.5 boxes 'cow' on bushes in 95% of
+  frames. Flown 3-9 m up with the gimbal 11 degrees down, not `docs/drone-video.md`'s 12 m and 55 degrees, so not
+  yet a fair test of the drone model. 83 frames are drafted for labelling (`tools/label_drafts.py`).
 - **No Jetson addresses or user names in the repo any more:** the panel link is `http://<jetson>.local:8080`, the
   examples use `<user>@<jetson-ip>`, the panel tests use neutral addresses, the ground-v0.1 series header is
   redacted like the later ones, and `tools/ugv_series.sh` and `tools/ugv_slam_map.sh` take the Jetson as an argument
