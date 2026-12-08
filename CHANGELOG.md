@@ -2,10 +2,9 @@
 
 ## Unreleased
 
-- **Querra Label, the labelling page as a Mac app** (`packaging/mac/build.sh --install`): lists the sets under
-  `~/querra-data/real` with their frame and reviewed counts, starts `label_drafts.py serve` on a free port (not
-  Foxglove's 8765), opens the browser and stops the server on Stop. It carries its own copy of the page, so it works
-  without the repo; drafting and scoring still run from the repo.
+- **The labelling page as a Mac app, in its own repo:** [PatrolBox](https://github.com/CosminBMemetea/patrolbox), a
+  general tool for labelling drone and ground-robot frames (classes from each set's `data.yaml`, so the sets made
+  here work as they are). It replaces the short-lived `packaging/mac` app; `tools/label_drafts.py` stays as it is.
 - **`tools/ugv_series.sh` keeps a teach run's map:** with `slam:=mapping` it waits until the map and route files are
   saved (ugv_patrol saves them 10 s after "done") before it stops ROS. It used to stop ROS first, so a teach run
   through it saved nothing.
