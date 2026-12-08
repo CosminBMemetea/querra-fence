@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **`tools/ugv_series.sh` keeps a teach run's map:** with `slam:=mapping` it waits until the map and route files are
+  saved (ugv_patrol saves them 10 s after "done") before it stops ROS. It used to stop ROS first, so a teach run
+  through it saved nothing.
 - **The first real fence footage** (the owner's DJI Mini 4 Pro, 2026-12-08: two videos of a polywire fence;
   dataset `mini4pro_20261208` in `ml/datasets.json`, the footage and its GPS kept out of git). Against the owner's
   fault times, model-v0.5 and ground-v0.3 miss every real fault (fallen posts in view for 28.7 s, vegetation at 1:20)

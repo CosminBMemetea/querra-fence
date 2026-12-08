@@ -43,6 +43,12 @@ for i in $(seq 1 "$N"); do
   end=$(( $(date +%s) + 1500 ))
   until grep '"src":"patrol"' "$dir/log.jsonl" 2>/dev/null | tail -1 | grep -qE '"state":"(done|blocked|stopped)"' \
         || [ "$(date +%s)" -gt "$end" ]; do sleep 5; done
+  case " $EXTRA " in *" slam:=mapping "*)    # teach: ugv_patrol saves the map and route 10 s after "done"; wait for both
+    m=$(printf '%s\n' $EXTRA | sed -n 's|^map:=/ws/|/ssd/querra/ros2/|p' | tail -1); m=${m:-/ssd/querra/ros2/maps/forest}
+    "${SSH[@]}" "$J" "for _ in \$(seq 1 45); do [ -n \"\$(find $m.route.json $m.posegraph -newermt '3 minutes ago' \
+        2>/dev/null | sed -n 2p)\" ] && sleep 3 && exit 0; sleep 2; done; exit 1" \
+      || echo "#$i: the taught map was not saved to $m" | tee -a "$OUT" ;;
+  esac
   python3 tools/ugv_eval.py "$dir" --json > "$dir/eval.txt" 2>&1
   line=$(python3 - "$dir/summary.json" <<'PY'
 import json, sys
