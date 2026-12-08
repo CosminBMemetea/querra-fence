@@ -11,6 +11,8 @@
   map:=/ws/maps/forest         slam_toolbox's serialized map (/ws is /ssd/querra/ros2 on the Jetson)
   patrol:=true                 drive the taught route around the enclosure as soon as it arrives
   speed:=0.8                   patrol speed, m/s
+  teach_overlap:=0             with slam:=mapping, metres to drive past the start of the loop, so the loop closes
+                               while the robot moves (the saved route keeps one lap)
   detect:=false                true: the fence detector on the side camera (TensorRT, engine:=, ground-v0.3 by
                                default) and ugv_alerts, which confirms faults 5 of 8 frames 0.5 m apart and logs
                                them on the Mac for tools/ugv_eval.py
@@ -53,6 +55,7 @@ def generate_launch_description():
         DeclareLaunchArgument("map", default_value="/ws/maps/forest", description="slam_toolbox serialized map (no extension)"),
         DeclareLaunchArgument("patrol", default_value="true"),
         DeclareLaunchArgument("speed", default_value="0.8"),
+        DeclareLaunchArgument("teach_overlap", default_value="0.0"),
         DeclareLaunchArgument("foxglove", default_value="true"),
         DeclareLaunchArgument("foxglove_address", default_value="127.0.0.1",
                               description="127.0.0.1: only through an SSH tunnel; 0.0.0.0: every network (no password)"),
@@ -89,7 +92,9 @@ def generate_launch_description():
              output="screen"),
         Node(package="querra_fence_ros", executable="ugv_patrol", name="ugv_patrol", condition=IfCondition(LaunchConfiguration("patrol")),
              parameters=[{"pose_topic": pose_topic, "speed": LaunchConfiguration("speed"), "save_map": save_map,
-                          "save_route": save_route, "route_file": route_file}], output="screen"),
+                          "save_route": save_route, "route_file": route_file,
+                          "teach_overlap_m": PythonExpression(["float('", LaunchConfiguration("teach_overlap"), "')"])}],
+             output="screen"),   # float(): "20" would reach the node as an integer and stop it
         Node(package="querra_fence_ros", executable="detector", name="fence_detector", condition=IfCondition(LaunchConfiguration("detect")),
              parameters=[{"engine": LaunchConfiguration("engine"), "image": "/ugv/camera/image_raw/compressed", "conf": 0.35}],
              output="screen"),

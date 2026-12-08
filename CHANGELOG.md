@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Teach runs can drive past the start:** `ugv.launch.py teach_overlap:=<m>` (with `slam:=mapping`) drives that far
+  past the start of the closed route, so the loop closes while the robot still moves over the start; the saved route
+  is cut back to one lap. Off by default (0). On the steel-wire forest the loop otherwise closes only after the robot
+  stops, too late for the saved map; the first 20 m test is running.
 - **The labelling page as a Mac app, in its own repo:** [PatrolBox](https://github.com/CosminBMemetea/patrolbox), a
   general tool for labelling drone and ground-robot frames (classes from each set's `data.yaml`, so the sets made
   here work as they are). It replaces the short-lived `packaging/mac` app; `tools/label_drafts.py` stays as it is.

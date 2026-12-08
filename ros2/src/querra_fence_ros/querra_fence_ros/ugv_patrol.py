@@ -14,7 +14,9 @@
 - Teach (save_map, save_route): 10 s after the patrol is done, ask slam_toolbox to save its map, and save the route
   as the map sees it: the teach run's pose graph after optimisation (slam_toolbox's graph markers, in the world frame
   through the static ugv_map -> ugv_slam_map). The wait lets a loop closure that lands as the robot reaches the start
-  into both.
+  into both. teach_overlap_m > 0 drives that far past the start of a closed route, so the loop closes while the robot
+  still moves over the start (on thin wire it otherwise lands only after the robot stops); the saved route is cut
+  back to one lap.
 - Repeat (route_file): follow that saved route instead of /ugv/route. The route and the SLAM pose then come from the
   same map, so the map's own warp against the world cancels out.
 
@@ -58,6 +60,8 @@ class UgvPatrol(Node):
         self.save_map = str(P("save_map", ""))
         self.save_route = str(P("save_route", ""))
         self.route_file = str(P("route_file", ""))
+        self.teach_overlap = float(P("teach_overlap_m", 0.0))  # teach runs only (with save_route)
+        self.lap_m = None                                    # one lap of a closed route driven with an overlap
         self.route, self.pose, self.pose_t = None, None, 0.0
         self.obstacle = (False, False, False)                # (stop, slow, nothing may even turn on the spot)
         self.state, self.idx, self.restart_at, self.save_at = "idle", 0, 0.0, None
@@ -88,6 +92,13 @@ class UgvPatrol(Node):
         self.route = np.asarray(pts, dtype=float)
         seg = np.linalg.norm(np.diff(self.route, axis=0), axis=1)
         self.route_s = np.concatenate([[0.0], np.cumsum(seg)])
+        if self.save_route and self.teach_overlap > 0 and np.hypot(*(self.route[-1] - self.route[0])) < 3.0:
+            self.lap_m = float(self.route_s[-1])             # closed: drive on past the start, over its first metres
+            k = int(np.searchsorted(self.route_s, self.teach_overlap)) + 1
+            self.route = np.vstack([self.route, self.route[1:k]])
+            seg = np.linalg.norm(np.diff(self.route, axis=0), axis=1)
+            self.route_s = np.concatenate([[0.0], np.cumsum(seg)])
+            source += f", {self.route_s[-1] - self.lap_m:.0f} m past the start"
         self.get_logger().info(f"route ({source}): {len(self.route)} points, {self.route_s[-1]:.0f} m")
         if self.autostart and self.state == "idle":
             self.start()
@@ -129,6 +140,16 @@ class UgvPatrol(Node):
             wx, wy = tr.x + c * x - s_ * y, tr.y + s_ * x + c * y
             if not pts or math.hypot(wx - pts[-1][0], wy - pts[-1][1]) >= 0.3:
                 pts.append([round(wx, 3), round(wy, 3)])
+        if self.lap_m:                                       # driven past the start: keep one lap, cut where it
+            P_ = np.asarray(pts)                             # comes closest to its first point
+            s_along = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))])
+            near = np.where((s_along > self.lap_m - 20.0) & (s_along < self.lap_m + 20.0))[0]
+            if len(near):
+                cut = int(near[np.argmin(np.hypot(*(P_[near] - P_[0]).T))])
+                gap = float(np.hypot(*(P_[cut] - P_[0])))
+                self.get_logger().info(f"one lap of the taught route: {cut + 1} of {len(pts)} points, "
+                                       f"{s_along[cut]:.0f} m, ending {gap:.2f} m from the start")
+                pts = pts[:cut + 1]
         os.makedirs(os.path.dirname(self.save_route), exist_ok=True)
         with open(self.save_route, "w") as f:
             json.dump({"frame": "ugv_map", "source": "slam_toolbox pose graph of the teach run, after optimisation",
