@@ -905,6 +905,7 @@
    "created": "2026-12-08",
    "code": "062a186",
    "source": "own flight on 2026-12-08, video subtitles on (GPS and height per frame in the .SRT files)",
+   "weather": "07:54-07:58 UTC, from the METAR reports at 07:30 and 08:00 UTC of the nearest airport (about 10 km away): -1 C, dew point -3 C (humidity about 86%), wind from 190-220 degrees at 9-12 kt (4.6-6.2 m/s), no gusts reported; visibility 7 km to over 10 km; overcast at about 670 m (2,200 ft) with patches down to 240 m; pressure 1028-1030 hPa. In the footage: hoar frost on the grass, flat light, no shadows.",
    "license": "own footage; it and its GPS stay out of git (~/querra-data/real/20261208-mini4pro-first)",
    "command": "~/.querra-train-venv/bin/python tools/label_drafts.py draft <DJI_..._000N_D.MP4> --model ~/querra-data/models/ground-yolo11n-v0.3.pt --every 2 --out ~/querra-data/real/20261208-mini4pro-first/label-000N",
    "size": "2.0 GB (2 MP4 with LRF and SRT, 3 JPG); 83 frames drafted (45 + 38)",
