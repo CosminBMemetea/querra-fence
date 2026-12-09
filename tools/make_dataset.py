@@ -46,6 +46,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "sim"))
 import geo  # noqa: E402
 import gen_world  # noqa: E402
+import bare_plants  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from supersample import cam_rate, downsample, rgb  # noqa: E402
 
@@ -218,43 +219,119 @@ def random_layout(seed):
 
 
 # Winter, as on the owner's footage of 2026-12-08: overcast (no shadows, a pale grey sky), frost on dry grass, bare
-# trees and bushes. The bushes stand at least 1.2 m from the wires: no vegetation fault, but plenty of shapes that are
-# neither a cow nor a fault (model-v0.5 boxed 'cow' on bushes in 95% of the real frames).
+# trees and bushes, a wood's edge in the distance. The bushes stand clear of the wires: no vegetation fault, but plenty
+# of shapes that are neither a cow nor a fault (model-v0.5 boxed 'cow' on bushes in 95% of the real frames).
 RICH_LEAVES = list(gen_world.LEAF_RICH)
 # bare crowns seen from afar: dark grey-brown, some reddish (the real tree line and hawthorns)
 WINTER_LEAVES = [gen_world.mat(0.27, 0.22, 0.19), gen_world.mat(0.33, 0.23, 0.20), gen_world.mat(0.24, 0.21, 0.19),
                  gen_world.mat(0.30, 0.26, 0.22), gen_world.mat(0.37, 0.24, 0.21)]
-TWIG = [gen_world.mat(0.20, 0.17, 0.15), gen_world.mat(0.26, 0.19, 0.16), gen_world.mat(0.30, 0.25, 0.21)]
+TWIG = [gen_world.mat(0.20, 0.17, 0.15), gen_world.mat(0.26, 0.19, 0.16), gen_world.mat(0.30, 0.25, 0.21),
+        gen_world.mat(0.33, 0.20, 0.17)]
+# the wood's edge 200-400 m away: haze greys it to about (84, 83, 86) sRGB in the real frames, a faint red in places
+FOREST = [gen_world.mat(0.17, 0.16, 0.16), gen_world.mat(0.19, 0.16, 0.16), gen_world.mat(0.15, 0.15, 0.16),
+          gen_world.mat(0.20, 0.17, 0.16), gen_world.mat(0.16, 0.16, 0.17)]
 SCENERY_RICH = gen_world.build_scenery_rich
 TERRAIN_H = gen_world.Terrain.h
+ADD_BROADLEAF, ADD_FIR = gen_world.add_broadleaf, gen_world.add_fir
+BRANCH_LEAF = re.compile(r'<visual name="v\d+"><pose>([^<]+)</pose><geometry><sphere><radius>0\.750</radius></sphere>'
+                         r'</geometry>.*?</visual>')
 
 
-def bare_bush(v, rnd, x, y, r):
-    """A leafless bush: a dark, loose core and twigs fanning up and out from the ground."""
-    core = rnd.choice(WINTER_LEAVES)
-    v.ellipsoid((r * rnd.uniform(0.5, 0.75), r * rnd.uniform(0.45, 0.65), r * rnd.uniform(0.35, 0.55)),
-                (x, y, r * 0.4, 0, 0, rnd.uniform(0, 3)), core, shadows=False)
-    m = rnd.choice(TWIG)
-    for _ in range(rnd.randint(9, 15)):
-        a, spread = rnd.uniform(0, 2 * math.pi), r * rnd.uniform(0.5, 1.15)
-        tip = (x + math.cos(a) * spread, y + math.sin(a) * spread, r * rnd.uniform(0.6, 1.5))
-        v.rod((x + rnd.uniform(-0.1, 0.1) * r, y + rnd.uniform(-0.1, 0.1) * r, 0.0), tip, rnd.uniform(0.008, 0.016) * (1 + r), m)
+class WinterPlants:
+    """The bare trees and bushes of one winter world: a few mesh variants (sim/bare_plants.py) placed many times, each
+    with a faint see-through crown or core, as the twigs read from afar."""
+
+    def __init__(self, folder, seed):
+        rnd = random.Random(seed)
+        self.folder, self.trees, self.bushes = folder, [], []
+        for k in range(5):
+            m, crown = bare_plants.tree(rnd, 8.0)
+            self.trees.append((os.path.join(folder, "tree_%d.obj" % k), crown))
+            m.write(self.trees[-1][0])
+        for k in range(6):
+            self.bushes.append(os.path.join(folder, "bush_%d.obj" % k))
+            bare_plants.bush(rnd, 1.0).write(self.bushes[-1])
+
+    poly = None      # the fence, set per world: trees far from it are thinned out (the real site is open land)
+
+    def tree(self, v, x, y, z0, rnd, scale=1.0, shadows=True):
+        """In place of gen_world.add_broadleaf and add_fir: a bare tree about 8 m tall at scale 1. Its twigs alone make
+        the crown (a see-through crown shape rendered as a pale disc against the sky)."""
+        path, _ = rnd.choice(self.trees)
+        s, yaw = scale * rnd.uniform(0.85, 1.2), rnd.uniform(0, 2 * math.pi)
+        if self.poly and geo.dist_to_polyline(self.poly, x, y)[0] > 30 and rnd.random() < 0.7:
+            return
+        v.mesh(path, s, (x, y, z0, 0, 0, yaw), rnd.choice(TWIG), shadows=False)
+
+    def bush(self, v, rnd, x, y, r, z0=0.0):
+        h, yaw = rnd.uniform(0.75, 1.3), rnd.uniform(0, 2 * math.pi)
+        v.mesh(rnd.choice(self.bushes), (r, r * rnd.uniform(0.8, 1.2), r * h), (x, y, z0, 0, 0, yaw), rnd.choice(TWIG),
+               shadows=False)
+        v.ellipsoid((r * 0.62, r * 0.55, r * h * 0.45), (x, y, z0 + r * h * 0.42, 0, 0, yaw), rnd.choice(WINTER_LEAVES),
+                    shadows=False, transparency=rnd.uniform(0.35, 0.6))
 
 
-def winter_scenery(w):
+def winter_scenery(w, plants):
+    def on_line(fence, s, d):
+        k = max(0, min(len(fence.posts) - 2, next((i for i, p in enumerate(fence.posts) if p["s"] > s), 1) - 1))
+        a, b = fence.posts[k], fence.posts[k + 1]
+        t = (s - a["s"]) / max(1e-3, b["s"] - a["s"])
+        return a["x"] + (b["x"] - a["x"]) * t + a["out"][0] * d, a["y"] + (b["y"] - a["y"]) * t + a["out"][1] * d
+
     def build(cfg, fence, terrain):
+        plants.poly = fence.poly
         v = SCENERY_RICH(cfg, fence, terrain)
         rnd = random.Random(w["bush_seed"])
-        for _ in range(int(fence.length / 6)):
-            s = rnd.uniform(0, fence.length)
-            k = max(0, min(len(fence.posts) - 2, next((i for i, p in enumerate(fence.posts) if p["s"] > s), 1) - 1))
-            a, b = fence.posts[k], fence.posts[k + 1]
-            t = (s - a["s"]) / max(1e-3, b["s"] - a["s"])
-            r = rnd.uniform(0.35, 1.1)
-            d = rnd.choice((-1, 1)) * rnd.uniform(1.2 + r, 10.0)   # the twigs stay clear of the wires
-            x = a["x"] + (b["x"] - a["x"]) * t + a["out"][0] * d
-            y = a["y"] + (b["y"] - a["y"]) * t + a["out"][1] * d
-            bare_bush(v, rnd, x, y, r)
+        # the twigs of a fallen branch fault: bare twigs where the rich look puts leaf balls (labels unchanged)
+        items = []
+        for it in v.items:
+            m = BRANCH_LEAF.match(it)
+            if not m:
+                items.append(it)
+                continue
+            x, y, z = (float(t) for t in m.group(1).split()[:3])
+            tv = gen_world.Visuals()
+            tv.n = 10 ** 6 + len(items) * 4
+            plants.bush(tv, rnd, x, y, 0.85, z0=max(0.0, z - 0.55))
+            items += tv.items
+        v.items = items
+        # bushes along the fence, often a few together, clear of the wires
+        for _ in range(int(fence.length / 5)):
+            s0, side = rnd.uniform(0, fence.length), rnd.choice((-1, 1))
+            for _ in range(rnd.choice((1, 1, 2, 3))):
+                r = rnd.uniform(0.4, 1.3)
+                x, y = on_line(fence, (s0 + rnd.uniform(-1.5, 1.5)) % fence.length, side * rnd.uniform(1.3 + r, 10.0))
+                plants.bush(v, rnd, x, y, r)
+        # and scattered over the fields on both sides
+        for _ in range(70):
+            r = rnd.uniform(0.5, 1.6)
+            x, y = on_line(fence, rnd.uniform(0, fence.length), rnd.choice((-1, 1)) * rnd.uniform(10, 80))
+            if geo.dist_to_polyline(fence.poly, x, y)[0] > 1.5 + r:     # a point far inside may near the far side
+                plants.bush(v, rnd, x, y, r)
+        # the edge of a wood, 220-380 m out, never across the farmyard and the road: a dense band of crowns several
+        # rows deep, bare trees along its front so its top edge is twiggy
+        farm = math.atan2(-15 - terrain.cy, -30 - terrain.cx)
+        for _ in range(20):
+            a = rnd.uniform(0, 2 * math.pi)
+            if abs((a - farm + math.pi) % (2 * math.pi) - math.pi) > math.radians(50):
+                break
+        d, length = rnd.uniform(220, 380), rnd.uniform(220, 420)
+        ux, uy = math.cos(a), math.sin(a)
+        wood = [bare_plants.Mesh() for _ in range(3)]          # the crowns as three meshes: three draw calls, not 700
+        for _ in range(int(length / 0.6)):
+            along, depth = rnd.uniform(-length / 2, length / 2), rnd.uniform(4, 60)
+            x, y = terrain.cx + ux * (d + depth) - uy * along, terrain.cy + uy * (d + depth) + ux * along
+            r, h = rnd.uniform(1.5, 3.0), rnd.uniform(10, 19)
+            rnd.choice(wood).blob((x, y, h * 0.6), (r, r * rnd.uniform(0.8, 1.1), h * rnd.uniform(0.25, 0.42)), rnd.uniform(0, 3))
+        for k, m in enumerate(wood):
+            path = os.path.join(plants.folder, "wood_%d.obj" % k)
+            m.write(path)
+            v.mesh(path, 1.0, (0, 0, 0, 0, 0, 0), FOREST[k], shadows=False)
+        for _ in range(int(length / 4)):
+            along = rnd.uniform(-length / 2, length / 2)
+            x, y = terrain.cx + ux * (d + rnd.uniform(0, 4)) - uy * along, terrain.cy + uy * (d + rnd.uniform(0, 4)) + ux * along
+            v.mesh(rnd.choice(plants.trees)[0], rnd.uniform(1.4, 2.2), (x, y, 0, 0, 0, rnd.uniform(0, 6.3)),
+                   rnd.choice(FOREST), shadows=False)
         return v
     return build
 
@@ -303,8 +380,10 @@ def write_world(cfg, light, path, ss=1):
     gen_world.build_fence = lambda fence, gate_open=False: build_fence_v2(fence, cfg["_render"], gate_open)
     rich = gen_world.look() == "rich"
     winter = (light or {}).get("winter")
-    gen_world.LEAF_RICH, gen_world.build_scenery_rich = (WINTER_LEAVES, winter_scenery(winter)) if winter else \
+    plants = WinterPlants(os.path.splitext(path)[0] + "_plants", winter["bush_seed"]) if winter else None
+    gen_world.LEAF_RICH, gen_world.build_scenery_rich = (WINTER_LEAVES, winter_scenery(winter, plants)) if winter else \
         (RICH_LEAVES, SCENERY_RICH)
+    gen_world.add_broadleaf, gen_world.add_fir = (plants.tree, plants.tree) if winter else (ADD_BROADLEAF, ADD_FIR)
     gen_world.Terrain.h = (lambda self, x, y: 0.0) if winter else TERRAIN_H   # the real site: flat to the horizon
     if rich:  # every layout gets its own terrain mesh next to its world (the main simulation's mesh is not touched)
         gen_world.GROUND_MESH = os.path.splitext(path)[0] + "_ground.obj"

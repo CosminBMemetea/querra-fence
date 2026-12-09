@@ -91,11 +91,11 @@ class Visuals:
         self.n = 0
         self.heat = heat if GROUND else None  # surface temperature in K, seen by the thermal camera
 
-    def add(self, geom, pose, material, shadows=True):
+    def add(self, geom, pose, material, shadows=True, transparency=None):
         self.n += 1
-        extra = ""
+        extra = "" if transparency is None else "<transparency>%.2f</transparency>" % transparency
         if self.heat:
-            extra = ('<plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">'
+            extra += ('<plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">'
                      '<temperature>%.1f</temperature></plugin>' % self.heat)
         self.items.append(
             '<visual name="v{n}"><pose>{p}</pose><geometry>{g}</geometry>{m}<cast_shadows>{s}</cast_shadows>{x}</visual>'.format(
@@ -110,8 +110,13 @@ class Visuals:
     def sphere(self, r, pose, material, shadows=True):
         self.add("<sphere><radius>%.3f</radius></sphere>" % r, pose, material, shadows)
 
-    def ellipsoid(self, radii, pose, material, shadows=True):
-        self.add("<ellipsoid><radii>%.3f %.3f %.3f</radii></ellipsoid>" % radii, pose, material, shadows)
+    def ellipsoid(self, radii, pose, material, shadows=True, transparency=None):
+        self.add("<ellipsoid><radii>%.3f %.3f %.3f</radii></ellipsoid>" % radii, pose, material, shadows, transparency)
+
+    def mesh(self, path, scale, pose, material, shadows=True):
+        """A mesh file (OBJ) scaled by `scale` (one number or x, y, z)."""
+        s = scale if isinstance(scale, (tuple, list)) else (scale, scale, scale)
+        self.add("<mesh><uri>file://%s</uri><scale>%.3f %.3f %.3f</scale></mesh>" % (path, *s), pose, material, shadows)
 
     def rod(self, a, b, r, material, shadows=False):
         """Cylinder between 3D points a and b."""
