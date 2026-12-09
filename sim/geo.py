@@ -135,7 +135,7 @@ class Fence:
                 self.broken.add((ft["segment"], ft.get("strand", 1)))
                 self.breaks.append((ft["segment"], ft.get("strand", 1), onset))
             elif t == "post_down":
-                self.posts[ft["post"]]["tilt"] = math.radians(62)
+                self.posts[ft["post"]]["tilt"] = math.radians(ft.get("tilt_deg", 62))  # 90: lying flat
                 self.shorts.append((self.posts[ft["post"]]["s"], 0.35, onset))
             elif t == "branch_short":
                 self.shorts.append((self.segment_mid(ft["segment"])[2], 0.55, onset))

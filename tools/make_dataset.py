@@ -18,6 +18,13 @@ wire is a tenth of a pixel: a label on it would teach the model to box, or to br
 --breaks N puts N broken wires on each farm instead of the style's 2-4 (0: farms with no broken wire, negatives for
 wire_break); fallen posts and branches stay. --corner-share P places that share of the v4 flight poses within 12 m of a
 fence corner (the measured flights: 48%), where the strands of two spans line up and look like one.
+The real site (the owner's footage of 2026-12-08), all off by default so earlier datasets stay byte-identical:
+--post-look concrete|stepin_white|stepin_dark draws those posts (sim/gen_world.py POST_LOOKS, labelled from the same
+shapes; a comma-separated list gives the layouts one each, in turn); --post-tilt 18-28,80-90 leans fallen posts or lays
+them flat instead of 62 degrees; --winter (with --look rich) is overcast, frost on dry grass (tools/make_textures.py
+--frost), flat to the horizon, bare trees and bushes, few animals; --low-share P flies that share of the poses 3-9 m up
+with the camera 5-20 degrees down along the fence, almost half of them toward a fault 3-14 m ahead; --label-max-m 12
+labels nothing farther, as docs/labelling.md asks of real frames.
 """
 import argparse
 import copy
@@ -61,7 +68,8 @@ WORLD = "pasture"
 
 
 # ---------------------------------------------------------------- layouts
-STYLE = {"v": "v1", "mission": False, "refly": 0.2, "flight": 0.7, "breaks": None, "corner": None}
+STYLE = {"v": "v1", "mission": False, "refly": 0.2, "flight": 0.7, "breaks": None, "corner": None,
+         "post_tilt": None, "winter": False, "low": 0.0, "label_max_m": 70.0}
 # v4 flight poses come from ml/flight_poses.json: offset, heading against the route, camera pitch (55 deg minus the body
 # pitch), roll and distance to the nearest corner, measured in PX4 SITL logs of mission flights
 # (tools/flight_poses_from_ulog.py). A share of the frames fly the route the other way round.
@@ -106,13 +114,8 @@ def build_fence_v2(fence, render, gate_open=False):
     if render.get("dead") in DEAD_COLOURS:
         c = DEAD_COLOURS[render["dead"]]
         DEAD = WIRE if c is None else gen_world.mat(*c)
-    for i, p in enumerate(P):
-        h = 1.35 if p["corner"] else 1.2
-        r = 0.075 if p["corner"] else 0.05
-        a = p["tilt"]
-        ox, oy = p["out"]
-        top = (p["x"] + ox * math.sin(a) * h, p["y"] + oy * math.sin(a) * h, math.cos(a) * h)
-        v.rod((p["x"], p["y"], 0.0), top, r, gen_world.WOOD if not p["corner"] else gen_world.WOOD_DARK, shadows=True)
+    for p in P:
+        gen_world.draw_post(v, p)
     broken_seg = {seg: st for (seg, st) in fence.broken}
     styles = render.get("break_styles", {})
     for k in range(len(P) - 1):
@@ -195,7 +198,85 @@ def random_layout(seed):
         light.update(elev=rnd.uniform(18, 72), intensity=rnd.uniform(0.9, 1.45), fill=rnd.uniform(0.1, 0.35),
                      ambient=rnd.uniform(0.36, 0.56), tint=rnd.uniform(-0.06, 0.06),
                      ground=(rnd.uniform(0.80, 1.0), rnd.uniform(0.85, 1.0), rnd.uniform(0.70, 1.0)))
+    # The real-site options draw from their own sequence, so a layout without them stays exactly as it was.
+    site = random.Random(seed * 31 + 7)
+    if STYLE["post_tilt"]:              # fallen posts as on the real fence: lying flat, or leaning
+        for ft in faults:
+            if ft["type"] == "post_down":
+                lo, hi = site.choice(STYLE["post_tilt"])
+                ft["tilt_deg"] = round(site.uniform(lo, hi), 1)
+    line_h = gen_world.POST_LOOKS[gen_world.POST_LOOK]["line"][0]
+    if line_h < 1.2:                    # step-in posts: two strands below their top, as on the real fence
+        lo = round(site.uniform(0.3, 0.45), 2)
+        cfg["fence"]["strand_heights_m"] = [lo, round(min(line_h - 0.12, lo + site.uniform(0.35, 0.5)), 2)]
+    if STYLE["winter"]:
+        light["winter"] = dict(ambient=site.uniform(0.55, 0.72), sun=site.uniform(0.3, 0.6), fill=site.uniform(0.25, 0.45),
+                               elev=site.uniform(35, 80), azim=site.uniform(0, 360), ground=site.uniform(0.86, 1.0),
+                               sky=site.uniform(0.76, 0.86), bush_seed=site.randrange(10 ** 6))
+        cfg["herd"] = {"cows": site.randint(0, 6), "sheep": site.randint(0, 4)}   # the real site: no animals in view
     return cfg, light
+
+
+# Winter, as on the owner's footage of 2026-12-08: overcast (no shadows, a pale grey sky), frost on dry grass, bare
+# trees and bushes. The bushes stand at least 1.2 m from the wires: no vegetation fault, but plenty of shapes that are
+# neither a cow nor a fault (model-v0.5 boxed 'cow' on bushes in 95% of the real frames).
+RICH_LEAVES = list(gen_world.LEAF_RICH)
+# bare crowns seen from afar: dark grey-brown, some reddish (the real tree line and hawthorns)
+WINTER_LEAVES = [gen_world.mat(0.27, 0.22, 0.19), gen_world.mat(0.33, 0.23, 0.20), gen_world.mat(0.24, 0.21, 0.19),
+                 gen_world.mat(0.30, 0.26, 0.22), gen_world.mat(0.37, 0.24, 0.21)]
+TWIG = [gen_world.mat(0.20, 0.17, 0.15), gen_world.mat(0.26, 0.19, 0.16), gen_world.mat(0.30, 0.25, 0.21)]
+SCENERY_RICH = gen_world.build_scenery_rich
+TERRAIN_H = gen_world.Terrain.h
+
+
+def bare_bush(v, rnd, x, y, r):
+    """A leafless bush: a dark, loose core and twigs fanning up and out from the ground."""
+    core = rnd.choice(WINTER_LEAVES)
+    v.ellipsoid((r * rnd.uniform(0.5, 0.75), r * rnd.uniform(0.45, 0.65), r * rnd.uniform(0.35, 0.55)),
+                (x, y, r * 0.4, 0, 0, rnd.uniform(0, 3)), core, shadows=False)
+    m = rnd.choice(TWIG)
+    for _ in range(rnd.randint(9, 15)):
+        a, spread = rnd.uniform(0, 2 * math.pi), r * rnd.uniform(0.5, 1.15)
+        tip = (x + math.cos(a) * spread, y + math.sin(a) * spread, r * rnd.uniform(0.6, 1.5))
+        v.rod((x + rnd.uniform(-0.1, 0.1) * r, y + rnd.uniform(-0.1, 0.1) * r, 0.0), tip, rnd.uniform(0.008, 0.016) * (1 + r), m)
+
+
+def winter_scenery(w):
+    def build(cfg, fence, terrain):
+        v = SCENERY_RICH(cfg, fence, terrain)
+        rnd = random.Random(w["bush_seed"])
+        for _ in range(int(fence.length / 6)):
+            s = rnd.uniform(0, fence.length)
+            k = max(0, min(len(fence.posts) - 2, next((i for i, p in enumerate(fence.posts) if p["s"] > s), 1) - 1))
+            a, b = fence.posts[k], fence.posts[k + 1]
+            t = (s - a["s"]) / max(1e-3, b["s"] - a["s"])
+            r = rnd.uniform(0.35, 1.1)
+            d = rnd.choice((-1, 1)) * rnd.uniform(1.2 + r, 10.0)   # the twigs stay clear of the wires
+            x = a["x"] + (b["x"] - a["x"]) * t + a["out"][0] * d
+            y = a["y"] + (b["y"] - a["y"]) * t + a["out"][1] * d
+            bare_bush(v, rnd, x, y, r)
+        return v
+    return build
+
+
+def winter_light(w):
+    """gen_world's rich scene, sun and ground tint for an overcast winter day."""
+    el, az = math.radians(w["elev"]), math.radians(w["azim"])
+    d = (-math.cos(el) * math.cos(az), -math.cos(el) * math.sin(az), -math.sin(el))
+    a, s = w["ambient"], w["sky"]
+    gen_world.SCENE_RICH = ("    <scene>\n      <grid>false</grid>\n      <ambient>%.2f %.2f %.2f 1</ambient>\n"
+                            "      <background>%.3f %.3f %.3f 1</background>\n      <shadows>false</shadows>\n    </scene>"
+                            % (a, a + 0.01, a + 0.03, s * 0.94, s * 0.97, s))
+    gen_world.SUN_RICH = ('    <light name="sun" type="directional">\n      <pose>0 0 300 0 0 0</pose>\n'
+                          '      <cast_shadows>false</cast_shadows>\n      <intensity>%.2f</intensity>\n'
+                          '      <direction>%.3f %.3f %.3f</direction>\n      <diffuse>0.95 0.96 1.0 1</diffuse>\n'
+                          '      <specular>0.1 0.1 0.1 1</specular>\n    </light>\n'
+                          '    <light name="sky_fill" type="directional">\n      <cast_shadows>false</cast_shadows>\n'
+                          '      <intensity>%.2f</intensity>\n      <direction>%.3f %.3f -0.75</direction>\n'
+                          '      <diffuse>0.85 0.88 0.92 1</diffuse>\n      <specular>0 0 0 1</specular>\n    </light>'
+                          % (w["sun"], d[0], d[1], d[2], w["fill"], -d[0] * 0.7, -d[1] * 0.7))
+    g = w["ground"]
+    gen_world.GROUND_TINT = "%.3f %.3f %.3f 1" % (g, g, g)
 
 
 def rich_light(light):
@@ -221,15 +302,24 @@ def write_world(cfg, light, path, ss=1):
     gen_world.OUT = path
     gen_world.build_fence = lambda fence, gate_open=False: build_fence_v2(fence, cfg["_render"], gate_open)
     rich = gen_world.look() == "rich"
+    winter = (light or {}).get("winter")
+    gen_world.LEAF_RICH, gen_world.build_scenery_rich = (WINTER_LEAVES, winter_scenery(winter)) if winter else \
+        (RICH_LEAVES, SCENERY_RICH)
+    gen_world.Terrain.h = (lambda self, x, y: 0.0) if winter else TERRAIN_H   # the real site: flat to the horizon
     if rich:  # every layout gets its own terrain mesh next to its world (the main simulation's mesh is not touched)
         gen_world.GROUND_MESH = os.path.splitext(path)[0] + "_ground.obj"
         rich_light(light)
+        if winter:
+            winter_light(winter)
     gen_world.main()
     cam = cam_xml(ss)
     s = open(path).read()
     s = re.sub(r"\s*<include>\s*<uri>model://x500_fence</uri>.*?</include>", "", s, flags=re.S)
     if rich:
         s = s.replace("<uri>model://pasture_ground/meshes/ground.obj</uri>", "<uri>file://%s</uri>" % gen_world.GROUND_MESH)
+        if winter:
+            assert "grass_albedo.png" in s, "gen_world's ground texture changed"
+            s = s.replace("grass_albedo.png", "frost_albedo.png")
         s = s.replace("  </world>", cam + "\n  </world>")
         with open(path, "w") as f:
             f.write(s)
@@ -293,13 +383,12 @@ def ground_truth(cfg):
     f = geo.Fence(cfg)
     P = f.posts
     objs = []  # (class, points, min_inside_fraction)
+    wood = gen_world.POST_LOOK == "wood"
     for i, p in enumerate(P):
-        h = 1.35 if p["corner"] else 1.2
-        r = 0.075 if p["corner"] else 0.05
-        a = p["tilt"]
-        ox, oy = p["out"]
-        top = (p["x"] + ox * math.sin(a) * h, p["y"] + oy * math.sin(a) * h, math.cos(a) * h)
-        objs.append(("fallen_post" if a > 0.3 else "post", rod((p["x"], p["y"], 0.0), top, r + 0.05, 0.05), 0.5))
+        h, r, _, _ = gen_world.post_shape(p)
+        top = gen_world.post_top(p, h)
+        pad = 0.05 if wood else 0.02                  # wood: as every dataset before; thin posts: a box close to the post
+        objs.append(("fallen_post" if p["tilt"] > 0.3 else "post", rod((p["x"], p["y"], 0.0), top, r + pad, 0.05), 0.5))
     broken = {seg: st for seg, st in f.broken}
     for k in range(len(P) - 1):
         wires = []
@@ -368,7 +457,7 @@ def project(pts, c, R):
 def labels_for(objs, c, R):
     out = []
     for cls, pts, min_frac in objs:
-        if np.min(np.linalg.norm(pts[:, :2] - c[:2], axis=1)) > 70:
+        if np.min(np.linalg.norm(pts[:, :2] - c[:2], axis=1)) > STYLE["label_max_m"]:
             continue
         u, v, front, depth = project(pts, c, R)
         inside = front & (u >= 0) & (u < W) & (v >= 0) & (v < H)
@@ -448,8 +537,32 @@ def flight_pose(rnd, f, cfg):
             math.radians(s["cam_pitch_deg"] + rnd.uniform(-1, 1)), yaw)
 
 
+def low_pose(rnd, f):
+    """Like the owner's flight of 2026-12-08: 3-9 m up, the camera 5-20 degrees down (gimbal about 11), flying along
+    the fence on either side of it, up to 8 m away, looking along it."""
+    P = f.posts
+    k = rnd.randrange(len(P) - 1)
+    t, off = rnd.random(), rnd.choice((-1, 1)) * rnd.uniform(0.5, 8.0)
+    a, b = P[k], P[k + 1]
+    x = a["x"] + (b["x"] - a["x"]) * t + a["out"][0] * off
+    y = a["y"] + (b["y"] - a["y"]) * t + a["out"][1] * off
+    yaw = math.atan2(a["tan"][1], a["tan"][0]) + (math.pi if rnd.random() < 0.5 else 0) + math.radians(rnd.uniform(-35, 35))
+    if f.faults and rnd.random() < 0.45:   # flying up to a fault, 3-14 m ahead: inside the labelled range
+        fx, fy, s0 = f.fault_anchor(rnd.choice(f.faults))
+        s = s0 + rnd.choice((-1, 1)) * rnd.uniform(3, 14)
+        k = max(0, min(len(P) - 2, next((i for i, p in enumerate(P) if p["s"] > s), len(P) - 1) - 1))
+        a, b = P[k], P[k + 1]
+        t = min(1.0, max(0.0, (s - a["s"]) / max(1e-3, b["s"] - a["s"])))
+        x = a["x"] + (b["x"] - a["x"]) * t + a["out"][0] * off
+        y = a["y"] + (b["y"] - a["y"]) * t + a["out"][1] * off
+        yaw = math.atan2(fy - y, fx - x) + math.radians(rnd.uniform(-20, 20))
+    return x, y, rnd.uniform(3, 9), math.radians(rnd.uniform(-3, 3)), math.radians(rnd.uniform(5, 20)), yaw
+
+
 def sample_pose(rnd, f, cfg, animals):
     P = f.posts
+    if STYLE["low"] and rnd.random() < STYLE["low"]:   # no draw without --low-share: older datasets keep their poses
+        return low_pose(rnd, f)
     if STYLE["v"] == "v4" and (STYLE["mission"] or rnd.random() < STYLE["flight"]):
         return flight_pose(rnd, f, cfg)
     if STYLE["v"] in ("v3", "v4") and not STYLE["mission"] and rnd.random() < STYLE["refly"]:
@@ -545,6 +658,7 @@ class Frames:
 
 
 def run_layout(li, seed, n_frames, split, out, args):
+    gen_world.POST_LOOK = args.post_looks[li % len(args.post_looks)]   # before the layout: step-in posts set the strands
     cfg, light = random_layout(seed)
     gen_world.FENCE_LOOK = args.looks[li % len(args.looks)]
     wpath = os.path.join(out, "worlds", "layout_%02d.sdf" % li)
@@ -616,6 +730,9 @@ def run_layout(li, seed, n_frames, split, out, args):
         gen_world.FENCE_LOOK, args.supersample, ", no wire labels" if gen_world.FENCE_LOOK in args.no_wire_labels else "")
     extra += "" if args.breaks is None else ", breaks %d" % args.breaks
     extra += "" if args.corner_share is None else ", corners %.0f%%" % (100 * args.corner_share)
+    extra += "" if gen_world.POST_LOOK == "wood" else ", posts %s" % gen_world.POST_LOOK
+    extra += ", winter" if (light or {}).get("winter") else ""
+    extra += "" if not args.low_share else ", low poses %.0f%%" % (100 * args.low_share)
     print("[dataset] layout %d (%s, %s%s, seed %d): %d frames in %.0f s, faults %s, light elev %.0f, boxes %s" % (
         li, split, gen_world.look(), extra, seed, saved, time.time() - t0, [ft["type"] for ft in cfg["faults"]], (light or {}).get("elev") or 0,
         dict(zip(CLASSES, counts))), flush=True)
@@ -645,7 +762,24 @@ def main():
                     "(comma-separated, e.g. steel,polywire: too thin to see from the flight)")
     ap.add_argument("--breaks", type=int, help="broken wires per farm instead of the style's (0: no broken wire)")
     ap.add_argument("--corner-share", type=float, help="v4: share of flight poses within 12 m of a corner (measured: 0.48)")
+    ap.add_argument("--post-look", default="wood",
+                    help="posts as %s (default wood); a comma-separated list gives the layouts one look each, in turn"
+                    % ", ".join(sorted(gen_world.POST_LOOKS)))
+    ap.add_argument("--post-tilt", help="fallen posts' tilt in degrees, ranges drawn at random per post, e.g. "
+                    "'18-28,80-90' (leaning, lying flat); default 62 as before")
+    ap.add_argument("--winter", action="store_true", help="with --look rich: overcast, frost on dry grass, bare trees "
+                    "and bushes, few animals (the owner's footage of 2026-12-08)")
+    ap.add_argument("--low-share", type=float, default=0.0, help="share of poses like the 2026-12-08 flight: 3-9 m up, "
+                    "camera 5-20 degrees down, along the fence")
+    ap.add_argument("--label-max-m", type=float, default=70.0, help="no boxes for objects farther than this (m); "
+                    "docs/labelling.md leaves out fence parts beyond about 12 m in real frames")
     args = ap.parse_args()
+    args.post_looks = args.post_look.split(",")
+    if any(x not in gen_world.POST_LOOKS for x in args.post_looks):
+        ap.error("unknown post look in %s (known: %s)" % (args.post_look, ", ".join(sorted(gen_world.POST_LOOKS))))
+    if args.winter and args.look != "rich":
+        ap.error("--winter needs --look rich")
+    tilt = [tuple(float(v) for v in r.split("-")) for r in args.post_tilt.split(",")] if args.post_tilt else None
     args.no_wire_labels = [x for x in args.no_wire_labels.split(",") if x]
     args.looks = args.fence_look.split(",")
     bad = [x for x in args.looks + args.no_wire_labels if x not in gen_world.FENCE_LOOKS]
@@ -659,12 +793,16 @@ def main():
             fh.write("# fence look %s, supersample %d\n" % (args.fence_look, args.supersample))
         if args.breaks is not None or args.corner_share is not None:
             fh.write("# breaks %s, corner share %s\n" % (args.breaks, args.corner_share))
+        if args.post_look != "wood" or tilt or args.winter or args.low_share or args.label_max_m != 70:
+            fh.write("# posts %s, post tilt %s, winter %s, low-pose share %s, labels to %s m\n"
+                     % (args.post_look, args.post_tilt, args.winter, args.low_share, args.label_max_m))
         fh.write("path: %s\ntrain: images/train\nval: images/val\ntest: images/test\nnames:\n" % args.out +
                  "".join("  %d: %s\n" % (i, c) for i, c in enumerate(CLASSES)))
     for li in range(args.start, args.layouts):
         split = args.split or ("val" if li >= args.layouts - args.val_layouts else "train")
         STYLE.update(v=args.style, mission=args.mission_world, refly=args.refly_share, flight=args.flight_share,
-                     breaks=args.breaks, corner=args.corner_share)
+                     breaks=args.breaks, corner=args.corner_share, post_tilt=tilt, winter=args.winter,
+                     low=args.low_share, label_max_m=args.label_max_m)
         for attempt in range(3):
             try:
                 run_layout(li, args.seed + li, args.frames, split, args.out, args)

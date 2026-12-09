@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **The simulator starts to look like the real fence** (first draft; no dataset rendered from it yet).
+  `tools/make_dataset.py` takes the owner's fence of 2026-12-08:
+  - `--post-look`: concrete posts with holes, or white or dark step-in posts with concrete corners.
+  - `--post-tilt 18-28,80-90`: fallen posts lean, or lie flat.
+  - `--winter`: overcast, frost on dry grass, flat to the horizon, bare bushes, few animals.
+  - `--low-share`: the low flight, 3–9 m up with the camera 5–20° down, often toward a fault.
+  - `--label-max-m 12`: no labels beyond the range the real labels stop at.
+
+  All of it is off by default: worlds and labels of the classic and rich looks came out byte-identical before and
+  after. A first render against the real frames matches the light, the flat ground and the rows of white posts;
+  bushes, trees and the near ground are not like the real ones yet.
 - **Unattended ground-robot runs survive a sleeping Mac better:** `tools/ugv_series.sh` holds off idle sleep, reports
   a patrol during which the simulation stopped for more than 30 s as "the Mac slept" (not scored) and ends the
   series there; on the Jetson, `ugv_bridge` stops the whole run after 10 minutes without data from the relay

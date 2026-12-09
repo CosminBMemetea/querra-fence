@@ -156,6 +156,46 @@ FENCE_LOOKS = {
 }
 FENCE_LOOK = "classic"
 
+# How the posts look: (height m, radius or half-width m, shape, material) for line and corner posts. "wood" is what every
+# model so far was trained on. The others are the posts of the owner's fence (footage of 2026-12-08): square concrete
+# posts with holes for the wire, and thin step-in posts, white plastic or dark fibreglass, with concrete corners.
+CONCRETE = mat(0.80, 0.80, 0.77, spec=0.05)
+CONCRETE_HOLE = mat(0.16, 0.16, 0.15)
+POST_LOOKS = {
+    "wood": {"line": (1.2, 0.05, "rod", WOOD), "corner": (1.35, 0.075, "rod", WOOD_DARK)},
+    "concrete": {"line": (1.45, 0.05, "square", CONCRETE), "corner": (1.6, 0.07, "square", CONCRETE)},
+    "stepin_white": {"line": (1.05, 0.011, "rod", mat(0.93, 0.93, 0.91, spec=0.15)),
+                     "corner": (1.6, 0.07, "square", CONCRETE)},
+    "stepin_dark": {"line": (1.1, 0.006, "rod", mat(0.10, 0.10, 0.09, spec=0.2)), "corner": (1.6, 0.07, "square", CONCRETE)},
+}
+POST_LOOK = "wood"
+
+
+def post_shape(p):
+    """(height, radius or half-width, shape, material) of post p in POST_LOOK."""
+    return POST_LOOKS[POST_LOOK]["corner" if p["corner"] else "line"]
+
+
+def post_top(p, h):
+    """The top of post p of height h, leaning outward by its tilt (geo.Fence: 0 standing, 90 degrees lying flat)."""
+    a, (ox, oy) = p["tilt"], p["out"]
+    return (p["x"] + ox * math.sin(a) * h, p["y"] + oy * math.sin(a) * h, math.cos(a) * h)
+
+
+def draw_post(v, p):
+    h, r, shape, m = post_shape(p)
+    top = post_top(p, h)
+    if shape == "rod":
+        v.rod((p["x"], p["y"], 0.0), top, r, m, shadows=True)
+        return
+    # square concrete post: a box along the post's axis, faces turned to the fence line, holes through it every 0.2 m
+    a, (ox, oy) = p["tilt"], p["out"]
+    yaw = math.atan2(oy, ox)
+    v.box((2 * r, 2 * r, h), ((p["x"] + top[0]) / 2, (p["y"] + top[1]) / 2, top[2] / 2, 0, a, yaw), m)
+    for z in [0.3 + 0.2 * k for k in range(int((h - 0.4) / 0.2))]:
+        c = (p["x"] + ox * math.sin(a) * z, p["y"] + oy * math.sin(a) * z, math.cos(a) * z)
+        v.box((2 * r + 0.004, 0.022, 0.03), (c[0], c[1], c[2], 0, a, yaw), CONCRETE_HOLE, shadows=False)
+
 
 def strand(v, a, b, dead=False, r=0.018):
     """One fence conductor from a to b in FENCE_LOOK (classic: a rod of radius r, as before)."""
@@ -176,13 +216,8 @@ BARK = mat(0.33, 0.24, 0.17)
 def build_fence(fence, gate_open=False):
     v = Visuals()
     P = fence.posts
-    for i, p in enumerate(P):
-        h = 1.35 if p["corner"] else 1.2
-        r = 0.075 if p["corner"] else 0.05
-        a = p["tilt"]
-        ox, oy = p["out"]
-        top = (p["x"] + ox * math.sin(a) * h, p["y"] + oy * math.sin(a) * h, math.cos(a) * h)
-        v.rod((p["x"], p["y"], 0.0), top, r, WOOD if not p["corner"] else WOOD_DARK, shadows=True)
+    for p in P:
+        draw_post(v, p)
     broken_seg = {seg: st for (seg, st) in fence.broken}
     for k in range(len(P) - 1):
         for st in range(len(fence.heights)):
