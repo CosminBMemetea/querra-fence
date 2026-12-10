@@ -369,6 +369,7 @@ Percepcija još nije prava, a okviri na demonstracijskim slikama to i kažu:
 5. Upozorenja na mobitel i karta otvorenih kvarova
 6. Radar LD2450 kao pravi brojač na vratima u načinu straže, umjesto simuliranog iToF senzora
 7. Hardver: X500 V2, Pixhawk, Raspberry Pi 5 ili Jetson kao računalo na letjelici, s istim MAVLink kodom misije
+8. Stvarno i simulirano jedno uz drugo: stvarna snimka drona uz simulirani let na istoj visini, istom brzinom i pod istim kutom kamere, s okvirima istog detektora na obje strane, da se vidi razlika između simulacije i stvarnosti i kako je svaki novi model smanjuje
 
 Noćni nadzor grabežljivaca (termalna kamera i radar na vratima) je u planu; vidi
 [stranicu projekta](https://cosminbmemetea.github.io/querra-fence/?lang=hr#roadmap).

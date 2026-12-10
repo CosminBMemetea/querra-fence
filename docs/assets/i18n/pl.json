@@ -121,6 +121,8 @@
  "n1s": "ponowny przelot działa, ale detektor był trenowany na wysokości 12 m: trzeba go dotrenować na klatkach z małej wysokości, aby obejrzenie z bliska potwierdzało albo odrzucało alert",
  "n2": "Prawdziwe dane z ogrodzeń",
  "n2s": "zbieranie danych w terenie jest gotowe: prawdziwe zdjęcia, etykiety i ponowne trenowanie, by zmniejszyć różnicę między symulacją a rzeczywistością",
+ "n6": "Rzeczywistość i symulacja obok siebie",
+ "n6s": "prawdziwe nagranie z drona obok symulowanego lotu na tej samej wysokości, z tą samą prędkością i pod tym samym kątem kamery, z tym samym detektorem po obu stronach; symulator odtwarza już prawdziwe zimowe ogrodzenie",
  "n3": "Skalibrowane czujniki",
  "n3s": "kalibracja kamery i rzeczywiste przesunięcia montażu każdego czujnika na ramie drona",
  "l1": "Nocna ochrona przed drapieżnikami",

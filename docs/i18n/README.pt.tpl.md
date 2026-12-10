@@ -287,6 +287,7 @@ A perceção ainda não é real, e as caixas nas imagens da demonstração dizem
 5. Alertas para o telemóvel e um mapa das avarias em aberto
 6. O radar LD2450 como contador real na porteira no modo de guarda, em vez do sensor iToF simulado
 7. Hardware: X500 V2, Pixhawk, Raspberry Pi 5 ou Jetson como computador de bordo, com o mesmo código de missão MAVLink
+8. Real e simulado lado a lado: um vídeo real do drone ao lado de um voo simulado à mesma altura, velocidade e ângulo da câmara, com as caixas do mesmo detetor em ambos, para mostrar a distância entre simulação e realidade e como cada novo modelo a fecha
 
 A vigilância de predadores à noite (câmara térmica e radar na porteira) está planeada; ver a
 [página do projeto](https://cosminbmemetea.github.io/querra-fence/?lang=pt#roadmap).

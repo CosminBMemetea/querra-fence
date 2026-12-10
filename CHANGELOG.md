@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Real beside simulated, a demo** ([drone-video.md](docs/drone-video.md#real-beside-simulated-the-demo)):
+  `tools/sim_vs_real.sh VIDEO --start --end --model` puts a stretch of a real drone flight next to a simulated flight
+  that copies its height, speed and camera angle on a winter farm, with the owner's faults placed where they come
+  into view and the same detector's boxes on both halves. On video 0004 (0:40–1:20), model-v0.5 fails alike on
+  both: 'cow' on bushes in 361 of 400 real frames and 375 of 400 simulated ones, no fault box on either. The output
+  stays on the Mac (it shows the real field). On the roadmap (README and project page, nine languages). The SRT
+  reader moved from `tools/video_eval.py` to `tools/dji_srt.py`, so the simulator's Python can use it; concrete and
+  white step-in posts are whiter, as the real ones read in flat light (they rendered grey, close to the frosty
+  ground, and posts 15–25 m away all but vanished).
 - **The simulator starts to look like the real fence** (first draft; no dataset rendered from it yet).
   `tools/make_dataset.py` takes the owner's fence of 2026-12-08:
   - `--post-look`: concrete posts with holes, or white or dark step-in posts with concrete corners.

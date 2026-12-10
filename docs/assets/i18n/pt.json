@@ -76,7 +76,7 @@
 "d7": "PX4 ↔ ROS 2 (fase 3, parte 1)", "d7s": "v0.7 · PX4 via uXRCE-DDS para ROS 2 no Jetson; os alertas usam a posição do próprio drone: avarias reais a 2,4–4,2 m",
 "d8": "Revoar as avarias confirmadas (fase 3, parte 2)", "d8s": "v0.8 · depois da missão o Jetson voa baixo sobre cada alerta em OFFBOARD e devolve o controlo com Return; relatório, READMEs e esta página em nove línguas",
 "n1": "Uma verificação de perto em que se pode confiar", "n1s": "o revoo funciona, mas o detetor foi treinado a 12 m: é preciso retreiná-lo com imagens de baixa altitude para que o olhar de perto confirme ou rejeite um alerta",
-"n2": "Dados de cercas reais", "n2s": "a recolha no campo está pronta: fotos reais, etiquetas e retreino para fechar a distância entre simulação e realidade",
+"n2": "Dados de cercas reais", "n2s": "a recolha no campo está pronta: fotos reais, etiquetas e retreino para fechar a distância entre simulação e realidade", "n6": "Real e simulado, lado a lado", "n6s": "um vídeo real do drone ao lado de um voo simulado à mesma altura, velocidade e ângulo da câmara, com o mesmo detetor em ambos; o simulador já copia a cerca real de inverno",
 "n3": "Sensores calibrados", "n3s": "calibração da câmara e as posições reais de montagem de cada sensor no drone",
 "l1": "Vigilância de predadores à noite", "l1s": "câmara térmica e radar na porteira; avisar o agricultor antes de um ataque",
 "l2": "Contador real na porteira", "l2s": "o radar LD2450 conta os animais que passam a porteira no modo de guarda",

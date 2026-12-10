@@ -375,6 +375,7 @@ Wykrywanie nie jest jeszcze prawdziwe i ramki na obrazach demo to zaznaczają:
 5. Alerty na telefon i mapa otwartych usterek
 6. Radar LD2450 jako prawdziwy licznik przy bramie w trybie guard, zamiast symulowanego czujnika iToF
 7. Sprzęt: X500 V2, Pixhawk, Raspberry Pi 5 albo Jetson jako komputer pokładowy, ten sam kod misji MAVLink
+8. Rzeczywistość i symulacja obok siebie: prawdziwe nagranie z drona obok symulowanego lotu na tej samej wysokości, z tą samą prędkością i pod tym samym kątem kamery, z ramkami tego samego detektora po obu stronach, by pokazać różnicę między symulacją a rzeczywistością i to, jak każdy nowy model ją zmniejsza
 
 Ochrona przed drapieżnikami w nocy (kamera termowizyjna i radar przy bramie) jest planowana; zobacz
 [stronę projektu](https://cosminbmemetea.github.io/querra-fence/?lang=pl#roadmap).

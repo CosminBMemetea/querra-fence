@@ -371,6 +371,7 @@ Perceptionen er endnu ikke rigtig, og boksene i demobillederne siger det:
 5. Alarmer til telefonen og et kort over åbne fejl
 6. LD2450-radaren som rigtig tæller ved lågen i vagttilstand, i stedet for den simulerede iToF-sensor
 7. Hardware: X500 V2, Pixhawk, Raspberry Pi 5 eller Jetson som ledsagecomputer, med den samme MAVLink-missionskode
+8. Ægte og simuleret side om side: et ægte droneklip ved siden af en simuleret flyvning i samme højde, med samme fart og samme kameravinkel, med den samme detektors bokse på begge, så afstanden mellem simulering og virkelighed ses, og hvordan hver ny model lukker den
 
 Rovdyrsovervågning om natten (termisk kamera og radar ved lågen) er planlagt; se
 [projektsiden](https://cosminbmemetea.github.io/querra-fence/?lang=da#roadmap).

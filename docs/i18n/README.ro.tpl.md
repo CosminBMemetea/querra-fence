@@ -288,6 +288,7 @@ Percepția nu este încă reală, iar casetele din imaginile demo o spun:
 5. Alerte pe telefon și o hartă a defectelor deschise
 6. Radarul LD2450 ca numărător real la poartă în modul de pază, în locul senzorului iToF simulat
 7. Hardware: X500 V2, Pixhawk, Raspberry Pi 5 sau Jetson drept calculator de bord, cu același cod de misiune MAVLink
+8. Real și simulat, unul lângă altul: un clip real de la dronă lângă un zbor simulat la aceeași înălțime, viteză și unghi al camerei, cu chenarele aceluiași detector pe amândouă, ca să se vadă diferența dintre simulare și realitate și cum o închide fiecare model nou
 
 Paza de prădători noaptea (cameră termală și radar la poartă) este planificată; vezi
 [pagina proiectului](https://cosminbmemetea.github.io/querra-fence/?lang=ro#roadmap).

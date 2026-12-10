@@ -291,6 +291,7 @@ Die Wahrnehmung ist noch nicht echt, und die Boxen in den Demo-Bildern sagen das
 5. Alarme aufs Handy und eine Karte offener Schäden
 6. Das LD2450-Radar als echter Torzähler im Wachmodus, statt des simulierten iToF-Sensors
 7. Hardware: X500 V2, Pixhawk, Raspberry Pi 5 oder Jetson als Bordrechner, mit demselben MAVLink-Missionscode
+8. Real und simuliert nebeneinander: ein echtes Drohnenvideo neben einem simulierten Flug in gleicher Höhe, mit gleicher Geschwindigkeit und gleichem Kamerawinkel, mit den Boxen desselben Detektors auf beiden Seiten, um die Lücke zwischen Simulation und Realität zu zeigen und wie jedes neue Modell sie schließt
 
 Die nächtliche Raubtierwache (Wärmebildkamera und Radar am Tor) ist geplant; siehe die
 [Projektseite](https://cosminbmemetea.github.io/querra-fence/?lang=de#roadmap).

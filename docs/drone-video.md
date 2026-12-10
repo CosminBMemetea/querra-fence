@@ -54,6 +54,36 @@ heading. A 4K H.265 clip runs at about 30 frames per second.
 To turn the footage into a real test set, label frames of it with `tools/label_drafts.py`
 ([labelling.md](labelling.md)): model-v0.5 drafts the boxes, you correct them, and any model can be scored on them.
 
+## Real beside simulated: the demo
+
+```bash
+tools/sim_vs_real.sh ~/querra-data/real/<flight>/DJI_..._0004_D.MP4 --start 40 --end 80 \
+    --model ~/querra-data/models/fence-yolo11n-v0.5.pt
+```
+
+It puts a stretch of a real flight next to a simulated flight that copies it, as one video: the real clip on the
+left, Gazebo on the right, the same detector's boxes on both. The simulated drone flies a winter farm
+(`tools/make_dataset.py --winter`, concrete posts by default) at the real height and speed from the SRT, with the
+camera at the real gimbal angle (`--pitch`, 11.4°), 6 m from the fence (`--offset`) and turned 16° toward it
+(`--toward`). Where the owner's `ground_truth.json` has a fault in view, the same fault lies on the simulated fence
+10 m ahead of the drone: fallen posts every 18 m along a window, a branch, a broken wire. A tag on the real half says
+when the owner saw a fault there.
+
+- `demo.mp4` (10 fps) and `still.jpg` (a frame just inside the first fault window) go to
+  `~/querra-data/demos/<video>_<start>-<end>/`, with the frames of both halves and `meta.json` (the poses and where
+  each fault was placed). They show the real field, so they stay out of git.
+- `--labels` also draws the simulator's own labels on the simulated half; without `--model` there are no boxes.
+- It renders in the Gazebo Python and composes in the training one (Pillow, Ultralytics). 40 s of flight takes about
+  3 minutes. Stop the main simulation first.
+- What it copies: height, speed, camera angle, the kind of posts, the faults and when they come into view. What it
+  does not: the route (the SRT has no heading, so the simulated drone follows its own fence and does not turn on the
+  spot) and the exact spacing and look of the real field.
+
+**First run** (video 0004, 0:40–1:20, model-v0.5): the row of white posts, the posts lying in the grass and the bare
+bushes read alike on both halves, and the model fails alike on both. At conf 0.5 it boxes a 'cow' on bushes and
+buildings in 361 of the 400 real frames and 375 of the 400 simulated ones, and draws no fault box on either half, so
+none of the fallen posts. The simulator now reproduces the real problem, which is what training on it needs.
+
 ## Limits
 
 - Flat ground: positions assume the fence is at the take-off height.

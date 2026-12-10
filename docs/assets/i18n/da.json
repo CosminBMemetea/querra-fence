@@ -76,7 +76,7 @@
 "d7": "PX4 ↔ ROS 2 (fase 3, del 1)", "d7s": "v0.7 · PX4 via uXRCE-DDS ind i ROS 2 på Jetsonen; alarmer bruger dronens egen position: rigtige fejl inden for 2,4–4,2 m",
 "d8": "Genflyvning over de bekræftede fejl (fase 3, del 2)", "d8s": "v0.8 · efter missionen flyver Jetsonen lavt over hver alarm i OFFBOARD og afleverer med Return; rapport, READMEs og denne side på ni sprog",
 "n1": "Et nærtjek, man kan stole på", "n1s": "genflyvningen virker, men detektoren er trænet i 12 m: den skal eftertrænes på billeder fra lav højde, så et nærmere kig kan bekræfte eller afvise en alarm",
-"n2": "Data fra rigtige hegn", "n2s": "indsamlingen i marken er klar: rigtige fotos, labels og eftertræning for at lukke afstanden mellem simulering og virkelighed",
+"n2": "Data fra rigtige hegn", "n2s": "indsamlingen i marken er klar: rigtige fotos, labels og eftertræning for at lukke afstanden mellem simulering og virkelighed", "n6": "Ægte og simuleret, side om side", "n6s": "et ægte droneklip ved siden af en simuleret flyvning i samme højde, fart og kameravinkel, med den samme detektor på begge; simulatoren efterligner nu det ægte vinterhegn",
 "n3": "Kalibrerede sensorer", "n3s": "kamerakalibrering og de rigtige monteringspositioner for hver sensor på dronen",
 "l1": "Rovdyrsovervågning om natten", "l1s": "termisk kamera og radar ved lågen; advar landmanden før et angreb",
 "l2": "Rigtig tæller ved lågen", "l2s": "LD2450-radaren tæller dyrene gennem lågen i vagttilstand",

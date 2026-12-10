@@ -76,7 +76,7 @@
 "d7": "PX4 ↔ ROS 2 (faza 3, dio 1)", "d7s": "v0.7 · PX4 preko uXRCE-DDS-a u ROS 2 na Jetsonu; upozorenja koriste vlastiti položaj drona: stvarni kvarovi unutar 2,4–4,2 m",
 "d8": "Ponovni prelet potvrđenih kvarova (faza 3, dio 2)", "d8s": "v0.8 · nakon misije Jetson u načinu OFFBOARD nisko preleti svako upozorenje i vrati upravljanje naredbom Return; izvješće, README datoteke i ova stranica na devet jezika",
 "n1": "Provjera izbliza kojoj se može vjerovati", "n1s": "ponovni prelet radi, ali detektor je učen na 12 m: treba ga doučiti na slikama s male visine, kako bi pogled izbliza potvrdio ili odbacio upozorenje",
-"n2": "Podaci s pravih ograda", "n2s": "prikupljanje na terenu je spremno: prave fotografije, oznake i ponovno učenje kako bi se smanjila razlika između simulacije i stvarnosti",
+"n2": "Podaci s pravih ograda", "n2s": "prikupljanje na terenu je spremno: prave fotografije, oznake i ponovno učenje kako bi se smanjila razlika između simulacije i stvarnosti", "n6": "Stvarno i simulirano, jedno uz drugo", "n6s": "stvarna snimka drona uz simulirani let na istoj visini, istom brzinom i pod istim kutom kamere, s istim detektorom na obje strane; simulator sada oponaša stvarnu zimsku ogradu",
 "n3": "Kalibrirani senzori", "n3s": "kalibracija kamere i stvarni položaji ugradnje svakog senzora na dronu",
 "l1": "Noćni nadzor grabežljivaca", "l1s": "termalna kamera i radar na vratima; upozoriti poljoprivrednika prije napada",
 "l2": "Pravi brojač na vratima", "l2s": "radar LD2450 broji životinje koje prolaze kroz vrata u načinu straže",

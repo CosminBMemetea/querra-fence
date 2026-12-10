@@ -76,7 +76,7 @@
 "d7": "PX4 ↔ ROS 2 (faza 3, partea 1)", "d7s": "v0.7 · PX4 prin uXRCE-DDS în ROS 2 pe Jetson; alertele folosesc poziția proprie a dronei: defectele reale la 2,4–4,2 m",
 "d8": "Re-zbor peste defectele confirmate (faza 3, partea 2)", "d8s": "v0.8 · după misiune, Jetson-ul zboară jos peste fiecare alertă în OFFBOARD și predă controlul cu Return; raportul, README-urile și pagina aceasta în nouă limbi",
 "n1": "O verificare de aproape de încredere", "n1s": "re-zborul merge, dar detectorul a fost antrenat la 12 m: trebuie reantrenat pe cadre de la altitudine mică, ca privirea de aproape să confirme sau să respingă o alertă",
-"n2": "Date de pe garduri reale", "n2s": "colectarea pe teren e gata: poze reale, etichete și reantrenare pentru a închide diferența dintre simulare și realitate",
+"n2": "Date de pe garduri reale", "n2s": "colectarea pe teren e gata: poze reale, etichete și reantrenare pentru a închide diferența dintre simulare și realitate", "n6": "Real și simulat, unul lângă altul", "n6s": "un clip real de la dronă lângă un zbor simulat la aceeași înălțime, viteză și unghi al camerei, cu același detector pe amândouă; simulatorul copiază acum gardul real de iarnă",
 "n3": "Senzori calibrați", "n3s": "calibrarea camerei și pozițiile reale de montaj ale fiecărui senzor pe dronă",
 "l1": "Paza de prădători noaptea", "l1s": "cameră termală și radar la poartă; avertizează fermierul înainte de un atac",
 "l2": "Numărător real la poartă", "l2s": "radarul LD2450 numără animalele care trec prin poartă în modul de pază",

@@ -76,7 +76,7 @@
 "d7": "PX4 ↔ ROS 2 (fase 3, parte 1)", "d7s": "v0.7 · PX4 por uXRCE-DDS a ROS 2 en el Jetson; las alertas usan la posición del propio dron: averías reales a 2,4–4,2 m",
 "d8": "Volver a sobrevolar las averías confirmadas (fase 3, parte 2)", "d8s": "v0.8 · tras la misión, el Jetson vuela bajo sobre cada alerta en OFFBOARD y devuelve el control con Return; informe, READMEs y esta página en nueve idiomas",
 "n1": "Una verificación de cerca en la que se pueda confiar", "n1s": "el nuevo vuelo funciona, pero el detector se entrenó a 12 m: hay que reentrenarlo con imágenes a baja altura para que la mirada de cerca confirme o descarte una alerta",
-"n2": "Datos de cercas reales", "n2s": "la recogida en el campo está lista: fotos reales, etiquetas y reentrenamiento para cerrar la brecha entre simulación y realidad",
+"n2": "Datos de cercas reales", "n2s": "la recogida en el campo está lista: fotos reales, etiquetas y reentrenamiento para cerrar la brecha entre simulación y realidad", "n6": "Real y simulado, lado a lado", "n6s": "un vídeo real del dron junto a un vuelo simulado a la misma altura, velocidad y ángulo de cámara, con el mismo detector en ambos; el simulador ya copia la cerca real en invierno",
 "n3": "Sensores calibrados", "n3s": "calibración de la cámara y las posiciones reales de montaje de cada sensor en el dron",
 "l1": "Vigilancia nocturna de depredadores", "l1s": "cámara térmica y radar en el portón; avisar al productor antes de un ataque",
 "l2": "Contador real en el portón", "l2s": "el radar LD2450 cuenta los animales que pasan por el portón en modo guardia",

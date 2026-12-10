@@ -165,12 +165,12 @@ FENCE_LOOK = "classic"
 # How the posts look: (height m, radius or half-width m, shape, material) for line and corner posts. "wood" is what every
 # model so far was trained on. The others are the posts of the owner's fence (footage of 2026-12-08): square concrete
 # posts with holes for the wire, and thin step-in posts, white plastic or dark fibreglass, with concrete corners.
-CONCRETE = mat(0.80, 0.80, 0.77, spec=0.05)
+CONCRETE = mat(0.97, 0.97, 0.95, emissive=(0.06, 0.06, 0.06), spec=0.05)   # white, as the real posts read in flat light
 CONCRETE_HOLE = mat(0.16, 0.16, 0.15)
 POST_LOOKS = {
     "wood": {"line": (1.2, 0.05, "rod", WOOD), "corner": (1.35, 0.075, "rod", WOOD_DARK)},
     "concrete": {"line": (1.45, 0.05, "square", CONCRETE), "corner": (1.6, 0.07, "square", CONCRETE)},
-    "stepin_white": {"line": (1.05, 0.011, "rod", mat(0.93, 0.93, 0.91, spec=0.15)),
+    "stepin_white": {"line": (1.05, 0.011, "rod", mat(0.97, 0.97, 0.95, emissive=(0.06, 0.06, 0.06), spec=0.15)),
                      "corner": (1.6, 0.07, "square", CONCRETE)},
     "stepin_dark": {"line": (1.1, 0.006, "rod", mat(0.10, 0.10, 0.09, spec=0.2)), "corner": (1.6, 0.07, "square", CONCRETE)},
 }

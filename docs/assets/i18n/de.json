@@ -76,7 +76,7 @@
 "d7": "PX4 ↔ ROS 2 (Phase 3, Teil 1)", "d7s": "v0.7 · PX4 über uXRCE-DDS in ROS 2 auf dem Jetson; Alarme nutzen die eigene Pose der Drohne: echte Schäden auf 2,4–4,2 m",
 "d8": "Erneuter Überflug der bestätigten Schäden (Phase 3, Teil 2)", "d8s": "v0.8 · nach der Mission fliegt der Jetson im OFFBOARD-Modus tief über jeden Alarm und übergibt mit Return; Bericht, READMEs und diese Seite in neun Sprachen",
 "n1": "Eine Nahprüfung, der man trauen kann", "n1s": "der Überflug funktioniert, aber der Detektor wurde in 12 m Höhe trainiert: Er muss mit Bildern aus geringer Höhe nachtrainiert werden, damit der Blick aus der Nähe einen Alarm bestätigt oder verwirft",
-"n2": "Daten von echten Zäunen", "n2s": "die Felderfassung ist bereit: echte Fotos, Labels und Nachtraining, um die Lücke zwischen Simulation und Realität zu schließen",
+"n2": "Daten von echten Zäunen", "n2s": "die Felderfassung ist bereit: echte Fotos, Labels und Nachtraining, um die Lücke zwischen Simulation und Realität zu schließen", "n6": "Real und simuliert, nebeneinander", "n6s": "ein echtes Drohnenvideo neben einem simulierten Flug in gleicher Höhe, mit gleicher Geschwindigkeit und gleichem Kamerawinkel, mit demselben Detektor auf beiden Seiten; der Simulator bildet jetzt den echten Winterzaun nach",
 "n3": "Kalibrierte Sensoren", "n3s": "Kamerakalibrierung und die echten Einbaupositionen jedes Sensors an der Drohne",
 "l1": "Nächtliche Raubtierwache", "l1s": "Wärmebildkamera und Radar am Tor; den Landwirt vor einem Angriff warnen",
 "l2": "Echter Torzähler", "l2s": "das LD2450-Radar zählt im Wachmodus die Tiere am Tor",
