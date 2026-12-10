@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A winter training set for model-v0.10:** `drone_yolo_winter` (3,600 train and 600 val frames from 28 winter
+  farms, a third of them per post look, 4 fallen posts per farm, 70% of the poses like the real low flight) and its
+  stream-like JPEG copy, in [ml/datasets.json](ml/datasets.json). Bushes, trees and buildings fill most frames with
+  no animal box: what model-v0.5 took for cows on the real footage. No wire labels: 3 mm polywire is under half a
+  pixel at 640 px. `tools/make_dataset.py` now boxes animals at any distance (`--label-max-m` limits fence parts
+  only; a first render that also dropped visible animals was deleted), copes with farms that have no animals, and
+  writes every frame's camera pose to `poses/<split>/`, so labels of another kind can be made without rendering again.
 - **Real beside simulated, a demo** ([drone-video.md](docs/drone-video.md#real-beside-simulated-the-demo)):
   `tools/sim_vs_real.sh VIDEO --start --end --model` puts a stretch of a real drone flight next to a simulated flight
   that copies its height, speed and camera angle on a winter farm, with the owner's faults placed where they come

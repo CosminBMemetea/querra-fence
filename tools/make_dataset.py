@@ -24,7 +24,7 @@ shapes; a comma-separated list gives the layouts one each, in turn); --post-tilt
 them flat instead of 62 degrees; --winter (with --look rich) is overcast, frost on dry grass (tools/make_textures.py
 --frost), flat to the horizon, bare trees and bushes, few animals; --low-share P flies that share of the poses 3-9 m up
 with the camera 5-20 degrees down along the fence, almost half of them toward a fault 3-14 m ahead; --label-max-m 12
-labels nothing farther, as docs/labelling.md asks of real frames; --fallen-posts N puts N fallen posts on each farm.
+labels no fence part farther (animals at any distance), as docs/labelling.md asks of real frames; --fallen-posts N puts N fallen posts on each farm.
 A post thinner than wood (concrete, step-in) is labelled only while it is at least a pixel thick in the image.
 """
 import argparse
@@ -571,7 +571,8 @@ def project(pts, c, R):
 def labels_for(objs, c, R):
     out = []
     for cls, pts, min_frac, *thick in objs:
-        if np.min(np.linalg.norm(pts[:, :2] - c[:2], axis=1)) > STYLE["label_max_m"]:
+        far = 70.0 if cls in ("cow", "sheep") else STYLE["label_max_m"]   # animals are boxed at any distance
+        if np.min(np.linalg.norm(pts[:, :2] - c[:2], axis=1)) > far:
             continue
         u, v, front, depth = project(pts, c, R)
         inside = front & (u >= 0) & (u < W) & (v >= 0) & (v < H)
@@ -714,7 +715,7 @@ def sample_pose(rnd, f, cfg, animals):
         r = rnd.random()
         if r < 0.45 and cfg["faults"]:
             tx, ty, _ = f.fault_anchor(rnd.choice(cfg["faults"]))
-        elif r < 0.75:
+        elif r < 0.75 and animals:           # a winter farm may have none (then a fence point, below)
             an = rnd.choice(animals)
             tx, ty = an["x"], an["y"]
         else:
@@ -783,6 +784,8 @@ def run_layout(li, seed, n_frames, split, out, args):
     f, objs = ground_truth(cfg)
     animals = geo.herd_layout(cfg, f)
     log = open(os.path.join(out, "worlds", "layout_%02d.gz.log" % li), "w")
+    os.makedirs(os.path.join(out, "poses", split), exist_ok=True)
+    poses = open(os.path.join(out, "poses", split, "L%02d.jsonl" % li), "w")   # labels can be redone without a render
     gz = subprocess.Popen(["gz", "sim", "-r", "-s", "--verbose=1", wpath], stdout=log, stderr=subprocess.STDOUT)
     node = Node()
     fr = Frames(args.supersample)
@@ -833,6 +836,9 @@ def run_layout(li, seed, n_frames, split, out, args):
                 for c, cx, cy, bw, bh in labs:
                     fh.write("%d %.6f %.6f %.6f %.6f\n" % (c, cx, cy, bw, bh))
                     counts[c] += 1
+            poses.write(json.dumps({"name": name, "x": round(x, 4), "y": round(y, 4), "z": round(z, 4), "roll": round(roll, 6),
+                                    "pitch": round(pitch, 6), "yaw": round(yaw, 6), "seed": seed, "layout": li,
+                                    "post_look": gen_world.POST_LOOK, "fence_look": gen_world.FENCE_LOOK}) + "\n")
             saved += 1
     finally:
         gz.terminate()
@@ -842,6 +848,7 @@ def run_layout(li, seed, n_frames, split, out, args):
             gz.kill()
         subprocess.run(["pkill", "-f", wpath])
         log.close()
+        poses.close()
     extra = "" if (gen_world.FENCE_LOOK, args.supersample) == ("classic", 1) else ", fence %s, supersample %d%s" % (
         gen_world.FENCE_LOOK, args.supersample, ", no wire labels" if gen_world.FENCE_LOOK in args.no_wire_labels else "")
     extra += "" if args.breaks is None else ", breaks %d" % args.breaks
@@ -888,8 +895,8 @@ def main():
                     "and bushes, few animals (the owner's footage of 2026-12-08)")
     ap.add_argument("--low-share", type=float, default=0.0, help="share of poses like the 2026-12-08 flight: 3-9 m up, "
                     "camera 5-20 degrees down, along the fence")
-    ap.add_argument("--label-max-m", type=float, default=70.0, help="no boxes for objects farther than this (m); "
-                    "docs/labelling.md leaves out fence parts beyond about 12 m in real frames")
+    ap.add_argument("--label-max-m", type=float, default=70.0, help="no boxes for fence parts farther than this (m; "
+                    "animals up to 70 m); docs/labelling.md leaves out fence parts beyond about 12 m in real frames")
     args = ap.parse_args()
     args.post_looks = args.post_look.split(",")
     if any(x not in gen_world.POST_LOOKS for x in args.post_looks):
