@@ -20,8 +20,10 @@ OUT = os.path.join(ROOT, "models", "pasture_ground", "materials", "textures")
 N = 1024
 
 
-def periodic_noise(rng, beta, lo=1.0, hi=None):
-    """Tileable noise with a 1/f^beta spectrum between frequencies lo and hi (cycles per tile), scaled to 0..1."""
+def periodic_noise(rng, beta, lo=1.0, hi=None, n=None):
+    """Tileable noise with a 1/f^beta spectrum between frequencies lo and hi (cycles per tile), scaled to 0..1, on an
+    n x n grid (default N)."""
+    N = n or globals()["N"]
     f = np.fft.fftfreq(N) * N
     fx, fy = np.meshgrid(f, f)
     r = np.hypot(fx, fy)
@@ -84,32 +86,42 @@ def main():
 
 
 def frost():
-    """Dry, pale winter grass with hoar frost in patches and specks, some green showing through, bare soil here and
-    there. The mean is set so the overcast --winter light renders it near the real ground (about 118, 114, 105 sRGB in
-    the lower part of the 2026-12-08 frames, with a spread of about 30)."""
-    rng = np.random.default_rng(11)
-    patches = periodic_noise(rng, 3.0, 2, 48)          # where the frost lies thicker
-    tufts = periodic_noise(rng, 2.2, 8, 120)           # straw-coloured tussocks
-    green = periodic_noise(rng, 2.8, 2, 40)            # greener grass showing through
-    blades = periodic_noise(rng, 1.0, 60, None)        # fine blades and frost crystals
-    soil = periodic_noise(rng, 1.6, 20, None)
-    clumps = periodic_noise(rng, 1.8, 30, 300)         # dark dead tussocks, a hand to a foot across
-    base = np.array([0.46, 0.44, 0.37])
-    straw = np.array([0.60, 0.54, 0.41])
+    """Dry, pale winter grass with hoar frost, some green showing through, dark dead clumps, bare soil here and there,
+    as in the owner's footage of 2026-12-08 (tools/make_dataset.py --winter; the grass normal map is reused).
+
+    2048 px for a 48 m tile (2.3 cm a pixel): at the low flight's grazing angle the GPU averages away detail finer than
+    about a metre, so the contrast the camera keeps comes from frost and dry patches of 1-6 m, and those would repeat
+    visibly every tile on the usual 14 m one. Set so the overcast --winter light renders it near the real ground: about
+    118, 114, 105 sRGB with a spread of about 27 in the lower part of the real frames."""
+    n, rng = 2048, np.random.default_rng(11)
+    noise = lambda beta, lo, hi=None: periodic_noise(rng, beta, lo, hi, n)   # noqa: E731  (cycles per 48 m)
+    broad = noise(3.0, 2, 8)                   # 6-24 m: the field drying out or rimed more in places (weak)
+    patches = noise(2.6, 8, 48)                # 1-6 m: frost patches and dry ones, the contrast seen from afar
+    green = noise(2.8, 6, 60)                  # greener grass showing through
+    tufts = noise(2.2, 30, 400)                # straw tussocks, 12 cm-1.6 m
+    clumps = noise(1.8, 120, 500)              # dark dead clumps, 10-40 cm
+    rimed = noise(1.4, 240, 1000)              # rimed clumps of 5-20 cm
+    blades = noise(1.0, 400, None)             # blades and frost crystals
+    soil = noise(1.6, 80, None)
+    base = np.array([0.47, 0.43, 0.34])
+    straw = np.array([0.63, 0.56, 0.41])
     grass = np.array([0.40, 0.46, 0.34])
-    rime = np.array([0.80, 0.82, 0.84])
+    rime = np.array([0.90, 0.91, 0.92])
     dirt = np.array([0.38, 0.33, 0.28])
-    col = np.broadcast_to(base, (N, N, 3)).copy()
+    col = np.broadcast_to(base, (n, n, 3)).copy()
     g = np.clip((green - 0.55) * 2.5, 0, 1)[..., None] * 0.6
     col = col * (1 - g) + grass * g
-    t = np.clip((tufts - 0.55) * 3.0, 0, 1)[..., None] * 0.7
+    t = np.clip((tufts - 0.55) * 3.0, 0, 1)[..., None] * 0.6
     col = col * (1 - t) + straw * t
-    f = np.clip((patches - 0.30) * 1.6, 0, 1) * 0.55 + (blades > 0.62) * 0.35
-    f = np.clip(f, 0, 0.85)[..., None]
+    f = (np.clip((patches - 0.45) * 2.6, 0, 1) * 0.9 + np.clip((broad - 0.5) * 2.0, 0, 1) * 0.15
+         + (blades > 0.6) * 0.3 + np.clip((rimed - 0.6) * 4.0, 0, 1) * 0.3)
+    f = np.clip(f, 0, 0.88)[..., None]
     col = col * (1 - f) + rime * f
-    col *= (0.74 + 0.52 * blades)[..., None]
-    k = np.clip((clumps - 0.70) * 4.0, 0, 1)[..., None] * 0.55
-    col = col * (1 - k) + np.array([0.30, 0.27, 0.22]) * k
+    dry = np.clip((0.42 - patches) * 3.0, 0, 1)[..., None] * 0.5           # the dry, darker patches between
+    col = col * (1 - dry) + np.array([0.36, 0.32, 0.26]) * dry
+    col *= (0.66 + 0.68 * blades)[..., None]
+    k = np.clip((clumps - 0.66) * 6.0, 0, 1)[..., None] * 0.6
+    col = col * (1 - k) + np.array([0.28, 0.25, 0.20]) * k
     s = (soil > 0.9)[..., None] * 0.6
     col = col * (1 - s) + dirt * s
     rgb = (np.clip(col, 0, 1) * 255).astype(np.uint8)

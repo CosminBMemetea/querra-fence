@@ -6,16 +6,17 @@
   `tools/make_dataset.py` takes the owner's fence of 2026-12-08:
   - `--post-look`: concrete posts with holes, or white or dark step-in posts with concrete corners.
   - `--post-tilt 18-28,80-90`: fallen posts lean, or lie flat.
-  - `--winter`: overcast, frost on dry grass, flat to the horizon, few animals; bare trees and twiggy bushes as
-    branching meshes (`sim/bare_plants.py`), bushes in groups along the fence and over the fields, clear of the
-    wires, and the edge of a wood 220–380 m out in the real wood's haze-grey.
+  - `--winter`: overcast, flat to the horizon, few animals; bare trees and twiggy bushes as branching meshes
+    (`sim/bare_plants.py`), bushes in groups along the fence and over the fields, clear of the wires, and the edge
+    of a wood 220–380 m out in the real wood's haze-grey; dry grass under frost, as 3D tussocks within 30 m of the
+    fence and a frost texture on a 48 m tile (`tools/make_textures.py --frost`, generated when missing, not in git).
   - `--low-share`: the low flight, 3–9 m up with the camera 5–20° down, often toward a fault.
   - `--label-max-m 12`: no labels beyond the range the real labels stop at.
 
   All of it is off by default: worlds and labels of the classic and rich looks came out byte-identical before and
   after. Renders beside the real frames match the light, the flat ground, the rows of white posts, the bushes, the
-  bare trees and the wood's edge; the near ground is still blurrier than real grass. A winter farm renders in about
-  17 s plus 0.84 s a frame.
+  bare trees and the wood's edge; the near ground comes out at 120, 116, 106 sRGB with a spread of 20–26, the real
+  one at 119, 115, 105 and 26–27. A winter farm renders in about 5 s plus 0.22 s a frame.
 - **Unattended ground-robot runs survive a sleeping Mac better:** `tools/ugv_series.sh` holds off idle sleep, reports
   a patrol during which the simulation stopped for more than 30 s as "the Mac slept" (not scored) and ends the
   series there; on the Jetson, `ugv_bridge` stops the whole run after 10 minutes without data from the relay

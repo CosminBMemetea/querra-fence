@@ -47,7 +47,8 @@ class Terrain:
             near *= smoothstep((off - 9.0) / 16.0)
         return near + far
 
-    def write_obj(self, path, half=650.0, step=10.0, tile_m=14.0):
+    def write_obj(self, path, half=650.0, step=10.0, tile_m=None):
+        tile_m = tile_m or GROUND_TILE_M
         n = int(2 * half / step) + 1
         xs = [-half + i * step + self.cx for i in range(n)]
         ys = [-half + j * step + self.cy for j in range(n)]
@@ -649,6 +650,7 @@ GROUND_RICH = """    <model name="ground_plane">
       </link>
     </model>"""
 GROUND_TINT = "1 1 1 1"   # multiplies the albedo texture; tuned against renders of the classic ground
+GROUND_TILE_M = 14.0      # the ground texture repeats every this many metres (tools/make_dataset.py --winter: 48)
 
 
 def main():

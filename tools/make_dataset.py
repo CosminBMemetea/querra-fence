@@ -212,7 +212,7 @@ def random_layout(seed):
         cfg["fence"]["strand_heights_m"] = [lo, round(min(line_h - 0.12, lo + site.uniform(0.35, 0.5)), 2)]
     if STYLE["winter"]:
         light["winter"] = dict(ambient=site.uniform(0.55, 0.72), sun=site.uniform(0.3, 0.6), fill=site.uniform(0.25, 0.45),
-                               elev=site.uniform(35, 80), azim=site.uniform(0, 360), ground=site.uniform(0.86, 1.0),
+                               elev=site.uniform(35, 80), azim=site.uniform(0, 360), ground=site.uniform(0.80, 0.96),
                                sky=site.uniform(0.76, 0.86), bush_seed=site.randrange(10 ** 6))
         cfg["herd"] = {"cows": site.randint(0, 6), "sheep": site.randint(0, 4)}   # the real site: no animals in view
     return cfg, light
@@ -225,6 +225,9 @@ RICH_LEAVES = list(gen_world.LEAF_RICH)
 # bare crowns seen from afar: dark grey-brown, some reddish (the real tree line and hawthorns)
 WINTER_LEAVES = [gen_world.mat(0.27, 0.22, 0.19), gen_world.mat(0.33, 0.23, 0.20), gen_world.mat(0.24, 0.21, 0.19),
                  gen_world.mat(0.30, 0.26, 0.22), gen_world.mat(0.37, 0.24, 0.21)]
+# dry grass under frost, as in the near ground of the real frames: straw, grey, dark dead clumps, rimed white
+GRASS = [(0.36, gen_world.mat(0.66, 0.60, 0.46)), (0.30, gen_world.mat(0.52, 0.50, 0.44)),
+         (0.14, gen_world.mat(0.33, 0.29, 0.24)), (0.20, gen_world.mat(0.80, 0.81, 0.80))]
 TWIG = [gen_world.mat(0.20, 0.17, 0.15), gen_world.mat(0.26, 0.19, 0.16), gen_world.mat(0.30, 0.25, 0.21),
         gen_world.mat(0.33, 0.20, 0.17)]
 # the wood's edge 200-400 m away: haze greys it to about (84, 83, 86) sRGB in the real frames, a faint red in places
@@ -295,6 +298,19 @@ def winter_scenery(w, plants):
             plants.bush(tv, rnd, x, y, 0.85, z0=max(0.0, z - 0.55))
             items += tv.items
         v.items = items
+        # tussocks of dry grass over a band 30 m either side of the fence, where the low flight looks: real grass has
+        # height, so it keeps its detail at a low angle where a ground texture blurs. Four meshes, one per colour.
+        grass = [bare_plants.Mesh() for _ in GRASS]
+        weights = [w for w, _ in GRASS]
+        for band, density in ((15, 2.0), (30, 0.6)):          # dense near the fence, sparser further out
+            for _ in range(int(fence.length * 2 * band * density * (1 if band == 15 else 0.5))):
+                d = rnd.uniform(-band, band) if band == 15 else rnd.choice((-1, 1)) * rnd.uniform(15, band)
+                x, y = on_line(fence, rnd.uniform(0, fence.length), d)
+                bare_plants.tussock(rnd.choices(grass, weights)[0], rnd, x, y, rnd.uniform(0.06, 0.22))
+        for k, (m, (_, mat)) in enumerate(zip(grass, GRASS)):
+            path = os.path.join(plants.folder, "grass_%d.obj" % k)
+            m.write(path)
+            v.mesh(path, 1.0, (0, 0, 0, 0, 0, 0), mat, shadows=False)
         # bushes along the fence, often a few together, clear of the wires
         for _ in range(int(fence.length / 5)):
             s0, side = rnd.uniform(0, fence.length), rnd.choice((-1, 1))
@@ -334,6 +350,19 @@ def winter_scenery(w, plants):
                    rnd.choice(FOREST), shadows=False)
         return v
     return build
+
+
+def frost_texture():
+    """The winter ground texture is generated (tools/make_textures.py --frost, seeded, 10 MB) rather than kept in git:
+    made here when it is missing or from an older, smaller version."""
+    import make_textures
+    path = os.path.join(make_textures.OUT, "frost_albedo.png")
+    if os.path.exists(path):
+        with open(path, "rb") as fh:
+            if struct.unpack(">I", fh.read(24)[16:20])[0] == 2048:
+                return
+    print("[dataset] writing the frost texture (tools/make_textures.py --frost)", flush=True)
+    make_textures.frost()
 
 
 def winter_light(w):
@@ -385,6 +414,7 @@ def write_world(cfg, light, path, ss=1):
         (RICH_LEAVES, SCENERY_RICH)
     gen_world.add_broadleaf, gen_world.add_fir = (plants.tree, plants.tree) if winter else (ADD_BROADLEAF, ADD_FIR)
     gen_world.Terrain.h = (lambda self, x, y: 0.0) if winter else TERRAIN_H   # the real site: flat to the horizon
+    gen_world.GROUND_TILE_M = 48.0 if winter else 14.0   # the frost texture is drawn for a 48 m tile (make_textures.py)
     if rich:  # every layout gets its own terrain mesh next to its world (the main simulation's mesh is not touched)
         gen_world.GROUND_MESH = os.path.splitext(path)[0] + "_ground.obj"
         rich_light(light)
@@ -858,6 +888,8 @@ def main():
         ap.error("unknown post look in %s (known: %s)" % (args.post_look, ", ".join(sorted(gen_world.POST_LOOKS))))
     if args.winter and args.look != "rich":
         ap.error("--winter needs --look rich")
+    if args.winter:
+        frost_texture()
     tilt = [tuple(float(v) for v in r.split("-")) for r in args.post_tilt.split(",")] if args.post_tilt else None
     args.no_wire_labels = [x for x in args.no_wire_labels.split(",") if x]
     args.looks = args.fence_look.split(",")
