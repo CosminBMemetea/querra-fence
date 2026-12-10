@@ -24,7 +24,8 @@ shapes; a comma-separated list gives the layouts one each, in turn); --post-tilt
 them flat instead of 62 degrees; --winter (with --look rich) is overcast, frost on dry grass (tools/make_textures.py
 --frost), flat to the horizon, bare trees and bushes, few animals; --low-share P flies that share of the poses 3-9 m up
 with the camera 5-20 degrees down along the fence, almost half of them toward a fault 3-14 m ahead; --label-max-m 12
-labels nothing farther, as docs/labelling.md asks of real frames.
+labels nothing farther, as docs/labelling.md asks of real frames; --fallen-posts N puts N fallen posts on each farm.
+A post thinner than wood (concrete, step-in) is labelled only while it is at least a pixel thick in the image.
 """
 import argparse
 import copy
@@ -70,7 +71,7 @@ WORLD = "pasture"
 
 # ---------------------------------------------------------------- layouts
 STYLE = {"v": "v1", "mission": False, "refly": 0.2, "flight": 0.7, "breaks": None, "corner": None,
-         "post_tilt": None, "winter": False, "low": 0.0, "label_max_m": 70.0}
+         "post_tilt": None, "winter": False, "low": 0.0, "label_max_m": 70.0, "fallen": None}
 # v4 flight poses come from ml/flight_poses.json: offset, heading against the route, camera pitch (55 deg minus the body
 # pitch), roll and distance to the nearest corner, measured in PX4 SITL logs of mission flights
 # (tools/flight_poses_from_ulog.py). A share of the frames fly the route the other way round.
@@ -175,7 +176,10 @@ def random_layout(seed):
         k = pick()
         if k is not None:
             faults.append({"id": "B%d" % i, "type": "wire_break", "segment": k, "strand": rnd.randint(0, 1)})
-    for i in range(rnd.randint(1, 2)):
+    n_down = rnd.randint(1, 2)
+    if STYLE["fallen"] is not None:     # --fallen-posts (drawn above anyway, as --breaks)
+        n_down = STYLE["fallen"]
+    for i in range(n_down):
         k = pick()
         if k is not None:
             faults.append({"id": "P%d" % i, "type": "post_down", "post": k})
@@ -497,7 +501,8 @@ def ground_truth(cfg):
         h, r, _, _ = gen_world.post_shape(p)
         top = gen_world.post_top(p, h)
         pad = 0.05 if wood else 0.02                  # wood: as every dataset before; thin posts: a box close to the post
-        objs.append(("fallen_post" if p["tilt"] > 0.3 else "post", rod((p["x"], p["y"], 0.0), top, r + pad, 0.05), 0.5))
+        objs.append(("fallen_post" if p["tilt"] > 0.3 else "post", rod((p["x"], p["y"], 0.0), top, r + pad, 0.05), 0.5,
+                     None if wood else 2 * r))        # a thin post is labelled only where it is thick enough to see
     broken = {seg: st for seg, st in f.broken}
     for k in range(len(P) - 1):
         wires = []
@@ -565,13 +570,15 @@ def project(pts, c, R):
 
 def labels_for(objs, c, R):
     out = []
-    for cls, pts, min_frac in objs:
+    for cls, pts, min_frac, *thick in objs:
         if np.min(np.linalg.norm(pts[:, :2] - c[:2], axis=1)) > STYLE["label_max_m"]:
             continue
         u, v, front, depth = project(pts, c, R)
         inside = front & (u >= 0) & (u < W) & (v >= 0) & (v < H)
         if inside.sum() < 3 or inside.mean() < min_frac:
             continue
+        if thick and thick[0] and FX * thick[0] / depth[inside].min() < 1.0:
+            continue    # thinner than a pixel at its nearest: a step-in post 10 m off is a box around nothing
         x0, x1, y0, y1 = u[inside].min(), u[inside].max(), v[inside].min(), v[inside].max()
         if max(x1 - x0, y1 - y0) < (8 if cls in ("post", "wire") else 6):
             continue
@@ -874,6 +881,7 @@ def main():
     ap.add_argument("--post-look", default="wood",
                     help="posts as %s (default wood); a comma-separated list gives the layouts one look each, in turn"
                     % ", ".join(sorted(gen_world.POST_LOOKS)))
+    ap.add_argument("--fallen-posts", type=int, help="fallen posts per farm instead of 1-2")
     ap.add_argument("--post-tilt", help="fallen posts' tilt in degrees, ranges drawn at random per post, e.g. "
                     "'18-28,80-90' (leaning, lying flat); default 62 as before")
     ap.add_argument("--winter", action="store_true", help="with --look rich: overcast, frost on dry grass, bare trees "
@@ -912,7 +920,7 @@ def main():
     for li in range(args.start, args.layouts):
         split = args.split or ("val" if li >= args.layouts - args.val_layouts else "train")
         STYLE.update(v=args.style, mission=args.mission_world, refly=args.refly_share, flight=args.flight_share,
-                     breaks=args.breaks, corner=args.corner_share, post_tilt=tilt, winter=args.winter,
+                     breaks=args.breaks, corner=args.corner_share, post_tilt=tilt, winter=args.winter, fallen=args.fallen_posts,
                      low=args.low_share, label_max_m=args.label_max_m)
         for attempt in range(3):
             try:

@@ -12,6 +12,9 @@
     fence and a frost texture on a 48 m tile (`tools/make_textures.py --frost`, generated when missing, not in git).
   - `--low-share`: the low flight, 3–9 m up with the camera 5–20° down, often toward a fault.
   - `--label-max-m 12`: no labels beyond the range the real labels stop at.
+  - `--fallen-posts N`: N fallen posts on each farm instead of 1–2.
+  - Concrete and step-in posts are labelled only while they are at least a pixel thick in the image: in a 300-frame
+    preview a third of the post boxes were around step-in posts too thin to see, which no one labels in a real frame.
 
   All of it is off by default: worlds and labels of the classic and rich looks came out byte-identical before and
   after. Renders beside the real frames match the light, the flat ground, the rows of white posts, the bushes, the
