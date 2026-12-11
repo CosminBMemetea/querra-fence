@@ -986,6 +986,33 @@
     "test": {"layouts": "340-345", "seeds": "440-445", "frames": 900, "role": "test"}
    },
    "notes": "The validation and test splits of drone_yolo_winter, every frame compressed like the live stream (ffmpeg -c:v mjpeg -q:v 4 -pix_fmt yuvj420p). val (2026-12-10) is in model-v0.10's validation set; test (2026-12-11) was rendered after model-v0.10 was trained and is in no training or validation set."
+  },
+  {
+   "id": "drone_yolo_winter_tall",
+   "look": "rich, winter, tall grass (the real site of mini4pro_20261208)",
+   "style": "drone_yolo_winter:test's farms, settings and poses rules, plus --tall-grass",
+   "created": "2026-12-11",
+   "code": "b6b093c",
+   "command": "tools/make_dataset.sh --seed 100 --look rich --winter --tall-grass --style v4 --post-look concrete,stepin_white,stepin_dark --post-tilt 18-28,80-90 --fallen-posts 4 --low-share 0.7 --label-max-m 12 --fence-look polywire --no-wire-labels polywire --supersample 2 --frames 150 --out ~/querra-data/drone_yolo_winter_tall --start 340 --layouts 346 --split test",
+   "size": "675 MB",
+   "splits": {
+    "test": {"layouts": "340-345", "seeds": "440-445", "frames": 900, "role": "test"}
+   },
+   "notes": "The six farms of drone_yolo_winter:test (same fence, posts, faults, herd and light) with tall dry grass along the fence, in patches and over each fallen post, the fallen posts at an angle to the fence and weathered, and fallen_post boxed only by the part the grass does not hide (a depth camera; none when less than a third shows). So the difference in a score between the two sets is the grass and the fallen posts' look. Labels: post 487, fallen_post 60, branch 58, cow 302, sheep 95, 320 frames with no box (the plain test: fallen_post 62). Rendered after model-v0.10 and in no training or validation set. About 6 minutes to render."
+  },
+  {
+   "id": "drone_yolo_winter_tall_q4",
+   "look": "rich, winter, tall grass",
+   "style": "copy of drone_yolo_winter_tall, every frame at the stream's JPEG quality",
+   "created": "2026-12-11",
+   "code": "b6b093c",
+   "command": "tools/jpeg_like_stream.py ~/querra-data/drone_yolo_winter_tall test ~/querra-data/drone_yolo_winter_tall_q4 --quality 4 --share 1",
+   "derived_from": "drone_yolo_winter_tall",
+   "size": "43 MB",
+   "splits": {
+    "test": {"layouts": "340-345", "seeds": "440-445", "frames": 900, "role": "test"}
+   },
+   "notes": "Every frame compressed like the live stream (ffmpeg -c:v mjpeg -q:v 4 -pix_fmt yuvj420p). model-v0.10 (ml/runs/model-v0.10/eval_tall_grass.json): fallen_post mAP50 0.676 on the plain test -> 0.13 here; fallen posts found from 0.5: concrete 28 of 42 -> 3 of 41, white step-in 4 of 17 -> 0 of 18."
   }
  ]
 }

@@ -1,0 +1,107 @@
+{
+ "sets": {
+  "winter test q4": {
+   "n": 900,
+   "model-v0.5.pt": {
+    "all": 0.038,
+    "fallen_post": 0.0,
+    "branch": 0.001,
+    "wb_false": 0.0
+   },
+   "model-v0.10.pt": {
+    "all": 0.842,
+    "fallen_post": 0.676,
+    "branch": 0.809,
+    "wb_false": 0.0
+   }
+  },
+  "tall-grass test q4": {
+   "n": 900,
+   "model-v0.5.pt": {
+    "all": 0.043,
+    "fallen_post": 0.0,
+    "branch": 0.001,
+    "wb_false": 0.0
+   },
+   "model-v0.10.pt": {
+    "all": 0.729,
+    "fallen_post": 0.13,
+    "branch": 0.87,
+    "wb_false": 0.0
+   }
+  },
+  "winter test PNG": {
+   "n": 900,
+   "model-v0.5.pt": {
+    "all": 0.046,
+    "fallen_post": 0.0,
+    "branch": 0.0,
+    "wb_false": 0.0
+   },
+   "model-v0.10.pt": {
+    "all": 0.833,
+    "fallen_post": 0.641,
+    "branch": 0.828,
+    "wb_false": 0.0
+   }
+  },
+  "tall-grass test PNG": {
+   "n": 900,
+   "model-v0.5.pt": {
+    "all": 0.046,
+    "fallen_post": 0.0,
+    "branch": 0.0,
+    "wb_false": 0.0
+   },
+   "model-v0.10.pt": {
+    "all": 0.732,
+    "fallen_post": 0.134,
+    "branch": 0.896,
+    "wb_false": 0.0
+   }
+  }
+ },
+ "by_post_look_q4": {
+  "winter": {
+   "stepin_white": {
+    "fallen": 17,
+    "found": 4,
+    "unmatched": 0,
+    "frames": 300
+   },
+   "stepin_dark": {
+    "fallen": 3,
+    "found": 0,
+    "unmatched": 0,
+    "frames": 300
+   },
+   "concrete": {
+    "fallen": 42,
+    "found": 28,
+    "unmatched": 11,
+    "frames": 300
+   }
+  },
+  "tall": {
+   "stepin_white": {
+    "fallen": 18,
+    "found": 0,
+    "unmatched": 0,
+    "frames": 300
+   },
+   "stepin_dark": {
+    "fallen": 1,
+    "found": 0,
+    "unmatched": 0,
+    "frames": 300
+   },
+   "concrete": {
+    "fallen": 41,
+    "found": 3,
+    "unmatched": 1,
+    "frames": 300
+   }
+  }
+ },
+ "note": "2026-12-11, after model-v0.10: the six winter test farms (seeds 440-445) rendered plain (drone_yolo_winter) and with --tall-grass (drone_yolo_winter_tall, code b6b093c); tools/eval_sets.py on CPU at 640 px; by_post_look_q4: model-v0.10's fallen posts found from conf 0.5 at IoU 0.3, and its fallen_post boxes that match none"
+}

@@ -179,6 +179,15 @@ patrols.
 - **Fallen posts in the simulator are too easy.** They are boxed well on the simulated half and hardly on the real one.
   Real fallen posts lie part hidden in tall grass. Next data: posts sunk into the grass, at random angles, with grass
   over them.
+
+  *Later the same day:* `tools/make_dataset.py --tall-grass` (b6b093c) does that, and the six winter test farms were
+  rendered again with it (`drone_yolo_winter_tall`; same farms, faults and settings, only the grass and the fallen
+  posts' look changed). model-v0.10's fallen_post mAP50 drops from 0.676 to 0.13 (q4; PNG 0.641 to 0.134). From
+  conf 0.5 it finds 3 of 41 concrete posts (28 of 42 without the grass) and 0 of 18 white step-in posts (4 of 17).
+  mAP50 over all classes falls from 0.842 to 0.729, almost all of it fallen posts; branches go up (0.809 to 0.87).
+  On the demo clip the simulated fallen posts get a box in 4 of 250 window frames (55 without the grass; the real half:
+  1). The simulator now misses them where the real field does: that is the set to train the next model on
+  ([eval_tall_grass.json](eval_tall_grass.json)).
 - **The labelled real frames decide.** The 177 drafted frames from 2026-12-08 in PatrolBox give the first real
   scores. A model fine-tuned on some of them is the honest next run.
 - **Thin white posts lying flat** are found 24% of the time even in the simulator. A box around a thin diagonal line is
@@ -194,6 +203,7 @@ patrols.
 | [results.csv](results.csv) | Losses and validation metrics per epoch |
 | [data.yaml](data.yaml) | The training mix: model-v0.5's plus the winter farms |
 | [eval_winter.json](eval_winter.json) | `tools/eval_sets.py` on the winter test farms (q4 and PNG), both models; per-class and by-post-look scores |
+| [eval_tall_grass.json](eval_tall_grass.json) | The same farms plain and with `--tall-grass` (q4 and PNG), both models; model-v0.10's fallen posts by post look (added later) |
 | [eval_stream.json](eval_stream.json) | `tools/eval_sets.py`: the 8 stream sets, model-v0.10 (model-v0.5's in the benchmark) |
 | [eval_heldout.json](eval_heldout.json) | `tools/eval_sets.py`: the 9 shared held-out sets, model-v0.10 |
 | [mission_replay.json](mission_replay.json) | `tools/eval_mission.py` on the recorded classic mission, and the break boxes at model-v0.7's false-alert corner |

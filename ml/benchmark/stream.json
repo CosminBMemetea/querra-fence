@@ -642,6 +642,38 @@
     "branch": 0.828,
     "wb_false": 0.0
    }
+  },
+  "tall-grass test seeds 440-445 q4": {
+   "spec": "drone_yolo_winter_tall_q4:test",
+   "frames": 900,
+   "model-v0.5": {
+    "all": 0.043,
+    "fallen_post": 0.0,
+    "branch": 0.001,
+    "wb_false": 0.0
+   },
+   "model-v0.10": {
+    "all": 0.729,
+    "fallen_post": 0.13,
+    "branch": 0.87,
+    "wb_false": 0.0
+   }
+  },
+  "tall-grass test seeds 440-445 PNG": {
+   "spec": "drone_yolo_winter_tall:test",
+   "frames": 900,
+   "model-v0.5": {
+    "all": 0.046,
+    "fallen_post": 0.0,
+    "branch": 0.0,
+    "wb_false": 0.0
+   },
+   "model-v0.10": {
+    "all": 0.732,
+    "fallen_post": 0.134,
+    "branch": 0.896,
+    "wb_false": 0.0
+   }
   }
  }
 }

@@ -503,9 +503,12 @@ patrols.
   real scores for v0.5 and v0.10. A model fine-tuned on some of them, tested on the 2026-12-18 flight, is the honest
   next run. It matters more than another simulated mix.
 - **Harder fallen posts in the simulator.** Posts part sunk into tall grass, at random angles, with grass over them:
-  what the real ones look like. Thin white posts lying flat are found 24% of the time even in the simulator. Rotated
-  boxes, or "fallen" decided from the post's measured angle, may suit them better; the winter set kept every frame's
-  pose, so those labels can be made without rendering again.
+  what the real ones look like. *Built 2026-12-11* (`tools/make_dataset.py --tall-grass`, b6b093c): on the six winter
+  test farms rendered again with it, model-v0.10's fallen_post mAP50 drops from 0.676 to 0.13, and the demo clip's
+  simulated fallen posts get a box in 4 of 250 window frames (real half: 1). A training set rendered with it is the
+  next step. Thin white posts lying flat are found 24% of the time even in the plain simulator. Rotated boxes, or
+  "fallen" decided from the post's measured angle, may suit them better; the winter set kept every frame's pose, so
+  those labels can be made without rendering again.
 - **Thin wire, labelled as it looks** (the plan after v0.9). The likely mechanism: a thin wire drawn at real size
   still shows as a faint line, and with no box the model learns to drop faint wires, then reads a wire that stops as a
   break. Box the thin wire where it is visible in the image, leave it out where it is not, and train exactly like v0.9:
