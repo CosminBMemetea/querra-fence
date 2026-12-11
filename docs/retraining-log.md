@@ -497,22 +497,30 @@ boxes white parking lines and poles seen from above as fallen posts: the winter 
 **Decision.** **Candidate**; v0.5 stays the default until a model wins on the labelled real frames and in 10 simulated
 patrols.
 
-## v0.11 · planned
+## v0.11 · planned: fallen posts in tall grass
 
-- **Real frames first.** The 177 drafted frames of the 2026-12-08 flight, once reviewed in PatrolBox, give the first
-  real scores for v0.5 and v0.10. A model fine-tuned on some of them, tested on the 2026-12-18 flight, is the honest
-  next run. It matters more than another simulated mix.
 - **Harder fallen posts in the simulator.** Posts part sunk into tall grass, at random angles, with grass over them:
   what the real ones look like. *Built 2026-12-11* (`tools/make_dataset.py --tall-grass`, b6b093c): on the six winter
   test farms rendered again with it, model-v0.10's fallen_post mAP50 drops from 0.676 to 0.13, and the demo clip's
-  simulated fallen posts get a box in 4 of 250 window frames (real half: 1). A training set rendered with it is the
-  next step. Thin white posts lying flat are found 24% of the time even in the plain simulator. Rotated boxes, or
-  "fallen" decided from the post's measured angle, may suit them better; the winter set kept every frame's pose, so
-  those labels can be made without rendering again.
-- **Thin wire, labelled as it looks** (the plan after v0.9). The likely mechanism: a thin wire drawn at real size
-  still shows as a faint line, and with no box the model learns to drop faint wires, then reads a wire that stops as a
-  break. Box the thin wire where it is visible in the image, leave it out where it is not, and train exactly like v0.9:
-  one change. The goal is the control's false breaks with v0.9's fallen posts.
+  simulated fallen posts get a box in 4 of 250 window frames (real half: 1). The training set, `drone_yolo_tall`
+  (24 new farms, 6 fallen posts each, and 4 for validation), was rendered the same day.
+- **The run:** model-v0.10's recipe and mix (from model-v0.5, 8 epochs) plus `drone_yolo_tall`: one change, the data.
+  It must lift the tall-grass test well above 0.13 while keeping the plain winter test (0.676), model-v0.5's sets,
+  the mission replay and TTPLA's false fallen posts where they are.
+- **Real frames first.** On the owner's 28 reviewed frames of video 0005 (2026-12-09), model-v0.10 gives the leaning
+  post at most 0.17 and model-v0.5 nothing. The 149 drafted frames of video 0004, once reviewed in PatrolBox, give the
+  real scores for the fallen posts lying flat. A model fine-tuned on some of them, tested on the 2026-12-18 flight, is
+  the honest run after this one. It matters more than another simulated mix.
+- Thin white posts lying flat are found 24% of the time even in the plain simulator. Rotated boxes, or "fallen"
+  decided from the post's measured angle, may suit them better; the winter sets keep every frame's pose, so those
+  labels can be made without rendering again.
+
+## v0.12 · planned: thin wire, labelled as it looks
+
+- **Thin wire, labelled as it looks** (the plan after v0.9; called v0.11 until 2026-12-11). The likely mechanism: a
+  thin wire drawn at real size still shows as a faint line, and with no box the model learns to drop faint wires, then
+  reads a wire that stops as a break. Box the thin wire where it is visible in the image, leave it out where it is
+  not, and train exactly like v0.9: one change. The goal is the control's false breaks with v0.9's fallen posts.
 - **Compare at the same false-break rate** and keep TTPLA as the guard on every run. It caught v0.10's white-bar
   shortcut, which no simulated set shows.
 - **New data, not more epochs.** Repeating v0.5's frames overfits (v0.8).

@@ -1,0 +1,127 @@
+{
+ "set": "the owner's 28 reviewed frames of video 0005 (2026-12-08, label-0005-faults, reviewed 2026-12-09): post 55, wire 47, wire_break 3, fallen_post 11 (the leaning post), branch 7; the frames stay local",
+ "how": "Ultralytics val at 640 px on CPU (mAP50 per class); found / wrong: boxes from conf 0.5 matched at IoU 0.3",
+ "leaning_post_best_conf": {
+  "model-v0.5": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "model-v0.10": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.04,
+   0.02,
+   0.05,
+   0.08,
+   0.17
+  ]
+ },
+ "note": "model-v0.10's fallen_post mAP50 0.671 comes from faint boxes (at most 0.17) on the leaning post in 5 of its 11 frames and no other fallen_post box from 0.05: ranked right, far below any alert threshold. Neither model boxes a real post or wire from 0.5; model-v0.5 draws 15 false cows.",
+ "model-v0.5": {
+  "map50_all": 0.0,
+  "ap50": {
+   "post": 0.0,
+   "wire": 0.0,
+   "wire_break": 0.0,
+   "fallen_post": 0.0,
+   "branch": 0.0
+  },
+  "at_conf_0.5": {
+   "post": {
+    "labelled": 55,
+    "found": 0,
+    "wrong": 5
+   },
+   "wire": {
+    "labelled": 47,
+    "found": 0,
+    "wrong": 0
+   },
+   "wire_break": {
+    "labelled": 3,
+    "found": 0,
+    "wrong": 0
+   },
+   "fallen_post": {
+    "labelled": 11,
+    "found": 0,
+    "wrong": 0
+   },
+   "branch": {
+    "labelled": 7,
+    "found": 0,
+    "wrong": 0
+   },
+   "cow": {
+    "labelled": 0,
+    "found": 0,
+    "wrong": 15
+   },
+   "sheep": {
+    "labelled": 0,
+    "found": 0,
+    "wrong": 0
+   }
+  }
+ },
+ "model-v0.10": {
+  "map50_all": 0.152,
+  "ap50": {
+   "post": 0.089,
+   "wire": 0.0,
+   "wire_break": 0.0,
+   "fallen_post": 0.671,
+   "branch": 0.0
+  },
+  "at_conf_0.5": {
+   "post": {
+    "labelled": 55,
+    "found": 0,
+    "wrong": 0
+   },
+   "wire": {
+    "labelled": 47,
+    "found": 0,
+    "wrong": 0
+   },
+   "wire_break": {
+    "labelled": 3,
+    "found": 0,
+    "wrong": 0
+   },
+   "fallen_post": {
+    "labelled": 11,
+    "found": 0,
+    "wrong": 0
+   },
+   "branch": {
+    "labelled": 7,
+    "found": 0,
+    "wrong": 0
+   },
+   "cow": {
+    "labelled": 0,
+    "found": 0,
+    "wrong": 0
+   },
+   "sheep": {
+    "labelled": 0,
+    "found": 0,
+    "wrong": 0
+   }
+  }
+ }
+}

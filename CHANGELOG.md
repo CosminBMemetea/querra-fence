@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Roadmap:** model v0.11 is now the tall-grass model, and the thin-wire fix moves to model v0.12 (project page,
+  nine languages, and the retraining log).
 - **Harder fallen posts, in tall grass** (`tools/make_dataset.py --tall-grass`, with `--winter`). Tall dry grass,
   30–80 cm, grows in a strip along parts of the fence, in patches over the fields and over each fallen post: a dark
   mat of dead blades with flopped straw over it, matched to the grass by the leaning post in the owner's video 0005.

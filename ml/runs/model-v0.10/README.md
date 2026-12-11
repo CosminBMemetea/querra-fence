@@ -189,7 +189,10 @@ patrols.
   1). The simulator now misses them where the real field does: that is the set to train the next model on
   ([eval_tall_grass.json](eval_tall_grass.json)).
 - **The labelled real frames decide.** The 177 drafted frames from 2026-12-08 in PatrolBox give the first real
-  scores. A model fine-tuned on some of them is the honest next run.
+  scores. A model fine-tuned on some of them is the honest next run. *Later:* on the owner's 28 reviewed frames of
+  video 0005 ([real/reviewed_0005.json](real/reviewed_0005.json)), model-v0.10 gives the leaning post at most 0.17,
+  in 5 of its 11 frames, and draws no other fallen-post box; model-v0.5 gives it nothing. Neither boxes a real post or
+  wire from 0.5, and model-v0.5 draws 15 false cows (model-v0.10: none).
 - **Thin white posts lying flat** are found 24% of the time even in the simulator. A box around a thin diagonal line is
   mostly background. Rotated boxes, or a "fallen" decided from the post's measured angle, may fit them better. The
   winter set saved every frame's pose, so such labels can be made without rendering again.
@@ -210,3 +213,4 @@ patrols.
 | [real/video_windows.json](real/video_windows.json) | `tools/video_eval.py` on the two real videos of 2026-12-08, both models, against the owner's fault windows |
 | [real/demo_counts.json](real/demo_counts.json) | Boxes per class on both halves of the real-beside-simulated demo, both models |
 | [real/ttpla.json](real/ttpla.json) | `tools/ttpla_check.py` on the 1,242 TTPLA photos, model-v0.10 |
+| [real/reviewed_0005.json](real/reviewed_0005.json) | Both models on the owner's 28 reviewed frames of video 0005 (added later; the frames stay local) |
