@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Harder fallen posts, in tall grass** (`tools/make_dataset.py --tall-grass`, with `--winter`). Tall dry grass,
+  30–80 cm, grows in a strip along parts of the fence, in patches over the fields and over each fallen post: a dark
+  mat of dead blades with flopped straw over it, matched to the grass by the leaning post in the owner's video 0005.
+  Fallen posts fall at an angle to the fence (a new `fall_deg` on the fault in `sim/geo.py`), are weathered to the
+  low contrast of the real lying posts (their brightest pixels about 185 where a standing post's are 207), and a
+  concrete post lying flat shows the foot that was in the ground. A depth camera beside the colour one tells which
+  parts of a fallen post the grass hides: it is boxed by the part that shows, and not at all when less than a third
+  does. Off by default: older datasets render byte-identical (checked on three winter farms). `tools/sim_vs_real.sh
+  --tall-grass` renders the demo that way: on video 0004 (0:40–1:20) model-v0.10 boxes the simulated fallen posts in
+  4 of the 250 frames inside the owner's fault windows, against 55 without the grass and 1 on the real half. The
+  simulator now fails where the real field does. No model is trained on it yet.
+- **Fix:** `tools/make_ground_dataset.py` stopped at its first labelled frame since the drone's posts carry their
+  thickness (b554de4); it reads the longer entries now, and a test covers it.
 - **model-v0.10, candidate: the owner's winter field** ([run record](ml/runs/model-v0.10/README.md)). model-v0.5's
   mix plus the 3,600 winter frames, trained like model-v0.9 (2.4 h on the M2's GPU). On 6 unseen winter farms
   (`drone_yolo_winter:test`, rendered after training) mAP50 0.038 → 0.842, fallen concrete posts found 28 of 42 (thin

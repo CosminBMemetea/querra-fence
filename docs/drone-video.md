@@ -90,6 +90,11 @@ frames and 303 simulated, from 13 and 48). On the simulated half the fallen post
 inside the fault windows. On the real half they get a box in 1. The real fallen posts lie part hidden in tall dry
 grass, and the simulator's do not yet. Run it with `--out` to a new folder to keep both versions side by side.
 
+**Third run** (the same clip and model-v0.10, with `--tall-grass`): tall dry grass along the fence and over the
+fallen posts, which lie at an angle and weathered, as the real ones do. model-v0.10 now boxes the simulated fallen
+posts in 4 of the 250 frames inside the fault windows (55 without the grass); on the real half it was 1. The
+simulator fails where the real field does again, now for the fallen posts, which is what training on it needs.
+
 ## Limits
 
 - Flat ground: positions assume the fence is at the take-off height.

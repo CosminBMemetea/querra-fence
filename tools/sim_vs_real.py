@@ -59,6 +59,8 @@ def args_parser():
     ap.add_argument("--supersample", type=int, default=2)
     ap.add_argument("--settle", type=int, default=3, help="frames to wait after moving the camera")
     ap.add_argument("--label-max-m", type=float, default=12.0)
+    ap.add_argument("--tall-grass", action="store_true", help="render: tall dry grass, the fallen posts weathered and "
+                    "at an angle in it (make_dataset.py --tall-grass)")
     ap.add_argument("--model", help="compose: draw this detector's boxes on both halves")
     ap.add_argument("--conf", type=float, default=0.5, help="compose: the detector's boxes from this confidence")
     ap.add_argument("--labels", action="store_true", help="compose: draw the simulator's labels on the simulated half")
@@ -109,7 +111,8 @@ def render(a):
 
     gen_world.LOOK = "rich"
     gen_world.POST_LOOK, gen_world.FENCE_LOOK = a.post_look, a.fence_look
-    md.STYLE.update(v="v4", winter=True, breaks=0, fallen=0, low=0.0, post_tilt=None, label_max_m=a.label_max_m)
+    md.STYLE.update(v="v4", winter=True, breaks=0, fallen=0, low=0.0, post_tilt=None, label_max_m=a.label_max_m,
+                    tall=a.tall_grass)
     md.frost_texture()
     cfg, light = md.random_layout(a.seed)
     cfg["fence"]["post_spacing_m"] = a.post_spacing
@@ -132,6 +135,7 @@ def render(a):
 
     # the real clip's faults on the simulated fence, a little ahead of where the drone is when they come into view
     faults, used, placed = [], set(), []
+    tall = random.Random(a.seed + 1)
     for cls, t0, t1 in real_faults(a):
         s0, s1 = s_at(t0) + a.ahead, s_at(t1) + a.ahead
         every = a.fallen_every
@@ -145,6 +149,8 @@ def render(a):
             if cls == "fallen_post":
                 faults.append({"id": "P%d" % len(faults), "type": "post_down", "post": k,
                                "tilt_deg": round(rnd.uniform(80, 90), 1)})
+                if a.tall_grass:            # its own sequence: the posts stay where they were without it
+                    md.tall_fallen(faults[-1], tall)
             elif cls == "branch":
                 faults.append({"id": "T%d" % len(faults), "type": "branch_short", "segment": k})
             elif cls == "wire_break":

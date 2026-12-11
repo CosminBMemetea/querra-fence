@@ -26,6 +26,11 @@ them flat instead of 62 degrees; --winter (with --look rich) is overcast, frost 
 with the camera 5-20 degrees down along the fence, almost half of them toward a fault 3-14 m ahead; --label-max-m 12
 labels no fence part farther (animals at any distance), as docs/labelling.md asks of real frames; --fallen-posts N puts N fallen posts on each farm.
 A post thinner than wood (concrete, step-in) is labelled only while it is at least a pixel thick in the image.
+--tall-grass (with --winter) grows tall dry grass, 30-80 cm, in a strip along the fence, in patches over the fields and
+over each fallen post, as on the owner's footage. Fallen posts then fall at an angle to the fence, weathered to the low
+contrast of the real ones, and a concrete post lying flat shows the foot that was in the ground. A depth camera beside
+the colour one tells which parts of a fallen post the grass hides: it is boxed by the part that shows, and not at all
+when less than a third of it does. Occlusion still counts for fallen posts only.
 """
 import argparse
 import copy
@@ -71,7 +76,7 @@ WORLD = "pasture"
 
 # ---------------------------------------------------------------- layouts
 STYLE = {"v": "v1", "mission": False, "refly": 0.2, "flight": 0.7, "breaks": None, "corner": None,
-         "post_tilt": None, "winter": False, "low": 0.0, "label_max_m": 70.0, "fallen": None}
+         "post_tilt": None, "winter": False, "low": 0.0, "label_max_m": 70.0, "fallen": None, "tall": False}
 # v4 flight poses come from ml/flight_poses.json: offset, heading against the route, camera pitch (55 deg minus the body
 # pitch), roll and distance to the nearest corner, measured in PX4 SITL logs of mission flights
 # (tools/flight_poses_from_ulog.py). A share of the frames fly the route the other way round.
@@ -116,8 +121,13 @@ def build_fence_v2(fence, render, gate_open=False):
     if render.get("dead") in DEAD_COLOURS:
         c = DEAD_COLOURS[render["dead"]]
         DEAD = WIRE if c is None else gen_world.mat(*c)
-    for p in P:
-        gen_world.draw_post(v, p)
+    fallen = fallen_faults(fence) if render.get("tall") else {}
+    for i, p in enumerate(P):
+        if i in fallen:                 # --tall-grass: weathered, at an angle, the foot out of the ground
+            m, foot, foot_m = fallen_look(p, fallen[i])
+            gen_world.draw_post(v, p, m, foot, foot_m)
+        else:
+            gen_world.draw_post(v, p)
     broken_seg = {seg: st for (seg, st) in fence.broken}
     styles = render.get("break_styles", {})
     for k in range(len(P) - 1):
@@ -219,7 +229,55 @@ def random_layout(seed):
                                elev=site.uniform(35, 80), azim=site.uniform(0, 360), ground=site.uniform(0.80, 0.96),
                                sky=site.uniform(0.76, 0.86), bush_seed=site.randrange(10 ** 6))
         cfg["herd"] = {"cows": site.randint(0, 6), "sheep": site.randint(0, 4)}   # the real site: no animals in view
+    if STYLE["tall"]:                   # its own sequence too: the same farm, with tall grass and harder fallen posts
+        tall = random.Random(seed * 53 + 11)
+        for ft in faults:
+            if ft["type"] == "post_down":
+                tall_fallen(ft, tall)
+        cfg["_render"]["tall"] = True
     return cfg, light
+
+
+# --tall-grass: fallen posts as in the owner's footage of 2026-12-08. The lying concrete posts there are dirty: their
+# brightest pixels are about 185 (sRGB) where a standing post's are 207, and the frosted grass around reaches 180.
+WEATHERED = {"square": [gen_world.mat(0.70, 0.68, 0.62), gen_world.mat(0.62, 0.60, 0.55), gen_world.mat(0.76, 0.74, 0.68)],
+             "white": [gen_world.mat(0.84, 0.84, 0.80), gen_world.mat(0.76, 0.75, 0.70)]}
+FOOT = {"square": (0.45, [gen_world.mat(0.30, 0.26, 0.21), gen_world.mat(0.38, 0.33, 0.27)]),   # soil on the buried part
+        "rod": (0.15, [gen_world.mat(0.20, 0.20, 0.21)])}                                    # a step-in post's spike
+VISIBLE_MIN = 1 / 3                     # share of a fallen post's points in view that must show past the grass
+
+
+def tall_fallen(ft, rnd):
+    """How a fallen post lies under --tall-grass: its fall direction (degrees from straight out; a lying post falls
+    either way, a leaning one leans out), its weathering, and how much tall grass covers it (0.2-1)."""
+    lying = ft.get("tilt_deg", 62) > 69
+    ft["fall_deg"] = round(rnd.uniform(-75, 75) + (180 if lying and rnd.random() < 0.4 else 0), 1) if lying else \
+        round(rnd.uniform(-30, 30), 1)
+    ft["weather"] = rnd.randrange(6)
+    ft["cover"] = round(rnd.uniform(0.2, 1.0), 2)
+
+
+def fallen_look(p, ft):
+    """(material or None, foot length, foot material) of fallen post p under --tall-grass (ft: its fault)."""
+    if not ft or "weather" not in ft:
+        return None, 0.0, None
+    shape = gen_world.post_shape(p)[2]
+    w = ft["weather"]
+    if shape == "square":
+        m = WEATHERED["square"][w % 3]
+    elif gen_world.POST_LOOK == "stepin_white":
+        m = WEATHERED["white"][w % 2]
+    else:                               # dark step-in: dark either way
+        m = None
+    foot, feet = FOOT["square" if shape == "square" else "rod"]
+    if p["tilt"] < math.radians(69):    # leaning: its foot is still in the ground
+        return m, 0.0, None
+    return m, foot, feet[w % len(feet)]
+
+
+def fallen_faults(fence):
+    """{post index: its post_down fault} of a fence."""
+    return {ft["post"]: ft for ft in fence.faults if ft["type"] == "post_down"}
 
 
 # Winter, as on the owner's footage of 2026-12-08: overcast (no shadows, a pale grey sky), frost on dry grass, bare
@@ -278,6 +336,65 @@ class WinterPlants:
                     shadows=False, transparency=rnd.uniform(0.35, 0.6))
 
 
+# --tall-grass: unmown dry grass, darker than the frosted short grass and full of shadow between the blades (video
+# 0005 by the leaning post: mean about 108, 105, 91 sRGB, from 45 to 160)
+# (a first render with blades a third lighter came out at 125 where the short grass beside it was 113: the wrong way)
+TALL_GRASS = [(0.36, gen_world.mat(0.44, 0.39, 0.28)), (0.23, gen_world.mat(0.35, 0.33, 0.28)),
+              (0.24, gen_world.mat(0.20, 0.18, 0.14)), (0.07, gen_world.mat(0.60, 0.61, 0.60)),
+              (0.10, gen_world.mat(0.24, 0.25, 0.16))]
+THATCH = [gen_world.mat(0.13, 0.12, 0.09), gen_world.mat(0.19, 0.17, 0.13)]   # the dead mat under it, frost-free
+
+
+def tall_grass(v, fence, on_line, folder, rnd):
+    """Tall dry grass, 30-80 cm: an unmown strip along parts of the fence, patches over the fields (so tall grass is
+    no sign of a fault), and clumps over each fallen post, how many set by its fault's cover. Each clump has a dark mat
+    of short dead blades at its foot and tall ones over it; one mesh per colour."""
+    meshes = [bare_plants.Mesh() for _ in TALL_GRASS]
+    weights = [wt for wt, _ in TALL_GRASS]
+    mats = [bare_plants.Mesh() for _ in THATCH]
+
+    def clump(x, y, r, h, toward=None, foot=True):
+        bare_plants.tall_tussock(rnd.choices(meshes, weights)[0], rnd, x, y, r, h, toward=toward,
+                                 base=rnd.choice(mats) if foot else None)
+    s = rnd.uniform(0, 10)
+    while s < fence.length:             # the strip: runs of 5-30 m over about 45% of the fence, 0.3-1.2 m either side
+        run = rnd.uniform(5, 30)
+        if rnd.random() < 0.45:
+            half = rnd.uniform(0.3, 1.2)
+            for _ in range(int(run * 2 * half * 5)):
+                x, y = on_line(fence, (s + rnd.uniform(0, run)) % fence.length, rnd.uniform(-half, half))
+                clump(x, y, rnd.uniform(0.15, 0.3), rnd.uniform(0.3, 0.6))
+        s += run + rnd.uniform(0, 8)
+    for _ in range(int(fence.length / 25)):   # patches 1-4 m across the fields, lower toward their edge
+        cx, cy = on_line(fence, rnd.uniform(0, fence.length), rnd.choice((-1, 1)) * rnd.uniform(1.5, 30))
+        R = rnd.uniform(1.0, 4.0)
+        for _ in range(int(math.pi * R * R * 3.5)):
+            a, d = rnd.uniform(0, 2 * math.pi), R * math.sqrt(rnd.random())
+            clump(cx + d * math.cos(a), cy + d * math.sin(a), rnd.uniform(0.15, 0.3),
+                  rnd.uniform(0.35, 0.7) * (1 - 0.4 * d / R))
+    for i, ft in fallen_faults(fence).items():
+        p = fence.posts[i]
+        cover = ft.get("cover", 0.6)
+        if p["tilt"] > math.radians(69):     # lying: clumps along it, the blades bent over it, no dark mat on it
+            top = gen_world.post_top(p, gen_world.post_shape(p)[0] + fallen_look(p, ft)[1])
+            fx, fy = p.get("fall", p["out"])
+            for _ in range(int(math.hypot(top[0] - p["x"], top[1] - p["y"]) * 8 * cover) + 2):
+                t, side = rnd.random(), rnd.gauss(0, 0.4)
+                ax, ay = p["x"] + (top[0] - p["x"]) * t, p["y"] + (top[1] - p["y"]) * t
+                clump(ax - fy * side, ay + fx * side, rnd.uniform(0.1, 0.25), rnd.uniform(0.35, 0.75), toward=(ax, ay),
+                      foot=abs(side) > 0.38)
+        else:                                # leaning: around its foot
+            for _ in range(int(10 * cover) + 3):
+                a, d = rnd.uniform(0, 2 * math.pi), rnd.uniform(0, 0.8)
+                clump(p["x"] + d * math.cos(a), p["y"] + d * math.sin(a), rnd.uniform(0.1, 0.25), rnd.uniform(0.4, 0.8),
+                      toward=(p["x"], p["y"]), foot=d > 0.3)
+    for name, group, materials in (("tall", meshes, [m for _, m in TALL_GRASS]), ("thatch", mats, THATCH)):
+        for k, (m, mat) in enumerate(zip(group, materials)):
+            path = os.path.join(folder, "%s_%d.obj" % (name, k))
+            m.write(path)
+            v.mesh(path, 1.0, (0, 0, 0, 0, 0, 0), mat, shadows=False)
+
+
 def winter_scenery(w, plants):
     def on_line(fence, s, d):
         k = max(0, min(len(fence.posts) - 2, next((i for i, p in enumerate(fence.posts) if p["s"] > s), 1) - 1))
@@ -315,6 +432,8 @@ def winter_scenery(w, plants):
             path = os.path.join(plants.folder, "grass_%d.obj" % k)
             m.write(path)
             v.mesh(path, 1.0, (0, 0, 0, 0, 0, 0), mat, shadows=False)
+        if cfg.get("_render", {}).get("tall"):   # its own sequence: the rest of the farm stays as without it
+            tall_grass(v, fence, on_line, plants.folder, random.Random(w["bush_seed"] + 1))
         # bushes along the fence, often a few together, clear of the wires
         for _ in range(int(fence.length / 5)):
             s0, side = rnd.uniform(0, fence.length), rnd.choice((-1, 1))
@@ -425,7 +544,7 @@ def write_world(cfg, light, path, ss=1):
         if winter:
             winter_light(winter)
     gen_world.main()
-    cam = cam_xml(ss)
+    cam = cam_xml(ss, depth=bool(cfg.get("_render", {}).get("tall")))
     s = open(path).read()
     s = re.sub(r"\s*<include>\s*<uri>model://x500_fence</uri>.*?</include>", "", s, flags=re.S)
     if rich:
@@ -458,13 +577,18 @@ def write_world(cfg, light, path, ss=1):
         f.write(s)
 
 
-def cam_xml(ss=1):
-    """The dataset camera, at ss times the drone camera's size when supersampled (averaged back down in Frames)."""
+def cam_xml(ss=1, depth=False):
+    """The dataset camera, at ss times the drone camera's size when supersampled (averaged back down in Frames).
+    depth (--tall-grass): a depth camera on the same mount at the drone camera's size, as often as the colour one."""
+    d = ('<sensor name="depth" type="depth_camera"><camera><horizontal_fov>%.3f</horizontal_fov><image><width>%d</width>'
+         '<height>%d</height><format>R_FLOAT32</format></image><clip><near>0.2</near><far>400</far></clip></camera>'
+         '<always_on>1</always_on><update_rate>%d</update_rate><topic>/ds_cam/depth</topic></sensor>'
+         % (HFOV, W, H, cam_rate(ss))) if depth else ""
     return ('<model name="ds_cam"><pose>0 0 12 0 0.96 0</pose><link name="link"><gravity>false</gravity>'
             '<inertial><mass>1</mass><inertia><ixx>1</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1</iyy><iyz>0</iyz><izz>1</izz></inertia></inertial>'
             '<sensor name="cam" type="camera"><camera><horizontal_fov>%.3f</horizontal_fov><image><width>%d</width><height>%d</height></image>'
             '<clip><near>0.2</near><far>400</far></clip></camera><always_on>1</always_on><update_rate>%d</update_rate>'
-            '<topic>/ds_cam/image</topic></sensor></link></model>' % (HFOV, W * ss, H * ss, cam_rate(ss)))
+            '<topic>/ds_cam/image</topic></sensor>%s</link></model>' % (HFOV, W * ss, H * ss, cam_rate(ss), d))
 
 
 CAM_XML = cam_xml(1)
@@ -497,12 +621,14 @@ def ground_truth(cfg):
     P = f.posts
     objs = []  # (class, points, min_inside_fraction)
     wood = gen_world.POST_LOOK == "wood"
+    fallen = fallen_faults(f) if cfg.get("_render", {}).get("tall") else {}
     for i, p in enumerate(P):
         h, r, _, _ = gen_world.post_shape(p)
-        top = gen_world.post_top(p, h)
+        top = gen_world.post_top(p, h + fallen_look(p, fallen.get(i))[1])   # with the foot of a post lying flat
         pad = 0.05 if wood else 0.02                  # wood: as every dataset before; thin posts: a box close to the post
-        objs.append(("fallen_post" if p["tilt"] > 0.3 else "post", rod((p["x"], p["y"], 0.0), top, r + pad, 0.05), 0.5,
-                     None if wood else 2 * r))        # a thin post is labelled only where it is thick enough to see
+        o = ("fallen_post" if p["tilt"] > 0.3 else "post", rod((p["x"], p["y"], 0.0), top, r + pad, 0.05), 0.5,
+             None if wood else 2 * r)                 # a thin post is labelled only where it is thick enough to see
+        objs.append(o + (True,) if i in fallen else o)   # --tall-grass: boxed by the part the grass does not hide
     broken = {seg: st for seg, st in f.broken}
     for k in range(len(P) - 1):
         wires = []
@@ -568,9 +694,20 @@ def project(pts, c, R):
     return u, v, front, x
 
 
-def labels_for(objs, c, R):
+def hidden_by(zbuf, u, v, dist, thick):
+    """Which points the depth image (zbuf, W x H, metres along the camera axis) shows something nearer than: grass in
+    front of a fallen post. A point on the post's far side lies up to its thickness behind its near face, and the ground
+    under a post lying flat is level with it, so up to thickness + 7 cm (+ 0.5% of the distance) behind still shows."""
+    z = zbuf[np.clip(v.astype(int), 0, H - 1), np.clip(u.astype(int), 0, W - 1)]
+    return np.isfinite(z) & (z < dist - ((thick or 0.1) + 0.07 + 0.005 * dist))
+
+
+def labels_for(objs, c, R, zbuf=None):
+    """YOLO boxes of the objects in view. zbuf (--tall-grass): the depth image, so a fallen post is boxed by the part
+    that shows past the grass, and not at all when less than VISIBLE_MIN of it does."""
     out = []
-    for cls, pts, min_frac, *thick in objs:
+    for cls, pts, min_frac, *extra in objs:
+        thick, occludable = (extra + [None, False])[:2]
         far = 70.0 if cls in ("cow", "sheep") else STYLE["label_max_m"]   # animals are boxed at any distance
         if np.min(np.linalg.norm(pts[:, :2] - c[:2], axis=1)) > far:
             continue
@@ -578,7 +715,13 @@ def labels_for(objs, c, R):
         inside = front & (u >= 0) & (u < W) & (v >= 0) & (v < H)
         if inside.sum() < 3 or inside.mean() < min_frac:
             continue
-        if thick and thick[0] and FX * thick[0] / depth[inside].min() < 1.0:
+        if occludable and zbuf is not None:
+            seen = inside.copy()
+            seen[inside] = ~hidden_by(zbuf, u[inside], v[inside], depth[inside], thick)
+            if seen.sum() < 3 or seen.sum() < VISIBLE_MIN * inside.sum():
+                continue
+            inside = seen
+        if thick and FX * thick / depth[inside].min() < 1.0:
             continue    # thinner than a pixel at its nearest: a step-in post 10 m off is a box around nothing
         x0, x1, y0, y1 = u[inside].min(), u[inside].max(), v[inside].min(), v[inside].max()
         if max(x1 - x0, y1 - y0) < (8 if cls in ("post", "wire") else 6):
@@ -744,6 +887,28 @@ class Frames:
     def __init__(self, ss=1):
         self.lock, self.ss = threading.Lock(), ss
         self.count, self.img, self.step = 0, None, 0
+        self.dcount, self.depth = 0, None
+
+    def dcb(self, msg):
+        """The depth camera (--tall-grass): W x H floats."""
+        if msg.width != W or msg.height != H:
+            return
+        a = np.frombuffer(msg.data, dtype=np.float32)[: H * W].reshape(H, W)
+        with self.lock:
+            self.depth, self.dcount = a.copy(), self.dcount + 1
+
+    def wait_pair(self, n0, d0, k=3, timeout=5):
+        """The first colour and depth frames after k new ones of each, or (None, None)."""
+        t = time.time()
+        while time.time() - t < timeout:
+            with self.lock:
+                if self.count >= n0 + k and self.dcount >= d0 + k:
+                    img, depth = self.img, self.depth
+                    break
+            time.sleep(0.005)
+        else:
+            return None, None
+        return self.colour(img), depth
 
     def cb(self, msg):
         if msg.width != W * self.ss or msg.height != H * self.ss:
@@ -790,12 +955,15 @@ def run_layout(li, seed, n_frames, split, out, args):
     node = Node()
     fr = Frames(args.supersample)
     node.subscribe(Image, "/ds_cam/image", fr.cb)
+    tall = bool(cfg["_render"].get("tall"))
+    if tall:
+        node.subscribe(Image, "/ds_cam/depth", fr.dcb)
     t0 = time.time()
-    while fr.count < 3 and time.time() - t0 < 90:
+    while (fr.count < 3 or (tall and fr.dcount < 3)) and time.time() - t0 < 90:
         time.sleep(0.2)
-    if fr.count < 3:
+    if fr.count < 3 or (tall and fr.dcount < 3):
         gz.terminate()
-        raise RuntimeError("layout %d: no camera frames (see %s)" % (li, log.name))
+        raise RuntimeError("layout %d: no camera frames (colour %d, depth %d; see %s)" % (li, fr.count, fr.dcount, log.name))
     rnd = random.Random(seed * 7 + 1)
     counts = [0] * len(CLASSES)
     saved = 0
@@ -814,18 +982,18 @@ def run_layout(li, seed, n_frames, split, out, args):
             q = quat(roll, pitch, yaw)
             req.orientation.w, req.orientation.x, req.orientation.y, req.orientation.z = q
             with fr.lock:
-                n0 = fr.count
+                n0, d0 = fr.count, fr.dcount
             ok, rep = node.request("/world/%s/set_pose" % WORLD, req, Pose, Boolean, 1000)
             if not ok:
                 fails["set_pose"] += 1; streak += 1
                 time.sleep(0.2)
                 continue
-            img = fr.wait_new(n0, k=args.settle)
+            img, zbuf = fr.wait_pair(n0, d0, k=args.settle) if tall else (fr.wait_new(n0, k=args.settle), None)
             if img is None:
                 fails["no_frame"] += 1; streak += 1
                 continue
             streak = 0
-            labs = labels_for(objs, np.array([x, y, z]), rot(roll, pitch, yaw))
+            labs = labels_for(objs, np.array([x, y, z]), rot(roll, pitch, yaw), zbuf)
             if not labs and rnd.random() < 0.7:
                 continue  # keep only some empty frames
             if gen_world.FENCE_LOOK in args.no_wire_labels:  # after the draw above: the same poses as with the labels
@@ -855,6 +1023,7 @@ def run_layout(li, seed, n_frames, split, out, args):
     extra += "" if args.corner_share is None else ", corners %.0f%%" % (100 * args.corner_share)
     extra += "" if gen_world.POST_LOOK == "wood" else ", posts %s" % gen_world.POST_LOOK
     extra += ", winter" if (light or {}).get("winter") else ""
+    extra += ", tall grass" if tall else ""
     extra += "" if not args.low_share else ", low poses %.0f%%" % (100 * args.low_share)
     print("[dataset] layout %d (%s, %s%s, seed %d): %d frames in %.0f s, faults %s, light elev %.0f, boxes %s" % (
         li, split, gen_world.look(), extra, seed, saved, time.time() - t0, [ft["type"] for ft in cfg["faults"]], (light or {}).get("elev") or 0,
@@ -897,12 +1066,16 @@ def main():
                     "camera 5-20 degrees down, along the fence")
     ap.add_argument("--label-max-m", type=float, default=70.0, help="no boxes for fence parts farther than this (m; "
                     "animals up to 70 m); docs/labelling.md leaves out fence parts beyond about 12 m in real frames")
+    ap.add_argument("--tall-grass", action="store_true", help="with --winter: tall dry grass along the fence, in patches "
+                    "and over fallen posts, which fall at an angle and are weathered; fallen posts boxed by what shows")
     args = ap.parse_args()
     args.post_looks = args.post_look.split(",")
     if any(x not in gen_world.POST_LOOKS for x in args.post_looks):
         ap.error("unknown post look in %s (known: %s)" % (args.post_look, ", ".join(sorted(gen_world.POST_LOOKS))))
     if args.winter and args.look != "rich":
         ap.error("--winter needs --look rich")
+    if args.tall_grass and not args.winter:
+        ap.error("--tall-grass needs --winter")
     if args.winter:
         frost_texture()
     tilt = [tuple(float(v) for v in r.split("-")) for r in args.post_tilt.split(",")] if args.post_tilt else None
@@ -922,13 +1095,15 @@ def main():
         if args.post_look != "wood" or tilt or args.winter or args.low_share or args.label_max_m != 70:
             fh.write("# posts %s, post tilt %s, winter %s, low-pose share %s, labels to %s m\n"
                      % (args.post_look, args.post_tilt, args.winter, args.low_share, args.label_max_m))
+        if args.tall_grass:
+            fh.write("# tall grass: fallen posts weathered, at an angle, boxed by the part that shows\n")
         fh.write("path: %s\ntrain: images/train\nval: images/val\ntest: images/test\nnames:\n" % args.out +
                  "".join("  %d: %s\n" % (i, c) for i, c in enumerate(CLASSES)))
     for li in range(args.start, args.layouts):
         split = args.split or ("val" if li >= args.layouts - args.val_layouts else "train")
         STYLE.update(v=args.style, mission=args.mission_world, refly=args.refly_share, flight=args.flight_share,
                      breaks=args.breaks, corner=args.corner_share, post_tilt=tilt, winter=args.winter, fallen=args.fallen_posts,
-                     low=args.low_share, label_max_m=args.label_max_m)
+                     low=args.low_share, label_max_m=args.label_max_m, tall=args.tall_grass)
         for attempt in range(3):
             try:
                 run_layout(li, args.seed + li, args.frames, split, args.out, args)

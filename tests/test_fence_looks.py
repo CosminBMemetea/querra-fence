@@ -180,3 +180,83 @@ def test_corner_share_puts_flight_poses_near_corners(mg, monkeypatch):
         poses = [md.flight_pose(rnd, f, cfg) for _ in range(300)]
         return sum(min(((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 for cx, cy in f.poly) < 12 for x, y, *_ in poses) / 300
     assert near_share(0.9) == pytest.approx(0.9, abs=0.06) and near_share(0.0) == 0.0
+
+
+# ------------------------------------------------------------------ tall grass and harder fallen posts (--tall-grass)
+
+def test_tall_grass_changes_only_the_fallen_posts(mg, monkeypatch):
+    """--tall-grass draws from its own sequence: the same farm, fence, herd and faults, the fallen posts with a fall
+    direction, a weathering and a grass cover."""
+    md = sys.modules["make_dataset"]
+    monkeypatch.setitem(md.STYLE, "v", "v4")
+    monkeypatch.setitem(md.STYLE, "post_tilt", [(18, 28), (80, 90)])
+    plain, _ = md.random_layout(442)
+    monkeypatch.setitem(md.STYLE, "tall", True)
+    tall, _ = md.random_layout(442)
+    assert tall["fence"] == plain["fence"] and tall["herd"] == plain["herd"]
+    strip = lambda ft: {k: v for k, v in ft.items() if k not in ("fall_deg", "weather", "cover")}  # noqa: E731
+    assert [strip(ft) for ft in tall["faults"]] == plain["faults"]
+    down = [ft for ft in tall["faults"] if ft["type"] == "post_down"]
+    assert down and all({"fall_deg", "weather", "cover"} <= set(ft) and 0.2 <= ft["cover"] <= 1 for ft in down)
+    assert tall["_render"]["tall"] and "tall" not in plain["_render"]
+    assert all(abs(ft["fall_deg"]) <= 30 for ft in down if ft["tilt_deg"] < 69)     # leaning: still leans out
+
+
+def test_a_fallen_post_falls_where_its_fault_says():
+    cfg = geo.load_config(os.path.join(ROOT, "forest.json"))
+    k = 5
+    straight = geo.Fence(dict(cfg, faults=[{"id": "P0", "type": "post_down", "post": k, "tilt_deg": 90}]))
+    turned = geo.Fence(dict(cfg, faults=[{"id": "P0", "type": "post_down", "post": k, "tilt_deg": 90, "fall_deg": 90}]))
+    p, q = straight.posts[k], turned.posts[k]
+    assert "fall" not in p                                             # no fall_deg: as every world before
+    top_p, top_q = gen_world.post_top(p, 1.0), gen_world.post_top(q, 1.0)
+    out = (top_p[0] - p["x"], top_p[1] - p["y"])
+    side = (top_q[0] - q["x"], top_q[1] - q["y"])
+    assert abs(out[0] * side[0] + out[1] * side[1]) < 1e-9             # turned 90 degrees from straight out
+    assert turned.attach(k, 0)[:2] != straight.attach(k, 0)[:2]        # the wire follows the post
+
+
+def test_a_post_lying_flat_shows_its_foot(monkeypatch):
+    monkeypatch.setattr(gen_world, "POST_LOOK", "concrete")
+    cfg = geo.load_config(os.path.join(ROOT, "forest.json"))
+    p = geo.Fence(dict(cfg, faults=[{"id": "P0", "type": "post_down", "post": 5, "tilt_deg": 90}])).posts[5]
+    plain, footed = gen_world.Visuals(), gen_world.Visuals()
+    gen_world.draw_post(plain, p)
+    soil = gen_world.mat(0.3, 0.26, 0.21)
+    gen_world.draw_post(footed, p, gen_world.mat(0.7, 0.68, 0.62), 0.45, soil)
+    assert len(footed.items) == len(plain.items) + 1 and soil in footed.xml()
+    again = gen_world.Visuals()
+    gen_world.draw_post(again, p, None, 0.0, None)
+    assert again.xml() == plain.xml()                                  # the defaults draw what they always drew
+
+
+def test_grass_in_front_hides_a_fallen_post(mg):
+    """A fallen post is boxed by the part the depth image shows, and not at all when less than a third shows."""
+    md = sys.modules["make_dataset"]
+    np = mg[1]
+    pts = md.rod((10.0, -0.8, 0.05), (10.0, 0.8, 0.05), 0.07)          # a post lying across the view, 10 m ahead
+    obj = [("fallen_post", pts, 0.5, 0.1, True)]
+    c, R = np.array([0.0, 0.0, 3.0]), md.rot(0.0, 0.29, 0.0)
+    _, _, _, dist = md.project(pts, c, R)
+    clear = np.full((md.H, md.W), 50.0, np.float32)                     # only ground far behind
+    full = md.labels_for(obj, c, R, clear)
+    assert full and full == md.labels_for(obj, c, R)                    # nothing in front: the same box as without depth
+    grass = clear.copy()
+    u, v, _, _ = md.project(pts, c, R)
+    left = u < md.W / 2
+    grass[v[left].astype(int).min() - 2:v[left].astype(int).max() + 3, :md.W // 2] = dist.min() - 1.0   # its left half
+    half = md.labels_for(obj, c, R, grass)
+    assert half and half[0][3] < 0.7 * full[0][3]                       # boxed by the right half only
+    grass[:, :] = dist.min() - 1.0
+    assert md.labels_for(obj, c, R, grass) == []                        # all hidden: no box
+    own = np.full((md.H, md.W), dist.min(), np.float32)                 # the post's own near face
+    assert md.labels_for(obj, c, R, own) == full
+
+
+def test_the_ground_tool_reads_the_drone_posts(mg):
+    """make_ground_dataset reuses make_dataset.ground_truth, whose posts carry their thickness (and, with --tall-grass,
+    whether grass can hide them): its labels must read those longer entries."""
+    m, np = mg
+    pts = np.array([[3.0, 0.4, 0.9], [3.0, 0.2, 0.5], [3.2, -0.1, 0.2]])
+    objs = [("post", pts, 0.0, 0.1), ("fallen_post", pts, 0.0, 0.1, True)]
+    assert len(m.labels_for(objs, np.array([0.0, 0.0, 0.7]), np.eye(3), None)) == 2

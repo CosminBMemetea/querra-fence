@@ -135,8 +135,12 @@ class Fence:
                 self.broken.add((ft["segment"], ft.get("strand", 1)))
                 self.breaks.append((ft["segment"], ft.get("strand", 1), onset))
             elif t == "post_down":
-                self.posts[ft["post"]]["tilt"] = math.radians(ft.get("tilt_deg", 62))  # 90: lying flat
-                self.shorts.append((self.posts[ft["post"]]["s"], 0.35, onset))
+                p = self.posts[ft["post"]]
+                p["tilt"] = math.radians(ft.get("tilt_deg", 62))  # 90: lying flat
+                if "fall_deg" in ft:      # fallen at an angle to the fence (0: straight out, as without it)
+                    c, s = math.cos(math.radians(ft["fall_deg"])), math.sin(math.radians(ft["fall_deg"]))
+                    p["fall"] = (p["out"][0] * c - p["out"][1] * s, p["out"][0] * s + p["out"][1] * c)
+                self.shorts.append((p["s"], 0.35, onset))
             elif t == "branch_short":
                 self.shorts.append((self.segment_mid(ft["segment"])[2], 0.55, onset))
 
@@ -145,7 +149,7 @@ class Fence:
         p = self.posts[i]
         h = self.heights[strand]
         a = p["tilt"]
-        ox, oy = p["out"]
+        ox, oy = p.get("fall", p["out"])
         return (p["x"] + ox * math.sin(a) * h, p["y"] + oy * math.sin(a) * h, math.cos(a) * h)
 
     def segment_mid(self, k):

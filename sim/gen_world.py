@@ -183,22 +183,36 @@ def post_shape(p):
 
 
 def post_top(p, h):
-    """The top of post p of height h, leaning outward by its tilt (geo.Fence: 0 standing, 90 degrees lying flat)."""
-    a, (ox, oy) = p["tilt"], p["out"]
+    """The top of post p of height h, leaning outward by its tilt (geo.Fence: 0 standing, 90 degrees lying flat), or
+    toward its fall direction when it has one."""
+    a, (ox, oy) = p["tilt"], p.get("fall", p["out"])
     return (p["x"] + ox * math.sin(a) * h, p["y"] + oy * math.sin(a) * h, math.cos(a) * h)
 
 
-def draw_post(v, p):
-    h, r, shape, m = post_shape(p)
-    top = post_top(p, h)
+def draw_post(v, p, m=None, foot=0.0, foot_m=None):
+    """Post p as in POST_LOOK. m replaces its material (a weathered fallen post); foot (m) adds the foot that was in the
+    ground, pulled out with a post lying flat: the post then reaches h + foot from its hole, the first foot m in foot_m."""
+    h, r, shape, m0 = post_shape(p)
+    m = m or m0
+    top = post_top(p, h + foot)
+    base = (p["x"], p["y"], 0.0)
     if shape == "rod":
-        v.rod((p["x"], p["y"], 0.0), top, r, m, shadows=True)
+        if foot:
+            mid = post_top(p, foot)
+            v.rod(base, mid, r, foot_m or m, shadows=True)
+            base = mid
+        v.rod(base, top, r, m, shadows=True)
         return
     # square concrete post: a box along the post's axis, faces turned to the fence line, holes through it every 0.2 m
-    a, (ox, oy) = p["tilt"], p["out"]
+    a, (ox, oy) = p["tilt"], p.get("fall", p["out"])
     yaw = math.atan2(oy, ox)
-    v.box((2 * r, 2 * r, h), ((p["x"] + top[0]) / 2, (p["y"] + top[1]) / 2, top[2] / 2, 0, a, yaw), m)
-    for z in [0.3 + 0.2 * k for k in range(int((h - 0.4) / 0.2))]:
+    if foot:
+        mid = post_top(p, foot)
+        v.box((2 * r, 2 * r, foot), ((p["x"] + mid[0]) / 2, (p["y"] + mid[1]) / 2, mid[2] / 2, 0, a, yaw), foot_m or m)
+        v.box((2 * r, 2 * r, h), ((mid[0] + top[0]) / 2, (mid[1] + top[1]) / 2, (mid[2] + top[2]) / 2, 0, a, yaw), m)
+    else:
+        v.box((2 * r, 2 * r, h), ((p["x"] + top[0]) / 2, (p["y"] + top[1]) / 2, top[2] / 2, 0, a, yaw), m)
+    for z in [foot + 0.3 + 0.2 * k for k in range(int((h - 0.4) / 0.2))]:
         c = (p["x"] + ox * math.sin(a) * z, p["y"] + oy * math.sin(a) * z, math.cos(a) * z)
         v.box((2 * r + 0.004, 0.022, 0.03), (c[0], c[1], c[2], 0, a, yaw), CONCRETE_HOLE, shadows=False)
 

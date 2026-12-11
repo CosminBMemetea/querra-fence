@@ -215,7 +215,7 @@ def project(pts, c, R):
 def labels_for(objs, c, R, depth):
     """YOLO boxes of the objects in view; points hidden behind something nearer (the depth image) do not count."""
     out = []
-    for cls, pts, min_frac in objs:
+    for cls, pts, min_frac, *_ in objs:      # the drone's posts also carry their thickness (make_dataset.labels_for)
         min_frac = MIN_FRAC.get(cls, min_frac)
         if np.min(np.linalg.norm(pts[:, :2] - c[:2], axis=1)) > MAX_RANGE:
             continue
