@@ -167,7 +167,7 @@
 "s1_h": "Działa dziś",
 "s1": "Cały łańcuch w symulacji: PX4 i Gazebo na Macu; wykrywanie, alerty, ponowny przelot i czat na Jetsonie, przez sieć lokalną lub internet. Prawdziwe czujniki na ROS 2 na stole.",
 "s2_h": "W budowie",
-"s2": "Poprawka fałszywych zerwanych drutów na cienkim drucie (model v0.12), patrole na żywo dla nowych modeli robota naziemnego i zestaw testowy z prawdziwych nagrań ogrodzeń.",
+"s2": "Wykrywanie przewróconych słupków w połowie ukrytych w wysokiej trawie, jak na prawdziwym polu (model v0.11), poprawka fałszywych zerwanych drutów na cienkim drucie (model v0.12), patrole na żywo dla nowych modeli robota naziemnego i zestaw testowy z prawdziwych nagrań ogrodzeń.",
 "s3_h": "Następny dowód",
 "s3": "Wykrywanie na prawdziwych zdjęciach ogrodzeń, których żaden model nie widział w treningu, z podaną precyzją, czułością i liczbą fałszywych alarmów.",
 "s4_h": "Nie twierdzimy",

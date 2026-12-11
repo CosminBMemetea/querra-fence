@@ -107,7 +107,7 @@
 "s1_h": "Funciona hoy",
 "s1": "Toda la cadena en simulación: PX4 y Gazebo en el Mac; detección, alertas, segundo sobrevuelo y chat en el Jetson, por la red local o por internet. Sensores reales en ROS 2 sobre la mesa.",
 "s2_h": "En construcción",
-"s2": "Una corrección para los falsos alambres rotos en alambre fino (modelo v0.12), patrullas en vivo para los modelos candidatos del robot terrestre y un conjunto de prueba con grabaciones reales de cercas.",
+"s2": "Encontrar postes caídos medio ocultos en la hierba alta, como en el campo real (modelo v0.11), una corrección para los falsos alambres rotos en alambre fino (modelo v0.12), patrullas en vivo para los modelos candidatos del robot terrestre y un conjunto de prueba con grabaciones reales de cercas.",
 "s3_h": "Próxima prueba",
 "s3": "Detección en imágenes reales de cercas que ningún modelo ha visto en el entrenamiento, con la precisión, la sensibilidad y las falsas alarmas indicadas.",
 "s4_h": "No afirmamos",

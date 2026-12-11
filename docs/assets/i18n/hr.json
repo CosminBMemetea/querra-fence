@@ -107,7 +107,7 @@
 "s1_h": "Radi danas",
 "s1": "Cijeli lanac u simulaciji: PX4 i Gazebo na Macu; detekcija, upozorenja, ponovni prelet i chat na Jetsonu, preko lokalne mreže ili interneta. Pravi senzori na ROS 2 na stolu.",
 "s2_h": "U izradi",
-"s2": "Ispravak lažno prekinutih žica na tankoj žici (model v0.12), ophodnje uživo za kandidatske modele zemaljskog robota i testni skup iz pravih snimaka ograda.",
+"s2": "Pronalaženje srušenih stupova napola skrivenih u visokoj travi, kao na pravom polju (model v0.11), ispravak lažno prekinutih žica na tankoj žici (model v0.12), ophodnje uživo za kandidatske modele zemaljskog robota i testni skup iz pravih snimaka ograda.",
 "s3_h": "Sljedeći dokaz",
 "s3": "Detekcija na pravim slikama ograda koje nijedan model nije vidio u treningu, s navedenom preciznošću, odzivom i lažnim alarmima.",
 "s4_h": "Ne tvrdimo",

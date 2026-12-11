@@ -107,7 +107,7 @@
 "s1_h": "Funcționează azi",
 "s1": "Tot lanțul în simulare: PX4 și Gazebo pe Mac; detecția, alertele, re-zborul și chatul pe Jetson, prin rețeaua locală sau prin internet. Senzori reali pe ROS 2, pe birou.",
 "s2_h": "În lucru",
-"s2": "O corectură pentru firele rupte false pe sârmă subțire (modelul v0.12), patrule live pentru modelele candidate ale robotului de sol și un set de test din filmări reale de garduri.",
+"s2": "Găsirea stâlpilor căzuți, pe jumătate ascunși în iarba înaltă, ca pe terenul real (modelul v0.11), o corectură pentru firele rupte false pe sârmă subțire (modelul v0.12), patrule live pentru modelele candidate ale robotului de sol și un set de test din filmări reale de garduri.",
 "s3_h": "Următoarea dovadă",
 "s3": "Detecție pe imagini reale de garduri pe care niciun model nu le-a văzut la antrenare, cu precizia, recall-ul și alarmele false raportate.",
 "s4_h": "Nu pretindem",

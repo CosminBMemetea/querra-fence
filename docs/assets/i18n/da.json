@@ -107,7 +107,7 @@
 "s1_h": "Virker i dag",
 "s1": "Hele kæden i simulation: PX4 og Gazebo på Mac'en; detektion, alarmer, genflyvning og chat på Jetson, over det lokale net eller internettet. Rigtige sensorer på ROS 2 på bordet.",
 "s2_h": "Under opbygning",
-"s2": "En rettelse af falske knækkede tråde ved tynd tråd (model v0.12), live-patruljer for jordrobottens kandidatmodeller og et testsæt med rigtige optagelser af hegn.",
+"s2": "At finde væltede pæle, der ligger halvt skjult i højt græs som på den rigtige mark (model v0.11), en rettelse af falske knækkede tråde ved tynd tråd (model v0.12), live-patruljer for jordrobottens kandidatmodeller og et testsæt med rigtige optagelser af hegn.",
 "s3_h": "Næste bevis",
 "s3": "Detektion på rigtige billeder af hegn, som ingen model har trænet på, med præcision, genkaldelse og falske alarmer opgivet.",
 "s4_h": "Påstås ikke",

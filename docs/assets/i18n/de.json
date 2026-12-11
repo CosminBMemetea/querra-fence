@@ -107,7 +107,7 @@
 "s1_h": "Funktioniert heute",
 "s1": "Die ganze Kette in der Simulation: PX4 und Gazebo auf dem Mac; Erkennung, Alarme, erneuter Überflug und Chat auf dem Jetson, über das lokale Netz oder das Internet. Echte Sensoren unter ROS 2 auf dem Tisch.",
 "s2_h": "Im Bau",
-"s2": "Eine Lösung für falsche gerissene Drähte bei dünnem Draht (Modell v0.12), Live-Patrouillen für die Kandidatenmodelle des Bodenroboters und ein Testsatz aus echten Zaunaufnahmen.",
+"s2": "Umgefallene Pfähle finden, halb verborgen im hohen Gras wie auf der echten Weide (Modell v0.11), eine Lösung für falsche gerissene Drähte bei dünnem Draht (Modell v0.12), Live-Patrouillen für die Kandidatenmodelle des Bodenroboters und ein Testsatz aus echten Zaunaufnahmen.",
 "s3_h": "Nächster Nachweis",
 "s3": "Erkennung auf echten Zaunbildern, die kein Modell im Training gesehen hat, mit Präzision, Trefferquote und Fehlalarmen.",
 "s4_h": "Nicht behauptet",
