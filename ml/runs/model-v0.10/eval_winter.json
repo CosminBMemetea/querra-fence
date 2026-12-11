@@ -1,0 +1,200 @@
+{
+ "sets": {
+  "winter test seeds 440-445 q4": {
+   "n": 900,
+   "model-v0.5.pt": {
+    "all": 0.038,
+    "fallen_post": 0.0,
+    "branch": 0.001,
+    "wb_false": 0.0
+   },
+   "model-v0.10.pt": {
+    "all": 0.842,
+    "fallen_post": 0.676,
+    "branch": 0.809,
+    "wb_false": 0.0
+   }
+  },
+  "winter test seeds 440-445 PNG": {
+   "n": 900,
+   "model-v0.5.pt": {
+    "all": 0.046,
+    "fallen_post": 0.0,
+    "branch": 0.0,
+    "wb_false": 0.0
+   },
+   "model-v0.10.pt": {
+    "all": 0.833,
+    "fallen_post": 0.641,
+    "branch": 0.828,
+    "wb_false": 0.0
+   }
+  }
+ },
+ "per_class_q4": {
+  "model-v0.5": {
+   "post": {
+    "P": 0.0,
+    "R": 0.0,
+    "mAP50": 0.0
+   },
+   "fallen_post": {
+    "P": 1.0,
+    "R": 0.0,
+    "mAP50": 0.0
+   },
+   "branch": {
+    "P": 1.0,
+    "R": 0.0,
+    "mAP50": 0.001
+   },
+   "cow": {
+    "P": 0.195,
+    "R": 0.292,
+    "mAP50": 0.137
+   },
+   "sheep": {
+    "P": 0.695,
+    "R": 0.024,
+    "mAP50": 0.054
+   }
+  },
+  "model-v0.10": {
+   "post": {
+    "P": 0.773,
+    "R": 0.813,
+    "mAP50": 0.847
+   },
+   "fallen_post": {
+    "P": 0.742,
+    "R": 0.581,
+    "mAP50": 0.676
+   },
+   "branch": {
+    "P": 0.775,
+    "R": 0.825,
+    "mAP50": 0.809
+   },
+   "cow": {
+    "P": 0.947,
+    "R": 0.818,
+    "mAP50": 0.957
+   },
+   "sheep": {
+    "P": 0.857,
+    "R": 0.859,
+    "mAP50": 0.918
+   }
+  }
+ },
+ "note": "tools/eval_sets.py on drone_yolo_winter:test and drone_yolo_winter_q4:test (layouts 340-345, seeds 440-445, 900 frames, rendered after training). per_class_q4: Ultralytics val on the q4 test frames, conf 0.001, IoU 0.7, 640 px, CPU. No wire or wire_break labels in these frames (polywire is under half a pixel).",
+ "by_post_look_q4": {
+  "note": "drone_yolo_winter_q4:test by post look (2 farms each), boxes from conf 0.5, a label is found when a box of its class overlaps it by IoU >= 0.3; unmatched_boxes overlap no label of their class (fence parts are labelled only up to 12 m, so some are real posts further away)",
+  "model-v0.5": {
+   "stepin_white": {
+    "post": {
+     "labelled": 137,
+     "found": 0,
+     "unmatched_boxes": 187
+    },
+    "fallen_post": {
+     "labelled": 17,
+     "found": 0,
+     "unmatched_boxes": 0
+    },
+    "branch": {
+     "labelled": 26,
+     "found": 0,
+     "unmatched_boxes": 1
+    }
+   },
+   "stepin_dark": {
+    "post": {
+     "labelled": 58,
+     "found": 0,
+     "unmatched_boxes": 209
+    },
+    "fallen_post": {
+     "labelled": 3,
+     "found": 0,
+     "unmatched_boxes": 0
+    },
+    "branch": {
+     "labelled": 19,
+     "found": 0,
+     "unmatched_boxes": 0
+    }
+   },
+   "concrete": {
+    "post": {
+     "labelled": 307,
+     "found": 1,
+     "unmatched_boxes": 201
+    },
+    "fallen_post": {
+     "labelled": 42,
+     "found": 0,
+     "unmatched_boxes": 1
+    },
+    "branch": {
+     "labelled": 18,
+     "found": 0,
+     "unmatched_boxes": 0
+    }
+   }
+  },
+  "model-v0.10": {
+   "stepin_white": {
+    "post": {
+     "labelled": 137,
+     "found": 69,
+     "unmatched_boxes": 15
+    },
+    "fallen_post": {
+     "labelled": 17,
+     "found": 4,
+     "unmatched_boxes": 0
+    },
+    "branch": {
+     "labelled": 26,
+     "found": 18,
+     "unmatched_boxes": 5
+    }
+   },
+   "stepin_dark": {
+    "post": {
+     "labelled": 58,
+     "found": 53,
+     "unmatched_boxes": 11
+    },
+    "fallen_post": {
+     "labelled": 3,
+     "found": 0,
+     "unmatched_boxes": 0
+    },
+    "branch": {
+     "labelled": 19,
+     "found": 14,
+     "unmatched_boxes": 3
+    }
+   },
+   "concrete": {
+    "post": {
+     "labelled": 307,
+     "found": 268,
+     "unmatched_boxes": 65
+    },
+    "fallen_post": {
+     "labelled": 42,
+     "found": 28,
+     "unmatched_boxes": 11
+    },
+    "branch": {
+     "labelled": 18,
+     "found": 14,
+     "unmatched_boxes": 2
+    }
+   }
+  }
+ }
+}

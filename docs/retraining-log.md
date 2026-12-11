@@ -466,16 +466,53 @@ breaks and gave the best fallen-post recall on thin wire yet, but they cost rope
 **Decision.** **Not adopted**; v0.5 stays the default. Five times v0.5's false-break frames in the replay, fewer breaks
 found at the same false rate on the flight look closest to the mission, rope and tape wires lost, and not flown.
 
-## v0.10 · planned
+## v0.10 · the owner's winter field, candidate (`model-v0.10`)
 
-- **The same frames, labelled as they look.** The likely mechanism: a thin wire drawn at real size still shows as a
-  faint line, and with no box the model learns to drop faint wires, then reads a wire that stops as a break. Box the
-  thin wire where it is visible in the image, leave it out where it is not, and train exactly like v0.9: one change.
-  The goal is the control's false breaks with v0.9's fallen posts.
-- **Compare at the same false-break rate** and keep TTPLA as the guard on every run.
+Full run record: [ml/runs/model-v0.10](../ml/runs/model-v0.10/README.md).
+
+**Why.** The first real flight (DJI Mini 4 Pro, 2026-12-08) found v0.5 blind on a real fence. It drew no box on the
+fallen posts, and it saw cows in the bushes in half the frames. The simulator was then set to look like that field:
+frost, bare bushes and trees, concrete and step-in posts, polywire, a low camera. v0.10 adds 3,600 of those winter
+frames to v0.5's mix (no wire boxes: the polywire is under half a pixel) and trains like v0.9. 2.4 h on the M2's GPU.
+
+### Scores, v0.5 → v0.10
+
+| | v0.5 | v0.10 |
+|---|---|---|
+| Unseen winter farms, mAP50 (900 frames, JPEG) | 0.038 | **0.842** |
+| Fallen posts found from 0.5 on them: concrete / white step-in | 0 of 42 / 0 of 17 | **28 of 42 / 4 of 17** |
+| Stream sets: mAP50 higher on | | **7 of 8**, equal on 1 |
+| False `wire_break` frames, test stream sets (4) | 0.3–1.2% | 0.4–1.2% |
+| Mission replay: faults, false alerts | 3 of 3, 0 | 3 of 3, 0 |
+| False `wire_break` frames in the replay, conf ≥ 0.5 / ≥ 0.7 | 9 / 1 | 17 / 3 |
+| Real flight: frames with fallen posts in view that get a fallen-post box (431) | 0 | **3** (0 from 0.7) |
+| Real flight: frames with a false cow or sheep, 0004 / 0005 | 55% / 47% | **9% / 1.3%** |
+| TTPLA real photos with a false fallen post / branch from 0.7 | 1 / 1 | **11 / 11** |
+
+**It learned the winter look, but not the real faults.** On the real flight the bushes are no longer cows and the
+standing posts are seen. But the fallen posts lying in the real grass get a box in 3 of 431 frames. The simulator's
+fallen posts are easier: on the simulated half of the demo, 55 of the 250 frames in the windows get one. On TTPLA it
+boxes white parking lines and poles seen from above as fallen posts: the winter farms taught a white bar on the ground.
+
+**Decision.** **Candidate**; v0.5 stays the default until a model wins on the labelled real frames and in 10 simulated
+patrols.
+
+## v0.11 · planned
+
+- **Real frames first.** The 177 drafted frames of the 2026-12-08 flight, once reviewed in PatrolBox, give the first
+  real scores for v0.5 and v0.10. A model fine-tuned on some of them, tested on the 2026-12-18 flight, is the honest
+  next run. It matters more than another simulated mix.
+- **Harder fallen posts in the simulator.** Posts part sunk into tall grass, at random angles, with grass over them:
+  what the real ones look like. Thin white posts lying flat are found 24% of the time even in the simulator. Rotated
+  boxes, or "fallen" decided from the post's measured angle, may suit them better; the winter set kept every frame's
+  pose, so those labels can be made without rendering again.
+- **Thin wire, labelled as it looks** (the plan after v0.9). The likely mechanism: a thin wire drawn at real size
+  still shows as a faint line, and with no box the model learns to drop faint wires, then reads a wire that stops as a
+  break. Box the thin wire where it is visible in the image, leave it out where it is not, and train exactly like v0.9:
+  one change. The goal is the control's false breaks with v0.9's fallen posts.
+- **Compare at the same false-break rate** and keep TTPLA as the guard on every run. It caught v0.10's white-bar
+  shortcut, which no simulated set shows.
 - **New data, not more epochs.** Repeating v0.5's frames overfits (v0.8).
-- **Real frames first.** A reviewed set of real fence footage (the DJI Mini 4 Pro, the field recorder, the Commons
-  photos) would tell which of these simulator scores carry over. It matters more than another simulated mix.
 - **Re-fly to the refined positions.** Alerts now take the mean of every sighting (0.4–1.4 m from their fault in the
   replay, before 2.3–5.8 m); a live re-fly in SITL with the Jetson to confirm the branch is now in view.
 - **Broken-wire margin.** v0.5 sees the recorded broken wire in 66 frames (v0.4: 147), best confidence 0.87.

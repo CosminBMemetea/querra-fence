@@ -84,6 +84,12 @@ bushes read alike on both halves, and the model fails alike on both. At conf 0.5
 buildings in 361 of the 400 real frames and 375 of the 400 simulated ones, and draws no fault box on either half, so
 none of the fallen posts. The simulator now reproduces the real problem, which is what training on it needs.
 
+**Second run** (the same clip and simulated frames, [model-v0.10](../ml/runs/model-v0.10/README.md), trained on that
+winter look): the 'cow' boxes all but go (66 real frames and 2 simulated), and the standing posts are boxed (246 real
+frames and 303 simulated, from 13 and 48). On the simulated half the fallen posts are found, in 55 of the 250 frames
+inside the fault windows. On the real half they get a box in 1. The real fallen posts lie part hidden in tall dry
+grass, and the simulator's do not yet. Run it with `--out` to a new folder to keep both versions side by side.
+
 ## Limits
 
 - Flat ground: positions assume the fence is at the take-off height.

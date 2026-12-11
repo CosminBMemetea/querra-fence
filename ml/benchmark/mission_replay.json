@@ -944,6 +944,161 @@
    "class_conf": {
     "wire_break": 0.75
    }
+  },
+  "model-v0.10": {
+   "frames": 1986,
+   "F1": {
+    "near": 249,
+    "detected": 67,
+    "max_conf": 0.931
+   },
+   "false_frames_wire_break@0.35": 35,
+   "false_frames_wire_break@0.5": 17,
+   "false_frames_wire_break@0.7": 3,
+   "F2": {
+    "near": 242,
+    "detected": 69,
+    "max_conf": 0.952
+   },
+   "false_frames_fallen_post@0.35": 0,
+   "false_frames_fallen_post@0.5": 0,
+   "false_frames_fallen_post@0.7": 0,
+   "F3": {
+    "near": 242,
+    "detected": 64,
+    "max_conf": 0.908
+   },
+   "false_frames_branch@0.35": 0,
+   "false_frames_branch@0.5": 0,
+   "false_frames_branch@0.7": 0,
+   "alerts_1of1": {
+    "total": 11,
+    "false": 7,
+    "faults_alerted": [
+     "branch",
+     "fallen_post",
+     "wire_break"
+    ],
+    "distances_m": [
+     [
+      "wire_break",
+      57.0
+     ],
+     [
+      "wire_break",
+      0.3
+     ],
+     [
+      "wire_break",
+      11.2
+     ],
+     [
+      "wire_break",
+      51.3
+     ],
+     [
+      "fallen_post",
+      0.5
+     ],
+     [
+      "wire_break",
+      90.8
+     ],
+     [
+      "wire_break",
+      94.3
+     ],
+     [
+      "branch",
+      1.5
+     ],
+     [
+      "wire_break",
+      136.5
+     ],
+     [
+      "wire_break",
+      133.8
+     ],
+     [
+      "wire_break",
+      108.3
+     ]
+    ]
+   },
+   "alerts_3of5": {
+    "total": 4,
+    "false": 1,
+    "faults_alerted": [
+     "branch",
+     "fallen_post",
+     "wire_break"
+    ],
+    "distances_m": [
+     [
+      "wire_break",
+      57.0
+     ],
+     [
+      "wire_break",
+      0.3
+     ],
+     [
+      "fallen_post",
+      0.5
+     ],
+     [
+      "branch",
+      1.5
+     ]
+    ]
+   },
+   "alerts_5of8": {
+    "total": 3,
+    "false": 0,
+    "faults_alerted": [
+     "branch",
+     "fallen_post",
+     "wire_break"
+    ],
+    "distances_m": [
+     [
+      "wire_break",
+      0.3
+     ],
+     [
+      "fallen_post",
+      0.5
+     ],
+     [
+      "branch",
+      1.5
+     ]
+    ]
+   },
+   "alerts_5of8_conf0.7": {
+    "total": 3,
+    "false": 0,
+    "faults_alerted": [
+     "branch",
+     "fallen_post",
+     "wire_break"
+    ],
+    "distances_m": [
+     [
+      "wire_break",
+      0.4
+     ],
+     [
+      "fallen_post",
+      0.5
+     ],
+     [
+      "branch",
+      1.5
+     ]
+    ]
+   }
   }
  },
  "refined_positions": {
@@ -1310,6 +1465,31 @@
       [
        "branch",
        1.4
+      ]
+     ]
+    }
+   },
+   "model-v0.10": {
+    "alerts_5of8_conf0.7": {
+     "total": 3,
+     "false": 0,
+     "faults_alerted": [
+      "branch",
+      "fallen_post",
+      "wire_break"
+     ],
+     "distances_m": [
+      [
+       "wire_break",
+       0.4
+      ],
+      [
+       "fallen_post",
+       0.5
+      ],
+      [
+       "branch",
+       1.5
       ]
      ]
     }

@@ -80,6 +80,15 @@
     "fallen_post": 0.902,
     "branch": 0.946,
     "wb_false": 0.0
+   },
+   "model-v0.10": {
+    "all": 0.924,
+    "wire_break": 0.842,
+    "wb_p": 0.82,
+    "wb_r": 0.76,
+    "fallen_post": 0.895,
+    "branch": 0.937,
+    "wb_false": 0.3
    }
   },
   "classic: v2 validation farms": {
@@ -159,6 +168,15 @@
     "wb_r": 0.66,
     "fallen_post": 0.97,
     "branch": 0.966,
+    "wb_false": 0.0
+   },
+   "model-v0.10": {
+    "all": 0.959,
+    "wire_break": 0.835,
+    "wb_p": 0.91,
+    "wb_r": 0.69,
+    "fallen_post": 0.978,
+    "branch": 0.958,
     "wb_false": 0.0
    }
   },
@@ -240,6 +258,15 @@
     "fallen_post": 0.919,
     "branch": 0.957,
     "wb_false": 0.1
+   },
+   "model-v0.10": {
+    "all": 0.938,
+    "wire_break": 0.817,
+    "wb_p": 0.86,
+    "wb_r": 0.69,
+    "fallen_post": 0.92,
+    "branch": 0.963,
+    "wb_false": 0.1
    }
   },
   "classic: mission pasture": {
@@ -317,6 +344,15 @@
     "wire_break": 0.92,
     "wb_p": 1.0,
     "wb_r": 0.87,
+    "fallen_post": 0.995,
+    "branch": 0.995,
+    "wb_false": 0.0
+   },
+   "model-v0.10": {
+    "all": 0.984,
+    "wire_break": 0.926,
+    "wb_p": 0.94,
+    "wb_r": 0.86,
     "fallen_post": 0.995,
     "branch": 0.995,
     "wb_false": 0.0
@@ -400,6 +436,15 @@
     "fallen_post": 0.945,
     "branch": 0.995,
     "wb_false": 0.2
+   },
+   "model-v0.10": {
+    "all": 0.978,
+    "wire_break": 0.967,
+    "wb_p": 0.95,
+    "wb_r": 0.91,
+    "fallen_post": 0.988,
+    "branch": 0.995,
+    "wb_false": 0.5
    }
   },
   "rich: validation farms": {
@@ -479,6 +524,15 @@
     "wb_r": 0.72,
     "fallen_post": 0.925,
     "branch": 0.981,
+    "wb_false": 0.2
+   },
+   "model-v0.10": {
+    "all": 0.954,
+    "wire_break": 0.878,
+    "wb_p": 0.91,
+    "wb_r": 0.74,
+    "fallen_post": 0.9,
+    "branch": 0.984,
     "wb_false": 0.2
    }
   },
@@ -560,6 +614,15 @@
     "fallen_post": 0.943,
     "branch": 0.952,
     "wb_false": 0.0
+   },
+   "model-v0.10": {
+    "all": 0.937,
+    "wire_break": 0.796,
+    "wb_p": 0.91,
+    "wb_r": 0.61,
+    "fallen_post": 0.948,
+    "branch": 0.947,
+    "wb_false": 0.3
    }
   },
   "rich: mission pasture": {
@@ -637,6 +700,15 @@
     "wire_break": 0.867,
     "wb_p": 0.93,
     "wb_r": 0.74,
+    "fallen_post": 0.995,
+    "branch": 0.995,
+    "wb_false": 0.0
+   },
+   "model-v0.10": {
+    "all": 0.979,
+    "wire_break": 0.892,
+    "wb_p": 0.94,
+    "wb_r": 0.82,
     "fallen_post": 0.995,
     "branch": 0.995,
     "wb_false": 0.0
@@ -720,6 +792,15 @@
     "fallen_post": 0.985,
     "branch": 0.995,
     "wb_false": 0.0
+   },
+   "model-v0.10": {
+    "all": 0.986,
+    "wire_break": 0.97,
+    "wb_p": 0.96,
+    "wb_r": 0.87,
+    "fallen_post": 0.992,
+    "branch": 0.995,
+    "wb_false": 0.2
    }
   }
  }

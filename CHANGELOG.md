@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **model-v0.10, candidate: the owner's winter field** ([run record](ml/runs/model-v0.10/README.md)). model-v0.5's
+  mix plus the 3,600 winter frames, trained like model-v0.9 (2.4 h on the M2's GPU). On 6 unseen winter farms
+  (`drone_yolo_winter:test`, rendered after training) mAP50 0.038 → 0.842, fallen concrete posts found 28 of 42 (thin
+  white step-in posts lying flat: 4 of 17). model-v0.5's own sets hold (stream sets higher on 7 of 8, replay 3 of 3
+  with no false alert). On the real flight of 2026-12-08 the bushes are no longer cows (frames with a false animal
+  55% / 47% → 9% / 1.3%) and the standing posts are seen, but the real fallen posts still get a box in only 3 of 431
+  frames. On TTPLA it boxes white parking lines and poles seen from above as fallen posts (11 photos from 0.7,
+  model-v0.5: 1). Not the default: model-v0.5 stays until a model wins on the labelled real frames and in flight. The
+  demo was rerun with it beside model-v0.5's. The planned thin-wire fix is renamed model v0.11 on the project page's
+  roadmap (nine languages) and in the retraining log.
 - **A winter training set for model-v0.10:** `drone_yolo_winter` (3,600 train and 600 val frames from 28 winter
   farms, a third of them per post look, 4 fallen posts per farm, 70% of the poses like the real low flight) and its
   stream-like JPEG copy, in [ml/datasets.json](ml/datasets.json). Bushes, trees and buildings fill most frames with
