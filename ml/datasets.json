@@ -1013,6 +1013,64 @@
     "test": {"layouts": "340-345", "seeds": "440-445", "frames": 900, "role": "test"}
    },
    "notes": "Every frame compressed like the live stream (ffmpeg -c:v mjpeg -q:v 4 -pix_fmt yuvj420p). model-v0.10 (ml/runs/model-v0.10/eval_tall_grass.json): fallen_post mAP50 0.676 on the plain test -> 0.13 here; fallen posts found from 0.5: concrete 28 of 42 -> 3 of 41, white step-in 4 of 17 -> 0 of 18."
+  },
+  {
+   "id": "drone_yolo_tall",
+   "look": "rich, winter, tall grass (the real site of mini4pro_20261208)",
+   "style": "as drone_yolo_winter (v4, 70% of the poses like the 2026-12-08 flight), plus --tall-grass, 6 fallen posts per farm",
+   "created": "2026-12-11",
+   "code": "04af2a6",
+   "command": "tools/make_dataset.sh --seed 100 --look rich --winter --tall-grass --style v4 --post-look concrete,stepin_white,stepin_dark --post-tilt 18-28,80-90 --fallen-posts 6 --low-share 0.7 --label-max-m 12 --fence-look polywire --no-wire-labels polywire --supersample 2 --frames 150 --out ~/querra-data/drone_yolo_tall --start 350 --layouts 374 --split train (val: --start 374 --layouts 378 --split val)",
+   "size": "3.1 GB",
+   "splits": {
+    "train": {
+     "layouts": "350-373",
+     "seeds": "450-473",
+     "frames": 3600,
+     "role": "train"
+    },
+    "val": {
+     "layouts": "374-377",
+     "seeds": "474-477",
+     "frames": 600,
+     "role": "val"
+    }
+   },
+   "notes": "For model-v0.11: 28 new winter farms (seeds 450-477, outside every other range) with tall dry grass along the fence, in patches and over each fallen post, the fallen posts at an angle to the fence and weathered, boxed only by the part the grass does not hide. Six fallen posts per farm instead of drone_yolo_winter's four, since the grass hides some. Post looks in turn: concrete 9 farms, white step-in 9, dark step-in 10. Labels: train post 1491, wire 0, wire_break 0, fallen_post 288, branch 110, cow 1221, sheep 625, 1300 frames with no box; val post 206, fallen_post 37, branch 25, cow 181, sheep 146, 224 with no box. Fewer branch boxes than drone_yolo_winter (193): with six fallen posts and three or four breaks a farm has less room for a branch fault. 25 minutes to render (the tall-grass option of b6b093c; the commit recorded is the one checked out)."
+  },
+  {
+   "id": "drone_yolo_tall_stream",
+   "look": "rich, winter, tall grass",
+   "style": "copy of drone_yolo_tall:train, stream-like JPEG",
+   "created": "2026-12-11",
+   "code": "04af2a6",
+   "command": "tools/jpeg_like_stream.py ~/querra-data/drone_yolo_tall train ~/querra-data/drone_yolo_tall_stream --share 0.75 --seed 1",
+   "derived_from": "drone_yolo_tall",
+   "size": "473 MB",
+   "splits": {
+    "train": {
+     "frames": 3600,
+     "role": "train"
+    }
+   },
+   "notes": "Train: 2743 of the 3600 frames compressed like the live camera stream (MJPEG, 4:2:0) at a random ffmpeg -q:v of 2, 3, 4, 5, 6 or 8; the rest are hard links to the PNGs. Same labels. In model-v0.11's mix (~/querra-data/fence_yolo_v11: model-v0.10's 13200 frames plus these, 16800)."
+  },
+  {
+   "id": "drone_yolo_tall_q4",
+   "look": "rich, winter, tall grass",
+   "style": "copy of drone_yolo_tall:val, every frame at the stream's JPEG quality",
+   "created": "2026-12-11",
+   "code": "04af2a6",
+   "command": "tools/jpeg_like_stream.py ~/querra-data/drone_yolo_tall val ~/querra-data/drone_yolo_tall_q4 --quality 4 --share 1",
+   "derived_from": "drone_yolo_tall",
+   "size": "29 MB",
+   "splits": {
+    "val": {
+     "frames": 600,
+     "role": "val"
+    }
+   },
+   "notes": "Every frame compressed like the live stream (ffmpeg -c:v mjpeg -q:v 4 -pix_fmt yuvj420p). In model-v0.11's validation set (model-v0.10's 2400 frames plus these, 3000)."
   }
  ]
 }
