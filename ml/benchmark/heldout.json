@@ -98,6 +98,15 @@
     "fallen_post": 0.875,
     "branch": 0.936,
     "wb_false": 0.1
+   },
+   "model-v0.12": {
+    "all": 0.933,
+    "wire_break": 0.84,
+    "wb_p": 0.85,
+    "wb_r": 0.74,
+    "fallen_post": 0.938,
+    "branch": 0.952,
+    "wb_false": 0.1
    }
   },
   "classic: v2 validation farms": {
@@ -196,6 +205,15 @@
     "fallen_post": 0.966,
     "branch": 0.952,
     "wb_false": 0.0
+   },
+   "model-v0.12": {
+    "all": 0.96,
+    "wire_break": 0.838,
+    "wb_p": 0.95,
+    "wb_r": 0.68,
+    "fallen_post": 0.984,
+    "branch": 0.958,
+    "wb_false": 0.2
    }
   },
   "classic: test seeds 140-142": {
@@ -294,6 +312,15 @@
     "fallen_post": 0.935,
     "branch": 0.942,
     "wb_false": 0.7
+   },
+   "model-v0.12": {
+    "all": 0.939,
+    "wire_break": 0.823,
+    "wb_p": 0.92,
+    "wb_r": 0.67,
+    "fallen_post": 0.941,
+    "branch": 0.946,
+    "wb_false": 0.1
    }
   },
   "classic: mission pasture": {
@@ -389,6 +416,15 @@
     "wire_break": 0.899,
     "wb_p": 0.92,
     "wb_r": 0.84,
+    "fallen_post": 0.995,
+    "branch": 0.995,
+    "wb_false": 0.0
+   },
+   "model-v0.12": {
+    "all": 0.982,
+    "wire_break": 0.908,
+    "wb_p": 0.9,
+    "wb_r": 0.89,
     "fallen_post": 0.995,
     "branch": 0.995,
     "wb_false": 0.0
@@ -490,6 +526,15 @@
     "fallen_post": 0.985,
     "branch": 0.995,
     "wb_false": 1.0
+   },
+   "model-v0.12": {
+    "all": 0.98,
+    "wire_break": 0.971,
+    "wb_p": 0.96,
+    "wb_r": 0.93,
+    "fallen_post": 0.987,
+    "branch": 0.995,
+    "wb_false": 0.5
    }
   },
   "rich: validation farms": {
@@ -588,6 +633,15 @@
     "fallen_post": 0.919,
     "branch": 0.982,
     "wb_false": 0.3
+   },
+   "model-v0.12": {
+    "all": 0.952,
+    "wire_break": 0.88,
+    "wb_p": 0.91,
+    "wb_r": 0.74,
+    "fallen_post": 0.891,
+    "branch": 0.979,
+    "wb_false": 0.2
    }
   },
   "rich: test seeds 140-142": {
@@ -686,6 +740,15 @@
     "fallen_post": 0.953,
     "branch": 0.962,
     "wb_false": 0.1
+   },
+   "model-v0.12": {
+    "all": 0.94,
+    "wire_break": 0.79,
+    "wb_p": 0.85,
+    "wb_r": 0.67,
+    "fallen_post": 0.955,
+    "branch": 0.949,
+    "wb_false": 0.4
    }
   },
   "rich: mission pasture": {
@@ -784,6 +847,15 @@
     "fallen_post": 0.995,
     "branch": 0.995,
     "wb_false": 0.0
+   },
+   "model-v0.12": {
+    "all": 0.977,
+    "wire_break": 0.87,
+    "wb_p": 0.85,
+    "wb_r": 0.87,
+    "fallen_post": 0.995,
+    "branch": 0.995,
+    "wb_false": 0.2
    }
   },
   "rich: re-fly close-ups": {
@@ -882,6 +954,15 @@
     "fallen_post": 0.988,
     "branch": 0.995,
     "wb_false": 0.2
+   },
+   "model-v0.12": {
+    "all": 0.987,
+    "wire_break": 0.977,
+    "wb_p": 0.96,
+    "wb_r": 0.9,
+    "fallen_post": 0.991,
+    "branch": 0.995,
+    "wb_false": 0.0
    }
   }
  }

@@ -1,0 +1,457 @@
+{
+ "note": "tools/video_eval.py (15 fps, 1280 px, --pitch 11.4, det conf 0.35) on the two videos of mini4pro_20261208, scored per frame against the owner's fault windows (ground_truth.json; 0004 up to 83 s, where another fence starts). windows: frames inside each window, frames with a box of that window's class (right_class) and with any fault box (any_fault). no_fault_frames: frames in the owner's fault-free stretches; false_fault_frames: those with a fault box of each class. animal_frames: frames with a cow or sheep box (no animal is in view). alerts: 5 of 8 frames from 0.7 within 5 m. The footage and frames stay out of git.",
+ "videos": {
+  "0004": {
+   "model-v0.5": {
+    "frames": 1245,
+    "conf 0.5": {
+     "windows": {
+      "fallen_post 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 53.5-78.0 s": {
+       "frames": 367,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 78.7-79.0 s": {
+       "frames": 4,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "branch 80.0-81.0 s": {
+       "frames": 15,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 799,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 679
+    },
+    "conf 0.7": {
+     "windows": {
+      "fallen_post 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 53.5-78.0 s": {
+       "frames": 367,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 78.7-79.0 s": {
+       "frames": 4,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "branch 80.0-81.0 s": {
+       "frames": 15,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 799,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 42
+    },
+    "alerts": []
+   },
+   "model-v0.10": {
+    "frames": 1245,
+    "conf 0.5": {
+     "windows": {
+      "fallen_post 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 53.5-78.0 s": {
+       "frames": 367,
+       "right_class": 1,
+       "any_fault": 1
+      },
+      "fallen_post 78.7-79.0 s": {
+       "frames": 4,
+       "right_class": 2,
+       "any_fault": 2
+      },
+      "branch 80.0-81.0 s": {
+       "frames": 15,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 799,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 2,
+      "branch": 0
+     },
+     "animal_frames": 109
+    },
+    "conf 0.7": {
+     "windows": {
+      "fallen_post 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 53.5-78.0 s": {
+       "frames": 367,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 78.7-79.0 s": {
+       "frames": 4,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "branch 80.0-81.0 s": {
+       "frames": 15,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 799,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 20
+    },
+    "alerts": []
+   },
+   "model-v0.11": {
+    "frames": 1245,
+    "conf 0.5": {
+     "windows": {
+      "fallen_post 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 53.5-78.0 s": {
+       "frames": 367,
+       "right_class": 14,
+       "any_fault": 14
+      },
+      "fallen_post 78.7-79.0 s": {
+       "frames": 4,
+       "right_class": 3,
+       "any_fault": 3
+      },
+      "branch 80.0-81.0 s": {
+       "frames": 15,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 799,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 2,
+      "branch": 0
+     },
+     "animal_frames": 359
+    },
+    "conf 0.7": {
+     "windows": {
+      "fallen_post 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 53.5-78.0 s": {
+       "frames": 367,
+       "right_class": 2,
+       "any_fault": 2
+      },
+      "fallen_post 78.7-79.0 s": {
+       "frames": 4,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "branch 80.0-81.0 s": {
+       "frames": 15,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 799,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 102
+    },
+    "alerts": []
+   },
+   "model-v0.12": {
+    "frames": 1245,
+    "conf 0.5": {
+     "windows": {
+      "fallen_post 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 53.5-78.0 s": {
+       "frames": 367,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 78.7-79.0 s": {
+       "frames": 4,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "branch 80.0-81.0 s": {
+       "frames": 15,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 799,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 211
+    },
+    "conf 0.7": {
+     "windows": {
+      "fallen_post 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 53.5-78.0 s": {
+       "frames": 367,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 78.7-79.0 s": {
+       "frames": 4,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "branch 80.0-81.0 s": {
+       "frames": 15,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 799,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 60
+    },
+    "alerts": []
+   }
+  },
+  "0005": {
+   "model-v0.5": {
+    "frames": 1113,
+    "conf 0.5": {
+     "windows": {
+      "wire_break 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 1
+      },
+      "fallen_post 7.0-11.5 s": {
+       "frames": 68,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 985,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 528
+    },
+    "conf 0.7": {
+     "windows": {
+      "wire_break 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 7.0-11.5 s": {
+       "frames": 68,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 985,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 4
+    },
+    "alerts": []
+   },
+   "model-v0.10": {
+    "frames": 1113,
+    "conf 0.5": {
+     "windows": {
+      "wire_break 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 7.0-11.5 s": {
+       "frames": 68,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 985,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 15
+    },
+    "conf 0.7": {
+     "windows": {
+      "wire_break 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 7.0-11.5 s": {
+       "frames": 68,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 985,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 0
+    },
+    "alerts": []
+   },
+   "model-v0.11": {
+    "frames": 1113,
+    "conf 0.5": {
+     "windows": {
+      "wire_break 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 7.0-11.5 s": {
+       "frames": 68,
+       "right_class": 9,
+       "any_fault": 9
+      }
+     },
+     "no_fault_frames": 985,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 5,
+      "branch": 0
+     },
+     "animal_frames": 20
+    },
+    "conf 0.7": {
+     "windows": {
+      "wire_break 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 7.0-11.5 s": {
+       "frames": 68,
+       "right_class": 2,
+       "any_fault": 2
+      }
+     },
+     "no_fault_frames": 985,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 1
+    },
+    "alerts": []
+   },
+   "model-v0.12": {
+    "frames": 1113,
+    "conf 0.5": {
+     "windows": {
+      "wire_break 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 7.0-11.5 s": {
+       "frames": 68,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 985,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 10
+    },
+    "conf 0.7": {
+     "windows": {
+      "wire_break 0.0-4.0 s": {
+       "frames": 60,
+       "right_class": 0,
+       "any_fault": 0
+      },
+      "fallen_post 7.0-11.5 s": {
+       "frames": 68,
+       "right_class": 0,
+       "any_fault": 0
+      }
+     },
+     "no_fault_frames": 985,
+     "false_fault_frames": {
+      "wire_break": 0,
+      "fallen_post": 0,
+      "branch": 0
+     },
+     "animal_frames": 0
+    },
+    "alerts": []
+   }
+  }
+ }
+}

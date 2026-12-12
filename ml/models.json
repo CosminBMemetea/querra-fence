@@ -18,6 +18,210 @@
  },
  "models": [
   {
+   "id": "model-v0.12",
+   "status": "not adopted",
+   "summary": "v0.11's mix, broken-wire share restored",
+   "date": "2026-12-12",
+   "parent": "model-v0.5",
+   "code": "a501635",
+   "release": null,
+   "run": "ml/runs/model-v0.12",
+   "used_for": [],
+   "data": {
+    "train": [
+     {
+      "dataset": "fence_yolo_flight_classic_stream",
+      "split": "train",
+      "frames": 2400
+     },
+     {
+      "dataset": "fence_yolo_flight_rich_stream",
+      "split": "train",
+      "frames": 2400
+     },
+     {
+      "dataset": "fence_yolo_rich_stream",
+      "split": "train",
+      "frames": 2000,
+      "sample": "random 2000 of 3600, seed 0"
+     },
+     {
+      "dataset": "fence_yolo_v3c_stream",
+      "split": "train",
+      "frames": 1000,
+      "sample": "random 1000 of 1200, seed 0"
+     },
+     {
+      "dataset": "fence_yolo_v2_stream",
+      "split": "train",
+      "frames": 1000,
+      "sample": "random 1000 of 2400, seed 0"
+     },
+     {
+      "dataset": "fence_yolo_stream",
+      "split": "train",
+      "frames": 800,
+      "sample": "random 800 of 3500, seed 0"
+     },
+     {
+      "dataset": "drone_yolo_winter_stream",
+      "split": "train",
+      "frames": 1200
+     },
+     {
+      "dataset": "drone_yolo_tall_stream",
+      "split": "train",
+      "frames": 2400
+     }
+    ],
+    "val": [
+     {
+      "dataset": "fence_yolo_flight_classic_q4",
+      "split": "val",
+      "frames": 600
+     },
+     {
+      "dataset": "fence_yolo_flight_rich_q4",
+      "split": "val",
+      "frames": 600
+     },
+     {
+      "dataset": "fence_yolo_v2",
+      "split": "val",
+      "frames": 600
+     },
+     {
+      "dataset": "drone_yolo_winter_q4",
+      "split": "val",
+      "frames": 600
+     },
+     {
+      "dataset": "drone_yolo_tall_q4",
+      "split": "val",
+      "frames": 600
+     }
+    ],
+    "mix": "model-v0.11's mix with 1,200 of the winter frames (3,600) and 2,400 of the tall-grass frames (3,600), so that 73% of the frames come from sets with wire labels and 20.8% have a broken wire, as in model-v0.10's mix (model-v0.11: 57% and 16.4%). Fallen-post labels in the winter and tall-grass frames: 97 and 192 (model-v0.11: 278 and 288). Validation: model-v0.11's 3,000 frames (ml/runs/model-v0.12/data.yaml, ~/querra-data/fence_yolo_v12)"
+   },
+   "training": {
+    "from": "model-v0.5",
+    "epochs": 8,
+    "selected_epoch": 8,
+    "imgsz": 640,
+    "batch": 8,
+    "optimizer": "AdamW lr0 0.000909 (Ultralytics auto), 3 warm-up epochs",
+    "close_mosaic": 3,
+    "device": "GPU (MPS), Apple M2 8 GB",
+    "hours": 2.2,
+    "notes": "As model-v0.11: tools/train_with_breaks.py --every 2 --pause 15 -- --device mps --batch 8, on mains power. Epoch 1 took 39 min: the Mac went to idle sleep 4 s after the start and slept, apart from short maintenance wakes, for about 30 min (caffeinate -i did not stop a sleep already starting); caffeinate -s ran beside it from epoch 3. Epochs 2-8 took 12-17 min each with validation. Epoch 8 kept (best mAP50 0.929 and mAP50-95 0.750). Ultralytics 8.4.215, torch 2.15."
+   },
+   "scores": {
+    "val_mix_mAP50": 0.929,
+    "val_note": "model-v0.11's validation set: comparable with model-v0.11's 0.931",
+    "val_wire_break_mAP50": 0.825,
+    "test_classic_mAP50": 0.939,
+    "test_classic_wire_break_recall": 0.67,
+    "test_rich_mAP50": 0.94,
+    "test_rich_wire_break_recall": 0.67,
+    "mission_frames_classic_mAP50": 0.982,
+    "mission_frames_rich_mAP50": 0.977,
+    "refly_classic_mAP50": 0.98,
+    "refly_rich_mAP50": 0.987,
+    "stream_q4": {
+     "flight_mission_classic": {
+      "mAP50": 0.964,
+      "wire_break_mAP50": 0.788,
+      "wb_false_pct": 0.2
+     },
+     "flight_mission_rich": {
+      "mAP50": 0.96,
+      "wire_break_mAP50": 0.772,
+      "wb_false_pct": 1.0
+     },
+     "flight_test_classic": {
+      "mAP50": 0.929,
+      "wire_break_mAP50": 0.633,
+      "wb_false_pct": 1.2
+     },
+     "flight_test_rich": {
+      "mAP50": 0.923,
+      "wire_break_mAP50": 0.548,
+      "wb_false_pct": 0.8
+     }
+    },
+    "winter_test_q4": {
+     "mAP50": 0.817,
+     "post": 0.831,
+     "fallen_post": 0.572,
+     "fallen_post_recall": 0.434,
+     "branch": 0.817,
+     "cow": 0.95,
+     "sheep": 0.914,
+     "frames": 900
+    },
+    "tall_grass_test_q4": {
+     "mAP50": 0.741,
+     "post": 0.814,
+     "fallen_post": 0.174,
+     "fallen_post_recall": 0.09,
+     "branch": 0.883,
+     "cow": 0.949,
+     "sheep": 0.887,
+     "frames": 900,
+     "fallen_posts_found_conf0.5": {
+      "concrete": "4 of 41",
+      "white_stepin": "0 of 18",
+      "dark_stepin": "0 of 1"
+     }
+    },
+    "real_video_mini4pro_20261208": {
+     "fallen_post_frames_with_fallen_post_box_conf0.5": "0 of 431 (0004)",
+     "leaning_post_frames_with_fallen_post_box_conf0.5": "0 of 68 (0005)",
+     "fault_free_frames_with_fault_box_conf0.5": "0 of 1784",
+     "frames_with_animal_box_conf0.5": "16.9% (0004), 0.9% (0005)",
+     "reviewed_0005_fallen_post_found_conf0.5": "0 of 11 (mAP50 0.650; best box 0.09)",
+     "alerts": 0
+    },
+    "ttpla_false_frames_conf0.7": {
+     "wire_break": 1,
+     "fallen_post": 1,
+     "branch": 7,
+     "cow": 16,
+     "sheep": 0,
+     "of": 1242
+    },
+    "ttpla_false_frames_conf0.5": {
+     "wire_break": 9,
+     "fallen_post": 10,
+     "branch": 54,
+     "cow": 127,
+     "sheep": 3,
+     "of": 1242
+    }
+   },
+   "mission_replay": {
+    "faults_found": "3 of 3",
+    "false_alerts": 1,
+    "false_wire_break_frames_conf0.7": 11,
+    "notes": "replayed with refined alert positions; the 3 faults alerted 0.5, 0.5 and 1.4 m away, plus 1 false broken wire with the live rule (5 of 8 from 0.7) at the corner 57 m from F1, where model-v0.6 and model-v0.7 raised theirs: break boxes there in 9 frames, 6 from 0.5, 6 from 0.7 (best 0.80; model-v0.11: 7 and 2, model-v0.10: 4 and 0). False wire_break frames 27 from 0.5 and 11 from 0.7 (model-v0.10: 17 and 3, model-v0.11: 19 and 6)"
+   },
+   "live": {},
+   "decision": "Not adopted: model-v0.5 stays the default and model-v0.11 a candidate. It tests whether model-v0.11's weaker broken wires came from dilution, by putting the broken-wire share of the mix back to model-v0.10's (73% of frames from sets with wire labels) with fewer winter and tall-grass frames, and the answer is only partly. wire_break is back to model-v0.10's level on validation (0.825; v0.10 0.822, v0.11 0.800) and on the held-out PNG sets (higher on 5 of 9), above model-v0.11 on all 17 shared sets, but below model-v0.10 on all 8 stream sets. False breaks rise: the most of the three on the stream sets (up to 2.0% of frames), 11 frames from 0.7 in the replay (v0.10: 3), and one false alert with the live rule at the corner 57 m from F1. The fallen posts lose most of model-v0.11's gain: tall-grass test 0.237 -> 0.174, plain winter 0.659 -> 0.572 (below model-v0.10's 0.676), and no box on any real fallen post (0004: 17 -> 0 of 431 frames, 0005's leaning post: 9 -> 0 of 68, reviewed labels 2 -> 0 of 11). Next: model-v0.11's full mix fine-tuned from model-v0.10 instead of model-v0.5.",
+   "artefacts": [
+    {
+     "file": "fence-yolo11n-v0.12.pt",
+     "bytes": 5485786,
+     "sha256": "734fe159fe2b0974e9bedaf84557006ee33d2f6d92ac10521f1c4d59c9007d82"
+    },
+    {
+     "file": "fence-yolo11n-v0.12.onnx",
+     "bytes": 10610502,
+     "sha256": "78695fd77fb2d33c629d1742b20f28684988558c4169c8cbc077a36a26c8b835"
+    }
+   ],
+   "benchmark": "ml/benchmark"
+  },
+  {
    "id": "model-v0.11",
    "status": "candidate",
    "summary": "+ fallen posts in tall grass",

@@ -1,0 +1,265 @@
+{
+ "sets": {
+  "winter test q4": {
+   "n": 900,
+   "model-v0.11.pt": {
+    "all": 0.856,
+    "fallen_post": 0.659,
+    "branch": 0.843,
+    "wb_false": 0.0
+   },
+   "model-v0.12.pt": {
+    "all": 0.817,
+    "fallen_post": 0.572,
+    "branch": 0.817,
+    "wb_false": 0.0
+   }
+  },
+  "tall-grass test q4": {
+   "n": 900,
+   "model-v0.11.pt": {
+    "all": 0.771,
+    "fallen_post": 0.237,
+    "branch": 0.884,
+    "wb_false": 0.0
+   },
+   "model-v0.12.pt": {
+    "all": 0.741,
+    "fallen_post": 0.174,
+    "branch": 0.883,
+    "wb_false": 0.0
+   }
+  },
+  "winter test PNG": {
+   "n": 900,
+   "model-v0.11.pt": {
+    "all": 0.848,
+    "fallen_post": 0.639,
+    "branch": 0.834,
+    "wb_false": 0.0
+   },
+   "model-v0.12.pt": {
+    "all": 0.807,
+    "fallen_post": 0.565,
+    "branch": 0.789,
+    "wb_false": 0.0
+   }
+  },
+  "tall-grass test PNG": {
+   "n": 900,
+   "model-v0.11.pt": {
+    "all": 0.78,
+    "fallen_post": 0.291,
+    "branch": 0.875,
+    "wb_false": 0.0
+   },
+   "model-v0.12.pt": {
+    "all": 0.745,
+    "fallen_post": 0.216,
+    "branch": 0.871,
+    "wb_false": 0.0
+   }
+  }
+ },
+ "per_class_q4": {
+  "winter": {
+   "model-v0.11": {
+    "post": {
+     "P": 0.712,
+     "R": 0.843,
+     "mAP50": 0.841
+    },
+    "fallen_post": {
+     "P": 0.697,
+     "R": 0.593,
+     "mAP50": 0.659
+    },
+    "branch": {
+     "P": 0.812,
+     "R": 0.857,
+     "mAP50": 0.843
+    },
+    "cow": {
+     "P": 0.919,
+     "R": 0.918,
+     "mAP50": 0.973
+    },
+    "sheep": {
+     "P": 0.862,
+     "R": 0.959,
+     "mAP50": 0.963
+    }
+   },
+   "model-v0.12": {
+    "post": {
+     "P": 0.809,
+     "R": 0.749,
+     "mAP50": 0.831
+    },
+    "fallen_post": {
+     "P": 0.729,
+     "R": 0.434,
+     "mAP50": 0.572
+    },
+    "branch": {
+     "P": 0.729,
+     "R": 0.841,
+     "mAP50": 0.817
+    },
+    "cow": {
+     "P": 0.914,
+     "R": 0.883,
+     "mAP50": 0.95
+    },
+    "sheep": {
+     "P": 0.894,
+     "R": 0.859,
+     "mAP50": 0.914
+    }
+   }
+  },
+  "tall": {
+   "model-v0.11": {
+    "post": {
+     "P": 0.727,
+     "R": 0.805,
+     "mAP50": 0.828
+    },
+    "fallen_post": {
+     "P": 0.601,
+     "R": 0.133,
+     "mAP50": 0.237
+    },
+    "branch": {
+     "P": 0.796,
+     "R": 0.879,
+     "mAP50": 0.884
+    },
+    "cow": {
+     "P": 0.908,
+     "R": 0.91,
+     "mAP50": 0.969
+    },
+    "sheep": {
+     "P": 0.818,
+     "R": 0.905,
+     "mAP50": 0.935
+    }
+   },
+   "model-v0.12": {
+    "post": {
+     "P": 0.791,
+     "R": 0.729,
+     "mAP50": 0.814
+    },
+    "fallen_post": {
+     "P": 0.642,
+     "R": 0.09,
+     "mAP50": 0.174
+    },
+    "branch": {
+     "P": 0.706,
+     "R": 0.914,
+     "mAP50": 0.883
+    },
+    "cow": {
+     "P": 0.879,
+     "R": 0.894,
+     "mAP50": 0.949
+    },
+    "sheep": {
+     "P": 0.821,
+     "R": 0.842,
+     "mAP50": 0.887
+    }
+   }
+  }
+ },
+ "by_post_look_q4": {
+  "model-v0.11": {
+   "winter": {
+    "stepin_white": {
+     "fallen": 17,
+     "found": 1,
+     "unmatched": 0,
+     "frames": 300
+    },
+    "stepin_dark": {
+     "fallen": 3,
+     "found": 0,
+     "unmatched": 1,
+     "frames": 300
+    },
+    "concrete": {
+     "fallen": 42,
+     "found": 32,
+     "unmatched": 14,
+     "frames": 300
+    }
+   },
+   "tall": {
+    "stepin_white": {
+     "fallen": 18,
+     "found": 0,
+     "unmatched": 0,
+     "frames": 300
+    },
+    "stepin_dark": {
+     "fallen": 1,
+     "found": 0,
+     "unmatched": 1,
+     "frames": 300
+    },
+    "concrete": {
+     "fallen": 41,
+     "found": 9,
+     "unmatched": 3,
+     "frames": 300
+    }
+   }
+  },
+  "model-v0.12": {
+   "winter": {
+    "stepin_white": {
+     "fallen": 17,
+     "found": 0,
+     "unmatched": 0,
+     "frames": 300
+    },
+    "stepin_dark": {
+     "fallen": 3,
+     "found": 0,
+     "unmatched": 0,
+     "frames": 300
+    },
+    "concrete": {
+     "fallen": 42,
+     "found": 22,
+     "unmatched": 8,
+     "frames": 300
+    }
+   },
+   "tall": {
+    "stepin_white": {
+     "fallen": 18,
+     "found": 0,
+     "unmatched": 0,
+     "frames": 300
+    },
+    "stepin_dark": {
+     "fallen": 1,
+     "found": 0,
+     "unmatched": 0,
+     "frames": 300
+    },
+    "concrete": {
+     "fallen": 41,
+     "found": 4,
+     "unmatched": 1,
+     "frames": 300
+    }
+   }
+  }
+ },
+ "note": "2026-12-12: as in model-v0.11's record (same six winter test farms, layouts 340-345, seeds 440-445, 900 frames, plain and --tall-grass, q4 and PNG; tools/eval_sets.py on CPU at 640 px; per_class_q4: Ultralytics val on the q4 test frames, conf 0.001, IoU 0.7; by_post_look_q4: fallen posts found from conf 0.5 at IoU 0.3, one box per label, and fallen_post boxes that match none). model-v0.11's numbers reproduce its record exactly."
+}

@@ -100,6 +100,10 @@ the real fallen posts get a box in 8 of the 250 window frames, up from 1. That i
 half, but still far from an alert. The simulated fallen posts are boxed in 9 frames with the tall grass and 91
 without it. The real 'cow' boxes rise again, from 66 to 118 frames, plus 15 'sheep'.
 
+**Fifth run** (the same clip, [model-v0.12](../ml/runs/model-v0.12/README.md), model-v0.11's mix with fewer winter
+and tall-grass frames): the real fallen posts lose their boxes again, 0 of the 250 window frames. The simulated fallen
+posts are boxed in 3 frames with the tall grass and 49 without it, and the real 'cow' boxes are in 100 frames.
+
 ## Limits
 
 - Flat ground: positions assume the fence is at the take-off height.

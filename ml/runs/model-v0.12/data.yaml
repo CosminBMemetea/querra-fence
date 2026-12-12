@@ -1,0 +1,18 @@
+# Training mix written by tools/mix_dataset.py (image lists live on the training machine; ids in ml/datasets.json)
+# mix: --train ~/querra-data/fence_yolo_flight_classic_stream:train ~/querra-data/fence_yolo_flight_rich_stream:train ~/querra-data/fence_yolo_rich_stream:train@2000 ~/querra-data/fence_yolo_v3c_stream:train@1000 ~/querra-data/fence_yolo_v2_stream:train@1000 ~/querra-data/fence_yolo_stream:train@800 ~/querra-data/drone_yolo_winter_stream:train@1200 ~/querra-data/drone_yolo_tall_stream:train@2400 --val ~/querra-data/fence_yolo_flight_classic_q4:val ~/querra-data/fence_yolo_flight_rich_q4:val ~/querra-data/fence_yolo_v2:val ~/querra-data/drone_yolo_winter_q4:val ~/querra-data/drone_yolo_tall_q4:val --seed 0
+# model-v0.11's mix with fewer frames without wire boxes: 1,200 of drone_yolo_winter_stream (v0.11: 3,600) and 2,400 of
+# drone_yolo_tall_stream (v0.11: 3,600), so 73% of the frames come from sets with wire labels, as in model-v0.10's mix;
+# validation is model-v0.11's
+# *_stream: copies made by tools/jpeg_like_stream.py (MJPEG 4:2:0 at a random -q:v of 2,3,4,5,6,8); *_q4: all frames at -q:v 4, like the live stream
+# train: 13200 images (8860 JPEG), val: 3000 images (2400 JPEG)
+path: ~/querra-data/fence_yolo_v12
+train: train.txt
+val: val.txt
+names:
+  0: post
+  1: wire
+  2: wire_break
+  3: fallen_post
+  4: branch
+  5: cow
+  6: sheep

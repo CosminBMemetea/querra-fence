@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **model-v0.12, not adopted: model-v0.11's mix with the broken-wire share restored**
+  ([run record](ml/runs/model-v0.12/README.md)). It tests whether model-v0.11's weaker broken wires came from dilution.
+  It keeps 1,200 of the winter frames and 2,400 of the tall-grass frames, so 73% of the mix again comes from sets with
+  wire labels, as in model-v0.10's (model-v0.11: 57%), and trains like model-v0.11 (2.2 h on the M2's GPU). The answer
+  is: only partly.
+  - `wire_break` is back to model-v0.10's level on validation and on the held-out PNG sets, and above model-v0.11's
+    on all 17 shared sets. On the 8 stream sets it stays below model-v0.10's.
+  - False breaks rise. The mission replay has 11 false-break frames from 0.7 (model-v0.10: 3), and one false alert
+    with the live rule, at the corner 57 m from F1.
+  - The fallen posts lose most of model-v0.11's gain: tall-grass test 0.237 → 0.174, plain winter 0.659 → 0.572, and
+    no box on any real fallen post.
+
+  model-v0.5 stays the default and model-v0.11 a candidate. The registry, the benchmark, the retraining log and the
+  charts are updated.
+- **Roadmap:** the thin-wire fix moves to model v0.13 (project page, nine languages, and the retraining log), since
+  model v0.12 is the broken-wire mix test.
 - **model-v0.11, candidate: fallen posts in tall grass** ([run record](ml/runs/model-v0.11/README.md)).
   model-v0.10's mix plus the 3,600 tall-grass frames of `drone_yolo_tall`, trained like model-v0.10 (2.3 h on the M2's
   GPU). On the tall-grass test farms `fallen_post` mAP50 0.13 → 0.24, and fallen concrete posts found from 0.5 go

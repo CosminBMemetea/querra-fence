@@ -544,9 +544,51 @@ patrols.
   angle, remain the open experiment. The winter sets keep every frame's pose, so those labels can be made without
   rendering again.
 
-## v0.12 · planned: thin wire, labelled as it looks
+## v0.12 · v0.11's mix with the broken-wire share restored, not adopted (`model-v0.12`)
 
-- **Thin wire, labelled as it looks** (the plan after v0.9; called v0.11 until 2026-12-11). The likely mechanism: a
+Full run record: [ml/runs/model-v0.12](../ml/runs/model-v0.12/README.md).
+
+**Why.** v0.11 boxed real fallen posts for the first time, but its broken wires were weaker than v0.10's on all 17 of
+v0.5's sets. The suspected cause was dilution: the winter and tall-grass frames have no wire boxes, so the share of
+frames from sets with wire labels fell from 73% to 57%. v0.12 puts it back to 73%, with 1,200 winter frames (v0.11:
+3,600) and 2,400 tall-grass frames (3,600), and trains exactly like v0.11: 13,200 frames, one change, the mix. 2.2 h
+on the M2's GPU.
+
+### Scores, v0.10 → v0.11 → v0.12
+
+| | v0.10 | v0.11 | v0.12 |
+|---|---|---|---|
+| Validation `wire_break` mAP50 (v0.11's set for v0.11 and v0.12) | 0.822 | 0.800 | **0.825** |
+| Stream sets: `wire_break` mAP50 below v0.10's on | | 8 of 8 | 8 of 8 (above v0.11's on 8) |
+| Held-out sets: `wire_break` mAP50 below v0.10's on | | 9 of 9 | 4 of 9 |
+| Mission replay (live rule): faults, false alerts | 3 of 3, 0 | 3 of 3, 0 | 3 of 3, **1** |
+| False `wire_break` frames in the replay, conf ≥ 0.5 / ≥ 0.7 | 17 / 3 | 19 / 6 | **27 / 11** |
+| Tall-grass test farms, `fallen_post` mAP50 | 0.130 | 0.237 | 0.174 |
+| Plain winter test, `fallen_post` mAP50 | 0.676 | 0.659 | **0.572** |
+| Real 0004: fallen-post frames (431) with a fallen-post box | 3 | 17 | **0** |
+| Real 0005: leaning-post frames (68) with a fallen-post box | 0 | 9 | **0** |
+| Real frames with a false cow or sheep, 0004 / 0005 | 9% / 1.3% | 29% / 1.8% | 17% / 0.9% |
+| TTPLA photos with a false broken wire / fallen post from 0.7 | 0 / 11 | 0 / 8 | 1 / 1 |
+
+**Broken wires only halfway back, and the fallen posts lost.** On validation and on the held-out PNG sets, `wire_break`
+is back at v0.10's level. On the JPEG stream sets it is above v0.11's but below v0.10's on all 8, and false breaks are
+the highest of the three. The replay raises a false broken wire with the live rule at the corner 57 m from F1, where
+v0.6 and v0.7 raised theirs. With fewer winter and tall-grass frames, most of v0.11's fallen-post gain is gone, the
+plain winter test falls below both parents, and the real fallen posts get no box.
+
+**Decision.** **Not adopted**; v0.5 stays the default and v0.11 a candidate. The mix share explains part of v0.11's
+weaker broken wires, not all of it, and the winter and tall-grass frames cannot be cut to make room.
+
+**Next.**
+- **v0.11's full mix, fine-tuned from v0.10 instead of v0.5.** v0.10 already has the winter look and v0.5's broken
+  wires, so the tall-grass frames would build on that rather than compete with it.
+- **Real frames decide.** The drafted frames of video 0004, reviewed in PatrolBox, give the real test more than its 11
+  labelled faults.
+
+## v0.13 · planned: thin wire, labelled as it looks
+
+- **Thin wire, labelled as it looks** (the plan after v0.9; called v0.11 until 2026-12-11 and v0.12 until
+  2026-12-12). The likely mechanism: a
   thin wire drawn at real size still shows as a faint line, and with no box the model learns to drop faint wires, then
   reads a wire that stops as a break. Box the thin wire where it is visible in the image, leave it out where it is
   not, and train exactly like v0.9: one change. The goal is the control's false breaks with v0.9's fallen posts.
