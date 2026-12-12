@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **model-v0.11, candidate: fallen posts in tall grass** ([run record](ml/runs/model-v0.11/README.md)).
+  model-v0.10's mix plus the 3,600 tall-grass frames of `drone_yolo_tall`, trained like model-v0.10 (2.3 h on the M2's
+  GPU). On the tall-grass test farms `fallen_post` mAP50 0.13 → 0.24, and fallen concrete posts found from 0.5 go
+  from 3 to 9 of 41. Thin white step-in posts lying flat are still missed (0 of 18). The plain winter test holds. It
+  is the first model to box real fallen posts: 17 of the 431 fallen-post frames of video 0004 (model-v0.10: 3), the
+  leaning post of 0005 in 9 of 68 frames (0), and 2 of the owner's 11 reviewed labels of it. That is still no alert
+  on either video. The cost:
+  - `wire_break` mAP50 is lower than model-v0.10's on all 17 of model-v0.5's sets.
+  - The mission replay has 6 false-break frames from 0.7, up from 3, though the live rule stays clean (3 of 3, 0
+    false).
+  - Frames with false animals on video 0004 rise from 9% to 29%.
+
+  On TTPLA, false fallen posts and branches from 0.7 go down (11 → 8, 11 → 4). Not the default: model-v0.5 stays. The
+  retraining log, the registry, the benchmark and the charts are updated, and both demos were rerun with it
+  (local).
 - **Roadmap:** model v0.11 is now the tall-grass model, and the thin-wire fix moves to model v0.12 (project page,
   nine languages, and the retraining log). The page's "Being built" line now opens with model v0.11: finding fallen
   posts half hidden in tall grass, as on the real field.

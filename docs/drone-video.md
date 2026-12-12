@@ -95,6 +95,11 @@ fallen posts, which lie at an angle and weathered, as the real ones do. model-v0
 posts in 4 of the 250 frames inside the fault windows (55 without the grass); on the real half it was 1. The
 simulator fails where the real field does again, now for the fallen posts, which is what training on it needs.
 
+**Fourth run** (the same clip, [model-v0.11](../ml/runs/model-v0.11/README.md), trained on those tall-grass farms):
+the real fallen posts get a box in 8 of the 250 window frames, up from 1. That is the first movement on the real
+half, but still far from an alert. The simulated fallen posts are boxed in 9 frames with the tall grass and 91
+without it. The real 'cow' boxes rise again, from 66 to 118 frames, plus 15 'sheep'.
+
 ## Limits
 
 - Flat ground: positions assume the fence is at the take-off height.

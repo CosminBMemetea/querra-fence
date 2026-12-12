@@ -22,6 +22,7 @@ trained, how it scored offline and in live flights, and why it is or is not used
 <!-- registry:start -->
 | Model | Status | Date | Trained on | Test mAP50 classic / rich | `wire_break` recall classic / rich | Mission replay: faults, false alerts | Live classic | Live rich | Run |
 |---|---|---|---|---|---|---|---|---|---|
+| **model-v0.11** | candidate | 2026-12-11 | 16,800 frames, 8 datasets | 0.933 / 0.937 | 0.66 / 0.62 | 3 of 3, 0 | – | – | [model-v0.11](runs/model-v0.11) |
 | **model-v0.10** | candidate | 2026-12-11 | 13,200 frames, 7 datasets | 0.938 / 0.937 | 0.69 / 0.61 | 3 of 3, 0 | – | – | [model-v0.10](runs/model-v0.10) |
 | **model-v0.9** | not adopted | 2026-11-28 | 11,100 frames, 7 datasets | 0.94 / 0.939 | 0.7 / 0.64 | 3 of 3, 0 | – | – | [model-v0.9](runs/model-v0.9) |
 | **model-v0.8** | not adopted | 2026-11-28 | 9,600 frames, 6 datasets | 0.935 / 0.932 | 0.63 / 0.57 | 3 of 3, 0 | – | – | [model-v0.8](runs/model-v0.8) |

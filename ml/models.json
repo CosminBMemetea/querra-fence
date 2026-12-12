@@ -18,6 +18,234 @@
  },
  "models": [
   {
+   "id": "model-v0.11",
+   "status": "candidate",
+   "summary": "+ fallen posts in tall grass",
+   "date": "2026-12-11",
+   "parent": "model-v0.5",
+   "code": "0d1aa2e",
+   "release": null,
+   "run": "ml/runs/model-v0.11",
+   "used_for": [],
+   "data": {
+    "train": [
+     {
+      "dataset": "fence_yolo_flight_classic_stream",
+      "split": "train",
+      "frames": 2400
+     },
+     {
+      "dataset": "fence_yolo_flight_rich_stream",
+      "split": "train",
+      "frames": 2400
+     },
+     {
+      "dataset": "fence_yolo_rich_stream",
+      "split": "train",
+      "frames": 2000,
+      "sample": "random 2000 of 3600, seed 0"
+     },
+     {
+      "dataset": "fence_yolo_v3c_stream",
+      "split": "train",
+      "frames": 1000,
+      "sample": "random 1000 of 1200, seed 0"
+     },
+     {
+      "dataset": "fence_yolo_v2_stream",
+      "split": "train",
+      "frames": 1000,
+      "sample": "random 1000 of 2400, seed 0"
+     },
+     {
+      "dataset": "fence_yolo_stream",
+      "split": "train",
+      "frames": 800,
+      "sample": "random 800 of 3500, seed 0"
+     },
+     {
+      "dataset": "drone_yolo_winter_stream",
+      "split": "train",
+      "frames": 3600
+     },
+     {
+      "dataset": "drone_yolo_tall_stream",
+      "split": "train",
+      "frames": 3600
+     }
+    ],
+    "val": [
+     {
+      "dataset": "fence_yolo_flight_classic_q4",
+      "split": "val",
+      "frames": 600
+     },
+     {
+      "dataset": "fence_yolo_flight_rich_q4",
+      "split": "val",
+      "frames": 600
+     },
+     {
+      "dataset": "fence_yolo_v2",
+      "split": "val",
+      "frames": 600
+     },
+     {
+      "dataset": "drone_yolo_winter_q4",
+      "split": "val",
+      "frames": 600
+     },
+     {
+      "dataset": "drone_yolo_tall_q4",
+      "split": "val",
+      "frames": 600
+     }
+    ],
+    "mix": "model-v0.10's mix plus the 3,600 tall-grass frames of drone_yolo_tall_stream: the winter look with tall dry grass along the fence, in patches and over each fallen post, fallen posts at an angle to the fence and weathered, boxed only by the part the grass leaves visible (24 farms, 6 fallen posts each). Validation: model-v0.10's 2,400 frames plus the 600 tall-grass validation frames at -q:v 4 (ml/runs/model-v0.11/data.yaml, ~/querra-data/fence_yolo_v11)"
+   },
+   "training": {
+    "from": "model-v0.5",
+    "epochs": 8,
+    "selected_epoch": 8,
+    "imgsz": 640,
+    "batch": 8,
+    "optimizer": "AdamW lr0 0.000909 (Ultralytics auto), 3 warm-up epochs",
+    "close_mosaic": 3,
+    "device": "GPU (MPS), Apple M2 8 GB",
+    "hours": 2.3,
+    "notes": "As model-v0.10: tools/train_with_breaks.py --every 2 --pause 15 -- --device mps --batch 8, on mains power under caffeinate. Epochs 1-3 took 16-18 min, epoch 4 28 min (memory short, swap full), epochs 6-8 14 min each after a restart (swap 6 GB -> 0.3 GB). Paused after epoch 5 for the restart and resumed from last.pt with the same command. Epoch 8 kept (best mAP50 0.931 and mAP50-95 0.752). Ultralytics 8.4.215, torch 2.15."
+   },
+   "scores": {
+    "val_mix_mAP50": 0.931,
+    "val_note": "model-v0.10's validation set plus the 600 tall-grass validation frames: not comparable with model-v0.10's 0.945",
+    "val_wire_break_mAP50": 0.8,
+    "test_classic_mAP50": 0.933,
+    "test_classic_wire_break_recall": 0.66,
+    "test_rich_mAP50": 0.937,
+    "test_rich_wire_break_recall": 0.62,
+    "mission_frames_classic_mAP50": 0.981,
+    "mission_frames_rich_mAP50": 0.976,
+    "refly_classic_mAP50": 0.985,
+    "refly_rich_mAP50": 0.987,
+    "stream_q4": {
+     "flight_mission_classic": {
+      "mAP50": 0.963,
+      "wire_break_mAP50": 0.787,
+      "wb_false_pct": 0.2
+     },
+     "flight_mission_rich": {
+      "mAP50": 0.944,
+      "wire_break_mAP50": 0.687,
+      "wb_false_pct": 0.8
+     },
+     "flight_test_classic": {
+      "mAP50": 0.927,
+      "wire_break_mAP50": 0.619,
+      "wb_false_pct": 0.9
+     },
+     "flight_test_rich": {
+      "mAP50": 0.917,
+      "wire_break_mAP50": 0.527,
+      "wb_false_pct": 0.3
+     }
+    },
+    "winter_test_q4": {
+     "mAP50": 0.856,
+     "post": 0.841,
+     "fallen_post": 0.659,
+     "fallen_post_recall": 0.593,
+     "branch": 0.843,
+     "cow": 0.973,
+     "sheep": 0.963,
+     "frames": 900
+    },
+    "tall_grass_test_q4": {
+     "mAP50": 0.771,
+     "post": 0.828,
+     "fallen_post": 0.237,
+     "fallen_post_recall": 0.133,
+     "branch": 0.884,
+     "cow": 0.969,
+     "sheep": 0.935,
+     "frames": 900,
+     "fallen_posts_found_conf0.5": {
+      "concrete": "9 of 41",
+      "white_stepin": "0 of 18",
+      "dark_stepin": "0 of 1"
+     }
+    },
+    "real_video_mini4pro_20261208": {
+     "fallen_post_frames_with_fallen_post_box_conf0.5": "17 of 431 (0004)",
+     "conf0.7": "2 of 431",
+     "leaning_post_frames_with_fallen_post_box_conf0.5": "9 of 68 (0005; 2 from 0.7)",
+     "fault_free_frames_with_fault_box_conf0.5": "7 of 1784 (0004: 2, 0005: 5; none from 0.7)",
+     "frames_with_animal_box_conf0.5": "28.8% (0004), 1.8% (0005)",
+     "reviewed_0005_fallen_post_found_conf0.5": "2 of 11 (mAP50 0.726)",
+     "alerts": 0
+    },
+    "ttpla_false_frames_conf0.7": {
+     "wire_break": 0,
+     "fallen_post": 8,
+     "branch": 4,
+     "cow": 12,
+     "sheep": 2,
+     "of": 1242
+    },
+    "ttpla_false_frames_conf0.5": {
+     "wire_break": 3,
+     "fallen_post": 58,
+     "branch": 42,
+     "cow": 91,
+     "sheep": 13,
+     "of": 1242
+    },
+    "baseline_model-v0.10": {
+     "tall_grass_test_q4": {
+      "mAP50": 0.729,
+      "post": 0.812,
+      "fallen_post": 0.13,
+      "fallen_post_recall": 0.076,
+      "branch": 0.87,
+      "cow": 0.951,
+      "sheep": 0.883,
+      "fallen_posts_found_conf0.5": {
+       "concrete": "3 of 41",
+       "white_stepin": "0 of 18",
+       "dark_stepin": "0 of 1"
+      }
+     },
+     "real_video_mini4pro_20261208": {
+      "fallen_post_frames_with_fallen_post_box_conf0.5": "3 of 431 (0004)",
+      "leaning_post_frames_with_fallen_post_box_conf0.5": "0 of 68 (0005)",
+      "frames_with_animal_box_conf0.5": "8.8% (0004), 1.3% (0005)",
+      "reviewed_0005_fallen_post_found_conf0.5": "0 of 11 (mAP50 0.671)",
+      "alerts": 0
+     }
+    }
+   },
+   "mission_replay": {
+    "faults_found": "3 of 3",
+    "false_alerts": 0,
+    "false_wire_break_frames_conf0.7": 6,
+    "notes": "replayed with refined alert positions; alerts 0.5, 0.5 and 1.3 m from their faults. Counting boxes from 0.5 (5 of 8) one false alert, at the corner 57 m from F1 where model-v0.6 and model-v0.7 raised theirs; there break boxes in 8 frames, 7 from 0.5, 2 from 0.7 (best 0.779; model-v0.10: 4 and 0, model-v0.9: 6 and 2). False wire_break frames 19 from 0.5 (model-v0.10: 17)"
+   },
+   "live": {},
+   "decision": "Candidate: not the default. It does what it was trained for, partly: on the tall-grass test farms fallen_post mAP50 0.13 -> 0.237 (concrete posts found from 0.5: 3 -> 9 of 41; thin white step-in posts lying flat: still 0 of 18), with the plain winter test where it was (0.676 -> 0.659). And it is the first model to box real fallen posts: 17 of the 431 fallen-post frames of video 0004 from 0.5 (model-v0.10: 3), the leaning post of 0005 in 9 of 68 (0), and 2 of the 11 reviewed leaning-post labels (0); still no alert on either video. It costs broken wires: wire_break mAP50 lower than model-v0.10's on all 8 stream sets and all 9 held-out sets (for example 0.784 -> 0.687 on the rich mission pasture, JPEG), false-break frames up on 5 of the 17, and 6 false-break frames from 0.7 in the replay (3); the live rule stays clean (3 of 3, 0 false), but the corner 57 m from F1 is back near model-v0.9's level. On the real flight the false animals come back in 0004 (8.8% -> 28.8% of frames), not in 0005. TTPLA's false fault boxes from 0.7 go down (fallen posts 11 -> 8, branches 11 -> 4). Not flown. model-v0.5 stays the default until a model wins on labelled real frames and in live flights.",
+   "artefacts": [
+    {
+     "file": "fence-yolo11n-v0.11.pt",
+     "bytes": 5485786,
+     "sha256": "210b1a4b4386e73bdce7eb47f71abc3c862380ed321b98415c6148abc17693ae"
+    },
+    {
+     "file": "fence-yolo11n-v0.11.onnx",
+     "bytes": 10610502,
+     "sha256": "869b8684e88a213120fcdf22bcbcb9f9b09d078abd2afd3dacb55798ddc81167"
+    }
+   ],
+   "benchmark": "ml/benchmark"
+  },
+  {
    "id": "model-v0.10",
    "status": "candidate",
    "summary": "+ the owner's winter field",

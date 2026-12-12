@@ -1,0 +1,98 @@
+{
+ "classic flight: mission pasture q4": {
+  "n": 400,
+  "model-v0.11.pt": {
+   "all": 0.963,
+   "wire_break": 0.787,
+   "wb_p": 1.0,
+   "wb_r": 0.7,
+   "fallen_post": 0.995,
+   "branch": 0.995,
+   "wb_false": 0.2
+  }
+ },
+ "rich flight: mission pasture q4": {
+  "n": 400,
+  "model-v0.11.pt": {
+   "all": 0.944,
+   "wire_break": 0.687,
+   "wb_p": 0.8,
+   "wb_r": 0.71,
+   "fallen_post": 0.995,
+   "branch": 0.995,
+   "wb_false": 0.8
+  }
+ },
+ "classic flight: test seeds 160-162 q4": {
+  "n": 750,
+  "model-v0.11.pt": {
+   "all": 0.927,
+   "wire_break": 0.619,
+   "wb_p": 0.73,
+   "wb_r": 0.56,
+   "fallen_post": 0.987,
+   "branch": 0.977,
+   "wb_false": 0.9
+  }
+ },
+ "rich flight: test seeds 160-162 q4": {
+  "n": 750,
+  "model-v0.11.pt": {
+   "all": 0.917,
+   "wire_break": 0.527,
+   "wb_p": 0.64,
+   "wb_r": 0.44,
+   "fallen_post": 0.992,
+   "branch": 0.97,
+   "wb_false": 0.3
+  }
+ },
+ "classic: test seeds 140-142 q4": {
+  "n": 750,
+  "model-v0.11.pt": {
+   "all": 0.908,
+   "wire_break": 0.679,
+   "wb_p": 0.78,
+   "wb_r": 0.54,
+   "fallen_post": 0.893,
+   "branch": 0.93,
+   "wb_false": 0.9
+  }
+ },
+ "rich: test seeds 140-142 q4": {
+  "n": 750,
+  "model-v0.11.pt": {
+   "all": 0.919,
+   "wire_break": 0.706,
+   "wb_p": 0.84,
+   "wb_r": 0.53,
+   "fallen_post": 0.927,
+   "branch": 0.931,
+   "wb_false": 0.9
+  }
+ },
+ "classic flight: mission pasture PNG": {
+  "n": 400,
+  "model-v0.11.pt": {
+   "all": 0.972,
+   "wire_break": 0.841,
+   "wb_p": 1.0,
+   "wb_r": 0.74,
+   "fallen_post": 0.995,
+   "branch": 0.995,
+   "wb_false": 0.0
+  }
+ },
+ "rich flight: mission pasture PNG": {
+  "n": 400,
+  "model-v0.11.pt": {
+   "all": 0.963,
+   "wire_break": 0.815,
+   "wb_p": 0.98,
+   "wb_r": 0.75,
+   "fallen_post": 0.995,
+   "branch": 0.995,
+   "wb_false": 0.0
+  }
+ }
+}

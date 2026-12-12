@@ -497,23 +497,52 @@ boxes white parking lines and poles seen from above as fallen posts: the winter 
 **Decision.** **Candidate**; v0.5 stays the default until a model wins on the labelled real frames and in 10 simulated
 patrols.
 
-## v0.11 · planned: fallen posts in tall grass
+## v0.11 · fallen posts in tall grass, candidate (`model-v0.11`)
 
-- **Harder fallen posts in the simulator.** Posts part sunk into tall grass, at random angles, with grass over them:
-  what the real ones look like. *Built 2026-12-11* (`tools/make_dataset.py --tall-grass`, b6b093c): on the six winter
-  test farms rendered again with it, model-v0.10's fallen_post mAP50 drops from 0.676 to 0.13, and the demo clip's
-  simulated fallen posts get a box in 4 of 250 window frames (real half: 1). The training set, `drone_yolo_tall`
-  (24 new farms, 6 fallen posts each, and 4 for validation), was rendered the same day.
-- **The run:** model-v0.10's recipe and mix (from model-v0.5, 8 epochs) plus `drone_yolo_tall`: one change, the data.
-  It must lift the tall-grass test well above 0.13 while keeping the plain winter test (0.676), model-v0.5's sets,
-  the mission replay and TTPLA's false fallen posts where they are.
-- **Real frames first.** On the owner's 28 reviewed frames of video 0005 (2026-12-09), model-v0.10 gives the leaning
-  post at most 0.17 and model-v0.5 nothing. The 149 drafted frames of video 0004, once reviewed in PatrolBox, give the
-  real scores for the fallen posts lying flat. A model fine-tuned on some of them, tested on the 2026-12-18 flight, is
-  the honest run after this one. It matters more than another simulated mix.
-- Thin white posts lying flat are found 24% of the time even in the plain simulator. Rotated boxes, or "fallen"
-  decided from the post's measured angle, may suit them better; the winter sets keep every frame's pose, so those
-  labels can be made without rendering again.
+Full run record: [ml/runs/model-v0.11](../ml/runs/model-v0.11/README.md).
+
+**Why.** v0.10 learned the winter look of the owner's field, but the real fallen posts got a box in 3 of 431 frames.
+The simulator's fallen posts were too easy, while the real ones lie part hidden in tall dry grass.
+`tools/make_dataset.py --tall-grass` (b6b093c) renders them that way: posts at an angle to the fence, weathered, with
+grass over them, each boxed by the part a depth camera sees. On the winter test farms rendered again with it, v0.10's
+fallen-post mAP50 falls from 0.676 to 0.13. v0.11 adds 3,600 of those tall-grass frames (24 new farms) to v0.10's mix
+and trains exactly like v0.10: one change, the data. 2.3 h on the M2's GPU.
+
+### Scores, v0.10 → v0.11
+
+| | v0.10 | v0.11 |
+|---|---|---|
+| Tall-grass test farms, `fallen_post` mAP50 (900 frames, JPEG) | 0.130 | **0.237** |
+| Fallen concrete posts found from 0.5 in tall grass / plain | 3 of 41 / 28 of 42 | **9 of 41 / 32 of 42** |
+| Thin white step-in posts lying flat, found in tall grass / plain | 0 of 18 / 4 of 17 | 0 of 18 / 1 of 17 |
+| Plain winter test, `fallen_post` mAP50 | 0.676 | 0.659 |
+| Stream sets: mAP50 / `wire_break` mAP50 lower than v0.10's on | | 8 of 8 / 8 of 8 |
+| Mission replay (live rule): faults, false alerts | 3 of 3, 0 | 3 of 3, 0 |
+| False `wire_break` frames in the replay, conf ≥ 0.5 / ≥ 0.7 | 17 / 3 | 19 / 6 |
+| Real 0004: fallen-post frames (431) with a fallen-post box | 3 | **17** (2 from 0.7) |
+| Real 0005: leaning-post frames (68) with a fallen-post box | 0 | **9** (2 from 0.7) |
+| Real frames with a false cow or sheep, 0004 / 0005 | 9% / 1.3% | 29% / 1.8% |
+| TTPLA photos with a false fallen post / branch from 0.7 | 11 / 11 | **8 / 4** |
+
+**The real fallen posts move for the first time, but broken wires pay.** Training on posts hidden in tall grass carries
+over to the real field: the real fallen posts are boxed in 26 frames of the two videos, where v0.10 boxed 3. That is
+still far from the 5 of 8 frames from 0.7 an alert needs. The tall-grass frames, like the winter ones, have no wire
+boxes. With the same recipe, `wire_break` is lower than v0.10's on all 17 of v0.5's sets, and the replay's corner 57 m
+from F1 is back near v0.9's level. On the real video 0004 the false animals come back (29% of frames).
+
+**Decision.** **Candidate**; v0.5 stays the default until a model wins on the labelled real frames and in 10 simulated
+patrols.
+
+**Next.**
+- **Keep the broken-wire share of the mix.** The winter and tall-grass frames cut the share of frames from sets with
+  wire labels from 73% to 57%. Fix that with fewer winter frames, the wire-labelled frames repeated, or a longer run.
+- **Check the tall-grass labels.** Some fallen posts the depth camera counts as a third visible are not visible at
+  640 px from above.
+- **Real frames decide.** The 149 drafted frames of video 0004, reviewed in PatrolBox, give the real scores. A model
+  fine-tuned on some of them, tested on the 2026-12-18 flight, is the honest run after this one.
+- **Thin white posts lying flat** are still unsolved. Rotated boxes, or "fallen" decided from the post's measured
+  angle, remain the open experiment. The winter sets keep every frame's pose, so those labels can be made without
+  rendering again.
 
 ## v0.12 · planned: thin wire, labelled as it looks
 

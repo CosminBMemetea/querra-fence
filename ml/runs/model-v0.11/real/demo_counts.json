@@ -1,0 +1,63 @@
+{
+ "frames": 400,
+ "frames_in_fault_window": 250,
+ "conf": 0.5,
+ "model-v0.10": {
+  "real": {
+   "frames_with": {
+    "cow": 66,
+    "fallen_post": 2,
+    "post": 246,
+    "wire": 1
+   },
+   "fallen_post_frames_in_window": 1
+  },
+  "sim": {
+   "frames_with": {
+    "cow": 2,
+    "fallen_post": 78,
+    "post": 303
+   },
+   "fallen_post_frames_in_window": 55
+  },
+  "sim_tall_grass": {
+   "frames_with": {
+    "cow": 2,
+    "fallen_post": 4,
+    "post": 261
+   },
+   "fallen_post_frames_in_window": 4
+  }
+ },
+ "model-v0.11": {
+  "real": {
+   "frames_with": {
+    "cow": 118,
+    "fallen_post": 10,
+    "post": 327,
+    "sheep": 15,
+    "wire": 1
+   },
+   "fallen_post_frames_in_window": 8
+  },
+  "sim": {
+   "frames_with": {
+    "cow": 12,
+    "fallen_post": 117,
+    "post": 349,
+    "sheep": 4
+   },
+   "fallen_post_frames_in_window": 91
+  },
+  "sim_tall_grass": {
+   "frames_with": {
+    "cow": 13,
+    "fallen_post": 9,
+    "post": 351,
+    "sheep": 1
+   },
+   "fallen_post_frames_in_window": 9
+  }
+ },
+ "note": "conf 0.5, as drawn in demo.mp4: real frames at 640x360, simulated frames cropped to 640x360 as in the video. sim: the demo's simulated half as rendered for model-v0.5's demo; sim_tall_grass: the same flight rendered with --tall-grass (b6b093c)."
+}
